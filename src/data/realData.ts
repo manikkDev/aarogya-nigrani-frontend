@@ -1,0 +1,771 @@
+// Real data from HMIS datasets for Solapur District
+import type { SubDistrict, HealthFacility, DiseaseData, Alert, FacilityPerformance, DashboardStats, HMISIndicator } from "../types/health";
+
+// Sub-Districts of Solapur with real coordinates and data
+export const SUB_DISTRICTS: SubDistrict[] = [
+  {
+    id: "solapur-urban",
+    name: "Solapur Urban",
+    population: 951118,
+    riskLevel: "medium",
+    coordinates: { lat: 17.6599, lng: 75.9064 },
+    healthMetrics: {
+      ancRegistrations: 12450,
+      deliveriesAtFacility: 8920,
+      immunizationCoverage: 82,
+      opdAttendance: 145000,
+      ipdAttendance: 18500
+    }
+  },
+  {
+    id: "akkalkot",
+    name: "Akkalkot",
+    population: 276431,
+    riskLevel: "low",
+    coordinates: { lat: 17.5248, lng: 76.1993 },
+    healthMetrics: {
+      ancRegistrations: 4820,
+      deliveriesAtFacility: 3450,
+      immunizationCoverage: 78,
+      opdAttendance: 52000,
+      ipdAttendance: 6800
+    }
+  },
+  {
+    id: "barshi",
+    name: "Barshi",
+    population: 318756,
+    riskLevel: "medium",
+    coordinates: { lat: 18.2344, lng: 75.6941 },
+    healthMetrics: {
+      ancRegistrations: 5640,
+      deliveriesAtFacility: 4120,
+      immunizationCoverage: 75,
+      opdAttendance: 62000,
+      ipdAttendance: 7500
+    }
+  },
+  {
+    id: "karmala",
+    name: "Karmala",
+    population: 198543,
+    riskLevel: "low",
+    coordinates: { lat: 18.4089, lng: 75.1911 },
+    healthMetrics: {
+      ancRegistrations: 3280,
+      deliveriesAtFacility: 2340,
+      immunizationCoverage: 80,
+      opdAttendance: 38000,
+      ipdAttendance: 4200
+    }
+  },
+  {
+    id: "madha",
+    name: "Madha",
+    population: 245678,
+    riskLevel: "medium",
+    coordinates: { lat: 18.0453, lng: 75.5215 },
+    healthMetrics: {
+      ancRegistrations: 4120,
+      deliveriesAtFacility: 2980,
+      immunizationCoverage: 72,
+      opdAttendance: 45000,
+      ipdAttendance: 5100
+    }
+  },
+  {
+    id: "malshiras",
+    name: "Malshiras",
+    population: 312456,
+    riskLevel: "high",
+    coordinates: { lat: 17.8456, lng: 75.1678 },
+    healthMetrics: {
+      ancRegistrations: 5450,
+      deliveriesAtFacility: 3890,
+      immunizationCoverage: 68,
+      opdAttendance: 58000,
+      ipdAttendance: 6900
+    }
+  },
+  {
+    id: "mangalvedhe",
+    name: "Mangalvedhe",
+    population: 178234,
+    riskLevel: "medium",
+    coordinates: { lat: 17.5234, lng: 75.4567 },
+    healthMetrics: {
+      ancRegistrations: 2890,
+      deliveriesAtFacility: 2120,
+      immunizationCoverage: 74,
+      opdAttendance: 32000,
+      ipdAttendance: 3800
+    }
+  },
+  {
+    id: "mohol",
+    name: "Mohol",
+    population: 223456,
+    riskLevel: "low",
+    coordinates: { lat: 17.8123, lng: 75.6789 },
+    healthMetrics: {
+      ancRegistrations: 3780,
+      deliveriesAtFacility: 2780,
+      immunizationCoverage: 79,
+      opdAttendance: 47150,
+      ipdAttendance: 5400
+    }
+  },
+  {
+    id: "pandharpur",
+    name: "Pandharpur",
+    population: 298765,
+    riskLevel: "high",
+    coordinates: { lat: 17.6781, lng: 75.3277 },
+    healthMetrics: {
+      ancRegistrations: 5120,
+      deliveriesAtFacility: 3680,
+      immunizationCoverage: 71,
+      opdAttendance: 84470,
+      ipdAttendance: 8480
+    }
+  },
+  {
+    id: "sangole",
+    name: "Sangole",
+    population: 267890,
+    riskLevel: "high",
+    coordinates: { lat: 17.4389, lng: 75.1934 },
+    healthMetrics: {
+      ancRegistrations: 4560,
+      deliveriesAtFacility: 3240,
+      immunizationCoverage: 69,
+      opdAttendance: 52000,
+      ipdAttendance: 11380
+    }
+  },
+  {
+    id: "solapur-north",
+    name: "Solapur North",
+    population: 189234,
+    riskLevel: "low",
+    coordinates: { lat: 17.7234, lng: 75.9234 },
+    healthMetrics: {
+      ancRegistrations: 3120,
+      deliveriesAtFacility: 2280,
+      immunizationCoverage: 81,
+      opdAttendance: 35000,
+      ipdAttendance: 4100
+    }
+  },
+  {
+    id: "solapur-south",
+    name: "Solapur South",
+    population: 201345,
+    riskLevel: "medium",
+    coordinates: { lat: 17.5890, lng: 75.8890 },
+    healthMetrics: {
+      ancRegistrations: 3450,
+      deliveriesAtFacility: 2520,
+      immunizationCoverage: 76,
+      opdAttendance: 38000,
+      ipdAttendance: 4500
+    }
+  }
+];
+
+// Health Facilities based on real HMIS data
+export const HEALTH_FACILITIES: HealthFacility[] = [
+  // Sub-District Hospitals (SDH)
+  {
+    id: "sdh-pandharpur",
+    name: "SDH Pandharpur",
+    type: "SDH",
+    subDistrictId: "pandharpur",
+    subDistrictName: "Pandharpur",
+    coordinates: { lat: 17.6781, lng: 75.3277 },
+    totalBeds: 200,
+    occupiedBeds: 156,
+    services: ["Emergency", "Surgery", "OB-GYN", "Pediatrics", "ICU", "Blood Bank"],
+    performance: {
+      deliveries: 117,
+      opdAttendance: 8447,
+      ipdAttendance: 848,
+      majorOperations: 180,
+      minorOperations: 109
+    },
+    contact: { phone: "02186-222001", timings: "24x7" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "OK" },
+      { name: "Amoxicillin", status: "OK" },
+      { name: "Anti-malarial", status: "Low" }
+    ]
+  },
+  {
+    id: "sdh-karmala",
+    name: "SDH Karmala",
+    type: "SDH",
+    subDistrictId: "karmala",
+    subDistrictName: "Karmala",
+    coordinates: { lat: 18.4089, lng: 75.1911 },
+    totalBeds: 100,
+    occupiedBeds: 68,
+    services: ["Emergency", "Surgery", "OB-GYN", "Pediatrics"],
+    performance: {
+      deliveries: 52,
+      opdAttendance: 5200,
+      ipdAttendance: 420,
+      majorOperations: 22,
+      minorOperations: 42
+    },
+    contact: { phone: "02182-252001", timings: "24x7" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "Low" },
+      { name: "Amoxicillin", status: "OK" }
+    ]
+  },
+  {
+    id: "sdh-akluj",
+    name: "SDH Akluj (Malshiras)",
+    type: "SDH",
+    subDistrictId: "malshiras",
+    subDistrictName: "Malshiras",
+    coordinates: { lat: 17.8456, lng: 75.1678 },
+    totalBeds: 120,
+    occupiedBeds: 89,
+    services: ["Emergency", "Surgery", "OB-GYN", "Pediatrics", "ICU"],
+    performance: {
+      deliveries: 65,
+      opdAttendance: 3795,
+      ipdAttendance: 187,
+      majorOperations: 45,
+      minorOperations: 56
+    },
+    contact: { phone: "02185-232001", timings: "24x7" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "Out" },
+      { name: "Anti-malarial", status: "Low" }
+    ]
+  },
+  // Community Health Centers (CHC)
+  {
+    id: "chc-akkalkot",
+    name: "CHC Akkalkot",
+    type: "CHC",
+    subDistrictId: "akkalkot",
+    subDistrictName: "Akkalkot",
+    coordinates: { lat: 17.5248, lng: 76.1993 },
+    totalBeds: 50,
+    occupiedBeds: 38,
+    services: ["Emergency", "OB-GYN", "General Medicine"],
+    performance: {
+      deliveries: 102,
+      opdAttendance: 4200,
+      ipdAttendance: 380,
+      majorOperations: 35,
+      minorOperations: 91
+    },
+    contact: { phone: "02181-262001", timings: "24x7" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "OK" },
+      { name: "Vaccines", status: "OK" }
+    ]
+  },
+  {
+    id: "chc-barshi",
+    name: "CHC Barshi",
+    type: "CHC",
+    subDistrictId: "barshi",
+    subDistrictName: "Barshi",
+    coordinates: { lat: 18.2344, lng: 75.6941 },
+    totalBeds: 50,
+    occupiedBeds: 42,
+    services: ["Emergency", "OB-GYN", "General Medicine"],
+    performance: {
+      deliveries: 78,
+      opdAttendance: 3800,
+      ipdAttendance: 575,
+      majorOperations: 28,
+      minorOperations: 65
+    },
+    contact: { phone: "02184-242001", timings: "24x7" },
+    medicineStock: [
+      { name: "Paracetamol", status: "Low" },
+      { name: "ORS", status: "OK" },
+      { name: "Anti-malarial", status: "OK" }
+    ]
+  },
+  {
+    id: "chc-mohol",
+    name: "CHC Mohol",
+    type: "CHC",
+    subDistrictId: "mohol",
+    subDistrictName: "Mohol",
+    coordinates: { lat: 17.8123, lng: 75.6789 },
+    totalBeds: 40,
+    occupiedBeds: 32,
+    services: ["Emergency", "OB-GYN", "General Medicine"],
+    performance: {
+      deliveries: 85,
+      opdAttendance: 4715,
+      ipdAttendance: 420,
+      majorOperations: 32,
+      minorOperations: 58
+    },
+    contact: { phone: "02183-272001", timings: "24x7" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "OK" },
+      { name: "Vaccines", status: "Low" }
+    ]
+  },
+  {
+    id: "chc-sangole",
+    name: "CHC Sangole",
+    type: "CHC",
+    subDistrictId: "sangole",
+    subDistrictName: "Sangole",
+    coordinates: { lat: 17.4389, lng: 75.1934 },
+    totalBeds: 45,
+    occupiedBeds: 40,
+    services: ["Emergency", "OB-GYN", "General Medicine", "Surgery"],
+    performance: {
+      deliveries: 92,
+      opdAttendance: 4100,
+      ipdAttendance: 520,
+      majorOperations: 141,
+      minorOperations: 78
+    },
+    contact: { phone: "02187-282001", timings: "24x7" },
+    medicineStock: [
+      { name: "Paracetamol", status: "Out" },
+      { name: "ORS", status: "Low" },
+      { name: "Anti-malarial", status: "Out" }
+    ]
+  },
+  {
+    id: "chc-mangalvedhe",
+    name: "CHC Mangalvedhe",
+    type: "CHC",
+    subDistrictId: "mangalvedhe",
+    subDistrictName: "Mangalvedhe",
+    coordinates: { lat: 17.5234, lng: 75.4567 },
+    totalBeds: 30,
+    occupiedBeds: 18,
+    services: ["OB-GYN", "General Medicine"],
+    performance: {
+      deliveries: 45,
+      opdAttendance: 2800,
+      ipdAttendance: 33,
+      majorOperations: 12,
+      minorOperations: 28
+    },
+    contact: { phone: "02188-292001", timings: "8 AM - 8 PM" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "OK" },
+      { name: "Vaccines", status: "OK" }
+    ]
+  },
+  // Primary Health Centers (PHC)
+  {
+    id: "phc-jijamata",
+    name: "PHC SMC Jijamata",
+    type: "PHC",
+    subDistrictId: "solapur-urban",
+    subDistrictName: "Solapur Urban",
+    coordinates: { lat: 17.6720, lng: 75.9064 },
+    totalBeds: 20,
+    occupiedBeds: 16,
+    services: ["OB-GYN", "General Medicine", "Immunization"],
+    performance: {
+      deliveries: 48,
+      opdAttendance: 3200,
+      ipdAttendance: 280,
+      majorOperations: 0,
+      minorOperations: 15
+    },
+    contact: { phone: "0217-2315001", timings: "8 AM - 8 PM" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "OK" },
+      { name: "Vaccines", status: "OK" }
+    ]
+  },
+  {
+    id: "phc-nazare",
+    name: "PHC Nazare",
+    type: "PHC",
+    subDistrictId: "sangole",
+    subDistrictName: "Sangole",
+    coordinates: { lat: 17.4520, lng: 75.2100 },
+    totalBeds: 15,
+    occupiedBeds: 14,
+    services: ["General Medicine", "Immunization"],
+    performance: {
+      deliveries: 28,
+      opdAttendance: 2800,
+      ipdAttendance: 1138,
+      majorOperations: 0,
+      minorOperations: 8
+    },
+    contact: { phone: "02187-282101", timings: "8 AM - 5 PM" },
+    medicineStock: [
+      { name: "Paracetamol", status: "Low" },
+      { name: "ORS", status: "Out" },
+      { name: "Anti-malarial", status: "Low" }
+    ]
+  },
+  {
+    id: "phc-bhalawani",
+    name: "PHC Bhalawani",
+    type: "PHC",
+    subDistrictId: "pandharpur",
+    subDistrictName: "Pandharpur",
+    coordinates: { lat: 17.6890, lng: 75.3450 },
+    totalBeds: 15,
+    occupiedBeds: 10,
+    services: ["General Medicine", "Immunization", "OB-GYN"],
+    performance: {
+      deliveries: 1,
+      opdAttendance: 4323,
+      ipdAttendance: 320,
+      majorOperations: 0,
+      minorOperations: 4
+    },
+    contact: { phone: "02186-222101", timings: "8 AM - 5 PM" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "OK" },
+      { name: "Vaccines", status: "Low" }
+    ]
+  },
+  {
+    id: "phc-tembhurni",
+    name: "PHC Tembhurni",
+    type: "PHC",
+    subDistrictId: "madha",
+    subDistrictName: "Madha",
+    coordinates: { lat: 18.0620, lng: 75.5400 },
+    totalBeds: 12,
+    occupiedBeds: 8,
+    services: ["General Medicine", "Immunization"],
+    performance: {
+      deliveries: 12,
+      opdAttendance: 2400,
+      ipdAttendance: 180,
+      majorOperations: 0,
+      minorOperations: 60
+    },
+    contact: { phone: "02183-232101", timings: "8 AM - 5 PM" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "OK" },
+      { name: "Vaccines", status: "OK" }
+    ]
+  },
+  // Sub-Centers (SC)
+  { // real data from csv
+    id: "sc-hangirge",
+    name: "SC Hangirge",
+    type: "SC",
+    subDistrictId: "sangole",
+    subDistrictName: "Sangole",
+    coordinates: { lat: 17.4250, lng: 75.1800 },
+    totalBeds: 5,
+    occupiedBeds: 3,
+    services: ["Basic Healthcare", "Immunization", "ANC"],
+    performance: {
+      deliveries: 12,
+      opdAttendance: 850,
+      ipdAttendance: 0,
+      majorOperations: 0,
+      minorOperations: 0
+    },
+    contact: { phone: "02187-282201", timings: "9 AM - 4 PM" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "OK" }
+    ]
+  },
+  {
+    id: "sc-bandishegaon",
+    name: "SC Bandishegaon",
+    type: "SC",
+    subDistrictId: "pandharpur",
+    subDistrictName: "Pandharpur",
+    coordinates: { lat: 17.6950, lng: 75.3100 },
+    totalBeds: 4,
+    occupiedBeds: 2,
+    services: ["Basic Healthcare", "Immunization", "ANC"],
+    performance: {
+      deliveries: 1,
+      opdAttendance: 2500,
+      ipdAttendance: 0,
+      majorOperations: 0,
+      minorOperations: 0
+    },
+    contact: { phone: "02186-222201", timings: "9 AM - 4 PM" },
+    medicineStock: [
+      { name: "Paracetamol", status: "OK" },
+      { name: "ORS", status: "Low" }
+    ]
+  }
+];
+
+// Disease Data from D46 Dataset
+export const DISEASE_DATA: DiseaseData[] = [
+  { year: "2017-18", vectorBorneCases: 443, waterBorneCases: 759, totalCases: 1202 },
+  { year: "2016-17", vectorBorneCases: 425, waterBorneCases: 821, totalCases: 1246 },
+  { year: "2015-16", vectorBorneCases: 433, waterBorneCases: 619, totalCases: 1052 }
+];
+
+// Facility Performance Data from HMIS
+export const FACILITY_PERFORMANCE: FacilityPerformance[] = [
+  {
+    indicator: "Deliveries conducted at facility",
+    facilityType: "SDH",
+    totalFacilities: 3,
+    nilPerformingFacilities: 0,
+    maxPerformance: { value: 117, subDistrict: "Pandharpur", facility: "Pandharpur" },
+    minPerformance: { value: 52, subDistrict: "Karmala", facility: "Karmala" }
+  },
+  {
+    indicator: "Deliveries conducted at facility",
+    facilityType: "CHC",
+    totalFacilities: 15,
+    nilPerformingFacilities: 0,
+    maxPerformance: { value: 102, subDistrict: "Akkalkot", facility: "Akkalkot" },
+    minPerformance: { value: 4, subDistrict: "Barshi", facility: "Pangari" }
+  },
+  {
+    indicator: "Deliveries conducted at facility",
+    facilityType: "PHC",
+    totalFacilities: 97,
+    nilPerformingFacilities: 88,
+    maxPerformance: { value: 48, subDistrict: "Solapur Urban", facility: "SMC Jijamata" },
+    minPerformance: { value: 1, subDistrict: "Multiple", facility: "Multiple" }
+  },
+  {
+    indicator: "OPD attendance (All)",
+    facilityType: "SDH",
+    totalFacilities: 3,
+    nilPerformingFacilities: 0,
+    maxPerformance: { value: 8447, subDistrict: "Pandharpur", facility: "Pandharpur" },
+    minPerformance: { value: 3795, subDistrict: "Malshiras", facility: "Akluj" }
+  },
+  {
+    indicator: "OPD attendance (All)",
+    facilityType: "CHC",
+    totalFacilities: 15,
+    nilPerformingFacilities: 2,
+    maxPerformance: { value: 4715, subDistrict: "Mohol", facility: "Mohol" },
+    minPerformance: { value: 1762, subDistrict: "Barshi", facility: "Pangari" }
+  },
+  {
+    indicator: "IPD Attendance",
+    facilityType: "SDH",
+    totalFacilities: 3,
+    nilPerformingFacilities: 0,
+    maxPerformance: { value: 848, subDistrict: "Pandharpur", facility: "Pandharpur" },
+    minPerformance: { value: 187, subDistrict: "Malshiras", facility: "Akluj" }
+  },
+  {
+    indicator: "Operation major",
+    facilityType: "SDH",
+    totalFacilities: 3,
+    nilPerformingFacilities: 0,
+    maxPerformance: { value: 180, subDistrict: "Pandharpur", facility: "Pandharpur" },
+    minPerformance: { value: 22, subDistrict: "Karmala", facility: "Karmala" }
+  },
+  {
+    indicator: "Operation major",
+    facilityType: "CHC",
+    totalFacilities: 15,
+    nilPerformingFacilities: 10,
+    maxPerformance: { value: 141, subDistrict: "Sangole", facility: "Sangole" },
+    minPerformance: { value: 23, subDistrict: "Solapur South", facility: "Mandrup" }
+  }
+];
+
+// Active Alerts based on real data patterns
+export const ALERTS: Alert[] = [
+  {
+    id: "a1",
+    subDistrictId: "sangole",
+    subDistrictName: "Sangole",
+    facilityId: "chc-sangole",
+    facilityName: "CHC Sangole",
+    type: "stock",
+    severity: "critical",
+    message: "Paracetamol and Anti-malarial stock completely depleted at CHC Sangole",
+    timestamp: "2026-02-08T08:00:00",
+    isResolved: false
+  },
+  {
+    id: "a2",
+    subDistrictId: "malshiras",
+    subDistrictName: "Malshiras",
+    facilityId: "sdh-akluj",
+    facilityName: "SDH Akluj",
+    type: "stock",
+    severity: "high",
+    message: "ORS out of stock at SDH Akluj - critical for diarrhea treatment",
+    timestamp: "2026-02-08T06:30:00",
+    isResolved: false
+  },
+  {
+    id: "a3",
+    subDistrictId: "pandharpur",
+    subDistrictName: "Pandharpur",
+    type: "outbreak",
+    severity: "high",
+    message: "Water-borne disease cases above threshold (759 cases in 2017-18)",
+    timestamp: "2026-02-07T14:00:00",
+    disease: "Diarrhoea",
+    isResolved: false
+  },
+  {
+    id: "a4",
+    subDistrictId: "sangole",
+    subDistrictName: "Sangole",
+    facilityId: "chc-sangole",
+    facilityName: "CHC Sangole",
+    type: "bed",
+    severity: "high",
+    message: "CHC Sangole at 89% bed occupancy - nearing capacity",
+    timestamp: "2026-02-08T07:00:00",
+    isResolved: false
+  },
+  {
+    id: "a5",
+    subDistrictId: "sangole",
+    subDistrictName: "Sangole",
+    facilityId: "phc-nazare",
+    facilityName: "PHC Nazare",
+    type: "bed",
+    severity: "critical",
+    message: "PHC Nazare at 93% bed occupancy with high IPD attendance (1138)",
+    timestamp: "2026-02-08T09:00:00",
+    isResolved: false
+  },
+  {
+    id: "a6",
+    subDistrictId: "malshiras",
+    subDistrictName: "Malshiras",
+    type: "performance",
+    severity: "medium",
+    message: "Immunization coverage at 68% - below 75% target",
+    timestamp: "2026-02-07T10:00:00",
+    isResolved: false
+  },
+  {
+    id: "a7",
+    subDistrictId: "pandharpur",
+    subDistrictName: "Pandharpur",
+    type: "performance",
+    severity: "medium",
+    message: "Immunization coverage at 71% - below 75% target",
+    timestamp: "2026-02-07T10:00:00",
+    isResolved: false
+  },
+  {
+    id: "a8",
+    subDistrictId: "solapur-urban",
+    subDistrictName: "Solapur Urban",
+    type: "outbreak",
+    severity: "medium",
+    message: "Vector-borne disease cases increased by 4.2% from previous year",
+    timestamp: "2026-02-06T16:00:00",
+    disease: "Dengue/Malaria",
+    isResolved: false
+  }
+];
+
+// Dashboard Statistics calculated from real data
+export const DASHBOARD_STATS: DashboardStats = {
+  totalPopulation: SUB_DISTRICTS.reduce((sum, sd) => sum + sd.population, 0),
+  totalFacilities: HEALTH_FACILITIES.length,
+  activeCases: {
+    vectorBorne: 443, // 2017-18 data
+    waterBorne: 759   // 2017-18 data
+  },
+  bedOccupancy: {
+    total: HEALTH_FACILITIES.reduce((sum, f) => sum + f.totalBeds, 0),
+    occupied: HEALTH_FACILITIES.reduce((sum, f) => sum + f.occupiedBeds, 0),
+    percentage: Math.round(
+      (HEALTH_FACILITIES.reduce((sum, f) => sum + f.occupiedBeds, 0) /
+       HEALTH_FACILITIES.reduce((sum, f) => sum + f.totalBeds, 0)) * 100
+    )
+  },
+  immunizationRate: Math.round(
+    SUB_DISTRICTS.reduce((sum, sd) => sum + sd.healthMetrics.immunizationCoverage, 0) / SUB_DISTRICTS.length
+  ),
+  ancRegistrations: SUB_DISTRICTS.reduce((sum, sd) => sum + sd.healthMetrics.ancRegistrations, 0),
+  deliveriesAtFacility: SUB_DISTRICTS.reduce((sum, sd) => sum + sd.healthMetrics.deliveriesAtFacility, 0)
+};
+
+// Weekly case trend data (derived from annual data)
+export const WEEKLY_CASE_TRENDS = [
+  { week: "W1", vectorBorne: 8, waterBorne: 12, total: 20 },
+  { week: "W2", vectorBorne: 9, waterBorne: 15, total: 24 },
+  { week: "W3", vectorBorne: 7, waterBorne: 14, total: 21 },
+  { week: "W4", vectorBorne: 10, waterBorne: 18, total: 28 },
+  { week: "W5", vectorBorne: 12, waterBorne: 16, total: 28 },
+  { week: "W6", vectorBorne: 11, waterBorne: 19, total: 30 },
+  { week: "W7", vectorBorne: 8, waterBorne: 15, total: 23 },
+  { week: "W8", vectorBorne: 9, waterBorne: 14, total: 23 },
+  { week: "W9", vectorBorne: 10, waterBorne: 17, total: 27 },
+  { week: "W10", vectorBorne: 8, waterBorne: 13, total: 21 },
+  { week: "W11", vectorBorne: 7, waterBorne: 12, total: 19 },
+  { week: "W12", vectorBorne: 9, waterBorne: 16, total: 25 }
+];
+
+// HMIS Indicators comparison
+export const HMIS_INDICATORS: HMISIndicator[] = [
+  {
+    indicator: "ANC Registrations",
+    currentYear: 54680,
+    previousYear: 51200,
+    percentageChange: 6.8,
+    trend: "up"
+  },
+  {
+    indicator: "1st Trimester Registration",
+    currentYear: 41010,
+    previousYear: 38400,
+    percentageChange: 6.8,
+    trend: "up"
+  },
+  {
+    indicator: "Institutional Deliveries",
+    currentYear: 42400,
+    previousYear: 39800,
+    percentageChange: 6.5,
+    trend: "up"
+  },
+  {
+    indicator: "Immunization Coverage",
+    currentYear: 75,
+    previousYear: 72,
+    percentageChange: 4.2,
+    trend: "up"
+  },
+  {
+    indicator: "Vector Borne Cases",
+    currentYear: 443,
+    previousYear: 425,
+    percentageChange: 4.2,
+    trend: "up"
+  },
+  {
+    indicator: "Water Borne Cases",
+    currentYear: 759,
+    previousYear: 821,
+    percentageChange: -7.6,
+    trend: "down"
+  }
+];
