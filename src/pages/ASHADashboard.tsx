@@ -50,7 +50,7 @@ const ASHADashboard = () => {
     setActiveForm(null);
   };
 
-  const inputCls = "w-full rounded-xl border-2 border-border bg-background px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary/40";
+  const inputCls = "w-full rounded-xl border-2 border-border bg-background px-4 py-3.5 text-base focus:outline-none focus:ring-2 focus:ring-primary/40 min-h-[48px]";
   const labelCls = "block text-sm font-semibold text-foreground mb-1.5";
   const selectCls = `${inputCls} cursor-pointer`;
 
@@ -121,24 +121,24 @@ const ASHADashboard = () => {
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}>
                   <form onSubmit={handleSubmitBeneficiary} className="p-4 pt-0 border-t border-border/30 space-y-3 bg-muted/20">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3">
-                      <div><label className={labelCls}>Full Name *</label><input required className={inputCls} placeholder="e.g. Sunita Patil" value={benefForm.name} onChange={e => setBenefForm(p => ({...p, name: e.target.value}))} /></div>
-                      <div><label className={labelCls}>Age *</label><input required type="number" min="0" max="120" className={inputCls} placeholder="Age in years" value={benefForm.age} onChange={e => setBenefForm(p => ({...p, age: e.target.value}))} /></div>
-                      <div><label className={labelCls}>Sub-district *</label>
+                      <div><label className={labelCls}>पूर्ण नाव / Full Name *</label><input required className={inputCls} placeholder="उदा. सुनिता पाटील" value={benefForm.name} onChange={e => setBenefForm(p => ({...p, name: e.target.value}))} /></div>
+                      <div><label className={labelCls}>वय / Age *</label><input required type="number" min="0" max="120" className={inputCls} placeholder="वय वर्षात / Age in years" value={benefForm.age} onChange={e => setBenefForm(p => ({...p, age: e.target.value}))} /></div>
+                      <div><label className={labelCls}>उपजिल्हा / Sub-district *</label>
                         <select required className={selectCls} value={benefForm.sub_district} onChange={e => setBenefForm(p => ({...p, sub_district: e.target.value}))}>
                           <option value="">Select sub-district</option>
                           {SUB_DISTRICT_NAMES.map(n => <option key={n} value={n}>{n}</option>)}
                         </select>
                       </div>
-                      <div><label className={labelCls}>Mobile Number</label><input className={inputCls} placeholder="+91 XXXXX XXXXX" value={benefForm.phone} onChange={e => setBenefForm(p => ({...p, phone: e.target.value}))} /></div>
-                      <div className="md:col-span-2"><label className={labelCls}>Address / Locality</label><input className={inputCls} placeholder="Ward / Slum / Colony name" value={benefForm.address} onChange={e => setBenefForm(p => ({...p, address: e.target.value}))} /></div>
-                      <div><label className={labelCls}>Children under 5</label><input type="number" min="0" className={inputCls} value={benefForm.children_under5} onChange={e => setBenefForm(p => ({...p, children_under5: e.target.value}))} /></div>
+                      <div><label className={labelCls}>मोबाईल नंबर / Mobile Number</label><input className={inputCls} placeholder="+91 XXXXX XXXXX" value={benefForm.phone} onChange={e => setBenefForm(p => ({...p, phone: e.target.value}))} /></div>
+                      <div className="md:col-span-2"><label className={labelCls}>पत्ता / Address / Locality</label><input className={inputCls} placeholder="वॉर्ड / झोपडपट्टी / कॉलनी नाव" value={benefForm.address} onChange={e => setBenefForm(p => ({...p, address: e.target.value}))} /></div>
+                      <div><label className={labelCls}>5 वर्षांखालील मुले / Children under 5</label><input type="number" min="0" className={inputCls} value={benefForm.children_under5} onChange={e => setBenefForm(p => ({...p, children_under5: e.target.value}))} /></div>
                       <div className="flex items-center gap-3 pt-5">
                         <input type="checkbox" id="pregnant" checked={benefForm.pregnant} onChange={e => setBenefForm(p => ({...p, pregnant: e.target.checked}))} className="w-4 h-4 rounded" />
-                        <label htmlFor="pregnant" className="text-sm cursor-pointer">Pregnant woman / expecting mother</label>
+                        <label htmlFor="pregnant" className="text-sm cursor-pointer">गरोदर महिला / Pregnant woman / expecting mother</label>
                       </div>
                     </div>
                     <div>
-                      <label className={labelCls}>Eligible Schemes (select all that apply)</label>
+                      <label className={labelCls}>पात्र योजना निवडा / Eligible Schemes (select all that apply)</label>
                       <div className="flex flex-wrap gap-2 mt-1">
                         {SCHEMES.map(s => (
                           <button type="button" key={s}
@@ -151,8 +151,8 @@ const ASHADashboard = () => {
                       </div>
                     </div>
                     <div className="flex gap-2 pt-1">
-                      <button type="submit" className="px-5 py-2 rounded-xl gradient-primary text-white text-sm font-medium">Register Beneficiary</button>
-                      <button type="button" onClick={() => setActiveForm(null)} className="px-4 py-2 rounded-xl border border-border text-sm">Cancel</button>
+                      <button type="submit" className="px-6 py-3 rounded-xl gradient-primary text-white text-sm font-bold min-h-[48px]">✓ नोंदणी करा / Register Beneficiary</button>
+                      <button type="button" onClick={() => setActiveForm(null)} className="px-5 py-3 rounded-xl border border-border text-sm min-h-[48px]">रद्द / Cancel</button>
                     </div>
                   </form>
                 </motion.div>
@@ -182,27 +182,27 @@ const ASHADashboard = () => {
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}>
                   <form onSubmit={handleSubmitVaccination} className="p-4 pt-0 border-t border-border/30 space-y-3 bg-muted/20">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3">
-                      <div><label className={labelCls}>Child's Name *</label><input required className={inputCls} placeholder="Full name" value={vacForm.child_name} onChange={e => setVacForm(p => ({...p, child_name: e.target.value}))} /></div>
-                      <div><label className={labelCls}>Age (months) *</label><input required type="number" min="0" max="216" className={inputCls} placeholder="e.g. 9" value={vacForm.age_months} onChange={e => setVacForm(p => ({...p, age_months: e.target.value}))} /></div>
-                      <div><label className={labelCls}>Parent / Guardian Name *</label><input required className={inputCls} placeholder="Mother / Father name" value={vacForm.parent_name} onChange={e => setVacForm(p => ({...p, parent_name: e.target.value}))} /></div>
-                      <div><label className={labelCls}>Sub-district *</label>
+                      <div><label className={labelCls}>मुलाचे नाव / Child's Name *</label><input required className={inputCls} placeholder="पूर्ण नाव" value={vacForm.child_name} onChange={e => setVacForm(p => ({...p, child_name: e.target.value}))} /></div>
+                      <div><label className={labelCls}>वय (महिने) / Age (months) *</label><input required type="number" min="0" max="216" className={inputCls} placeholder="उदा. 9" value={vacForm.age_months} onChange={e => setVacForm(p => ({...p, age_months: e.target.value}))} /></div>
+                      <div><label className={labelCls}>पालक / आई-वडिलांचे नाव / Parent Name *</label><input required className={inputCls} placeholder="आई / वडिलांचे नाव" value={vacForm.parent_name} onChange={e => setVacForm(p => ({...p, parent_name: e.target.value}))} /></div>
+                      <div><label className={labelCls}>उपजिल्हा / Sub-district *</label>
                         <select required className={selectCls} value={vacForm.sub_district} onChange={e => setVacForm(p => ({...p, sub_district: e.target.value}))}>
                           <option value="">Select sub-district</option>
                           {SUB_DISTRICT_NAMES.map(n => <option key={n} value={n}>{n}</option>)}
                         </select>
                       </div>
-                      <div><label className={labelCls}>Vaccine Administered *</label>
+                      <div><label className={labelCls}>लस / Vaccine Administered *</label>
                         <select required className={selectCls} value={vacForm.vaccine} onChange={e => setVacForm(p => ({...p, vaccine: e.target.value}))}>
                           <option value="">Select vaccine</option>
                           {VACCINES.map(v => <option key={v} value={v}>{v}</option>)}
                         </select>
                       </div>
-                      <div><label className={labelCls}>Date of Vaccination *</label><input required type="date" className={inputCls} value={vacForm.date} onChange={e => setVacForm(p => ({...p, date: e.target.value}))} /></div>
-                      <div className="md:col-span-2"><label className={labelCls}>Facility / AWC Name</label><input className={inputCls} placeholder="e.g. PHC Akkalkot" value={vacForm.facility} onChange={e => setVacForm(p => ({...p, facility: e.target.value}))} /></div>
+                      <div><label className={labelCls}>लसीकरण तारीख / Date of Vaccination *</label><input required type="date" className={inputCls} value={vacForm.date} onChange={e => setVacForm(p => ({...p, date: e.target.value}))} /></div>
+                      <div className="md:col-span-2"><label className={labelCls}>सुविधा / AWC नाव / Facility Name</label><input className={inputCls} placeholder="उदा. PHC Akkalkot" value={vacForm.facility} onChange={e => setVacForm(p => ({...p, facility: e.target.value}))} /></div>
                     </div>
                     <div className="flex gap-2 pt-1">
-                      <button type="submit" className="px-5 py-2 rounded-xl gradient-primary text-white text-sm font-medium">Save Vaccination Record</button>
-                      <button type="button" onClick={() => setActiveForm(null)} className="px-4 py-2 rounded-xl border border-border text-sm">Cancel</button>
+                      <button type="submit" className="px-6 py-3 rounded-xl gradient-primary text-white text-sm font-bold min-h-[48px]">✓ लसीकरण जतन करा / Save Vaccination</button>
+                      <button type="button" onClick={() => setActiveForm(null)} className="px-5 py-3 rounded-xl border border-border text-sm min-h-[48px]">रद्द / Cancel</button>
                     </div>
                   </form>
                 </motion.div>

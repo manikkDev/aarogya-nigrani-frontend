@@ -1,4 +1,6 @@
 import HealthMap from "@/components/maps/HealthMap";
+import HealthTipsSection from "@/components/citizen/HealthTipsSection";
+import VisualAlert from "@/components/shared/VisualAlert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -8,40 +10,21 @@ import { ALERTS, HEALTH_FACILITIES, SUB_DISTRICTS } from "@/data/realData";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
-  AlertTriangle,
-  Baby,
-  Calendar,
   CheckCircle2,
-  ChevronRight,
   Clock,
-  Droplets,
   FileText,
-  Hand,
   Heart,
   Hospital,
-  Info,
   Loader2,
   MapPin,
   MessageSquare,
   Phone,
   Search,
   Send,
-  ShowerHead,
-  Soup,
-  Sparkles,
-  Syringe,
-  ThermometerSun,
-  Utensils,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-const SEVERITY_BADGE: Record<string, string> = {
-  critical: "bg-red-500/15 text-red-400 border border-red-500/25",
-  high: "bg-orange-500/15 text-orange-400 border border-orange-500/25",
-  medium: "bg-amber-500/15 text-amber-400 border border-amber-500/25",
-  low: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25",
-};
 
 const CitizenPortal = () => {
   const { user, profile } = useAuth();
@@ -167,210 +150,7 @@ const CitizenPortal = () => {
 
         {/* ── HEALTH TIPS TAB (First - Most Important for Low-Literacy Citizens) ── */}
         <TabsContent value="health-tips" className="mt-5">
-          <div className="space-y-5">
-            {/* Emergency Numbers - VERY PROMINENT */}
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-card rounded-3xl p-6 border-4 border-destructive/30 bg-destructive/5">
-              <div className="text-center space-y-3">
-                <div className="w-16 h-16 mx-auto rounded-full bg-destructive/20 flex items-center justify-center">
-                  <Phone className="w-9 h-9 text-destructive" />
-                </div>
-                <h2 className="text-2xl font-bold text-destructive">आपत्कालीन / Emergency</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-                  <a href="tel:108" className="block p-5 rounded-2xl bg-destructive/15 hover:bg-destructive/25 transition-colors border-2 border-destructive/30">
-                    <p className="text-5xl font-black text-destructive mb-2">108</p>
-                    <p className="text-sm font-semibold">रुग्णवाहिका / Ambulance</p>
-                  </a>
-                  <a href="tel:181" className="block p-5 rounded-2xl bg-pink-500/15 hover:bg-pink-500/25 transition-colors border-2 border-pink-500/30">
-                    <p className="text-5xl font-black text-pink-600 mb-2">181</p>
-                    <p className="text-sm font-semibold">महिला हेल्पलाइन / Women Helpline</p>
-                  </a>
-                  <a href="tel:1098" className="block p-5 rounded-2xl bg-blue-500/15 hover:bg-blue-500/25 transition-colors border-2 border-blue-500/30">
-                    <p className="text-5xl font-black text-blue-600 mb-2">1098</p>
-                    <p className="text-sm font-semibold">बाल हेल्पलाइन / Child Helpline</p>
-                  </a>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Basic Health & Hygiene - Large Visual Cards */}
-            <div>
-              <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-                <Sparkles className="w-6 h-6 text-primary" />
-                स्वच्छता आणि आरोग्य टिप्स / Health & Hygiene Tips
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {[
-                  {
-                    icon: Hand,
-                    titleMr: "हात धुवा",
-                    titleEn: "Wash Your Hands",
-                    descMr: "जेवणापूर्वी आणि शौचानंतर साबणाने हात धुवा",
-                    descEn: "Use soap before eating & after toilet",
-                    bg: "bg-blue-500/10",
-                    iconColor: "text-blue-600",
-                    border: "border-blue-500/30"
-                  },
-                  {
-                    icon: Droplets,
-                    titleMr: "स्वच्छ पाणी प्या",
-                    titleEn: "Drink Clean Water",
-                    descMr: "उकळलेले किंवा फिल्टर केलेले पाणी पिण्यासाठी वापरा",
-                    descEn: "Boil or filter water before drinking",
-                    bg: "bg-cyan-500/10",
-                    iconColor: "text-cyan-600",
-                    border: "border-cyan-500/30"
-                  },
-                  {
-                    icon: ShowerHead,
-                    titleMr: "दररोज आंघोळ करा",
-                    titleEn: "Bathe Daily",
-                    descMr: "स्वच्छ राहा, रोग लांब ठेवा",
-                    descEn: "Stay clean, keep diseases away",
-                    bg: "bg-teal-500/10",
-                    iconColor: "text-teal-600",
-                    border: "border-teal-500/30"
-                  },
-                  {
-                    icon: Utensils,
-                    titleMr: "झाकून ठेवा",
-                    titleEn: "Cover Your Food",
-                    descMr: "अन्न झाकून ठेवा, माशा लांब ठेवा",
-                    descEn: "Cover food, keep flies away",
-                    bg: "bg-amber-500/10",
-                    iconColor: "text-amber-600",
-                    border: "border-amber-500/30"
-                  },
-                  {
-                    icon: Soup,
-                    titleMr: "पौष्टिक आहार",
-                    titleEn: "Nutritious Food",
-                    descMr: "भाजीपाला, फळे आणि धान्य खा",
-                    descEn: "Eat vegetables, fruits & grains",
-                    bg: "bg-green-500/10",
-                    iconColor: "text-green-600",
-                    border: "border-green-500/30"
-                  },
-                  {
-                    icon: Syringe,
-                    titleMr: "लसीकरण करा",
-                    titleEn: "Get Vaccinated",
-                    descMr: "मुलांना आणि गरोदर महिलांना लस घ्या",
-                    descEn: "Vaccines for children & pregnant women",
-                    bg: "bg-purple-500/10",
-                    iconColor: "text-purple-600",
-                    border: "border-purple-500/30"
-                  },
-                  {
-                    icon: Baby,
-                    titleMr: "बाल आरोग्य",
-                    titleEn: "Child Health",
-                    descMr: "मुलांचे वजन तपासा, नियमित तपासणी करा",
-                    descEn: "Check child weight, regular checkups",
-                    bg: "bg-pink-500/10",
-                    iconColor: "text-pink-600",
-                    border: "border-pink-500/30"
-                  },
-                  {
-                    icon: Heart,
-                    titleMr: "गरोदरपणाची काळजी",
-                    titleEn: "Pregnancy Care",
-                    descMr: "गरोदर असल्यास आरोग्य केंद्रात जा",
-                    descEn: "Visit health center if pregnant",
-                    bg: "bg-rose-500/10",
-                    iconColor: "text-rose-600",
-                    border: "border-rose-500/30"
-                  },
-                  {
-                    icon: ThermometerSun,
-                    titleMr: "ताप असल्यास",
-                    titleEn: "If You Have Fever",
-                    descMr: "ताप असल्यास लगेच डॉक्टरांना भेटा",
-                    descEn: "See doctor immediately if fever",
-                    bg: "bg-orange-500/10",
-                    iconColor: "text-orange-600",
-                    border: "border-orange-500/30"
-                  },
-                ].map((tip, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                    className={`glass-card rounded-2xl p-6 border-2 ${tip.border} ${tip.bg} hover:scale-105 transition-transform cursor-pointer`}
-                  >
-                    <div className="flex flex-col items-center text-center space-y-3">
-                      <div className={`w-20 h-20 rounded-full ${tip.bg} flex items-center justify-center border-2 ${tip.border}`}>
-                        <tip.icon className={`w-11 h-11 ${tip.iconColor}`} />
-                      </div>
-                      <div>
-                        <p className="text-lg font-bold text-foreground">{tip.titleMr}</p>
-                        <p className="text-sm font-semibold text-muted-foreground">{tip.titleEn}</p>
-                      </div>
-                      <div className="text-xs text-muted-foreground space-y-1">
-                        <p className="font-medium">{tip.descMr}</p>
-                        <p>{tip.descEn}</p>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
-            {/* Free Government Services */}
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="glass-card rounded-2xl p-6 bg-success/5 border-2 border-success/30">
-              <div className="flex items-start gap-4">
-                <div className="w-14 h-14 rounded-xl bg-success/20 flex items-center justify-center shrink-0">
-                  <Info className="w-8 h-8 text-success" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-bold mb-2">मोफत सरकारी सेवा / Free Government Services</h3>
-                  <ul className="space-y-2 text-sm">
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
-                      <span><strong>मुलांसाठी मोफत लसीकरण</strong> / Free vaccines for children at Anganwadi & PHC</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
-                      <span><strong>गरोदर महिलांसाठी मोफत तपासणी</strong> / Free checkup & delivery for pregnant women</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
-                      <span><strong>आयुष्मान भारत योजना</strong> / ₹5 lakh free hospital treatment (Ayushman Bharat)</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
-                      <span><strong>आशा कार्यकर्त्या मदत</strong> / ASHA workers help you access all schemes</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* When to Visit Health Center */}
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="glass-card rounded-2xl p-6 bg-warning/5 border-2 border-warning/30">
-              <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Hospital className="w-6 h-6 text-warning" />
-                आरोग्य केंद्रात कधी जावे? / When to Visit Health Center?
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                {[
-                  "3 दिवसांपेक्षा जास्त ताप / Fever for more than 3 days",
-                  "अतिसार (जुलाब) / Diarrhea",
-                  "उलट्या होत असल्यास / Continuous vomiting",
-                  "श्वास घेण्यात त्रास / Difficulty breathing",
-                  "गरोदरपणात रक्तस्त्राव / Bleeding during pregnancy",
-                  "मुलाचे वजन वाढत नसल्यास / Child not gaining weight",
-                  "लस चुकल्यास / Missed vaccination",
-                  "कोणताही गंभीर आजार / Any serious illness",
-                ].map((symptom, i) => (
-                  <div key={i} className="flex items-center gap-2 p-2 rounded-lg bg-warning/10">
-                    <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
-                    <span className="font-medium">{symptom}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
+          <HealthTipsSection />
         </TabsContent>
 
         {/* ── Map Tab ── */}
@@ -481,50 +261,20 @@ const CitizenPortal = () => {
           </div>
         </TabsContent>
 
-        {/* ── Alerts Tab ── */}
+        {/* ── Alerts Tab — Visual Full-Width Banners ── */}
         <TabsContent value="alerts" className="mt-5">
           <div className="space-y-3">
             {alerts.filter(a => !a.isResolved).map((alert, i) => (
-              <motion.div
+              <VisualAlert
                 key={alert.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04 }}
-                className="glass-card rounded-2xl p-5"
-              >
-                <div className="flex items-start gap-3">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                    alert.severity === 'critical' ? 'bg-destructive/10' :
-                    alert.severity === 'high' ? 'bg-warning/10' :
-                    'bg-amber-500/10'
-                  }`}>
-                    <AlertTriangle className={`w-5 h-5 ${
-                      alert.severity === 'critical' ? 'text-destructive' :
-                      alert.severity === 'high' ? 'text-warning' :
-                      'text-amber-500'
-                    }`} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium text-foreground">{alert.message}</p>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-2">
-                      <MapPin className="w-3 h-3" /> {alert.subDistrictName}
-                      {alert.facilityName && <><ChevronRight className="w-3 h-3" /> {alert.facilityName}</>}
-                      <span>•</span>
-                      <Calendar className="w-3 h-3" /> {new Date(alert.timestamp).toLocaleDateString()}
-                    </p>
-                    {alert.disease && (
-                      <span className="inline-block mt-2 text-[10px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">
-                        {alert.disease}
-                      </span>
-                    )}
-                  </div>
-                  <span className={`rounded-full px-2.5 py-1 text-[10px] uppercase tracking-wide font-semibold shrink-0 ${SEVERITY_BADGE[alert.severity] || SEVERITY_BADGE.low}`}>
-                    {alert.severity === 'critical' ? 'गंभीर / Critical' : alert.severity === 'high' ? 'उच्च / High' : 'मध्यम / Medium'}
-                  </span>
-                </div>
-              </motion.div>
+                level={alert.severity as "critical" | "high" | "medium" | "low"}
+                messageMr={alert.message}
+                messageEn={alert.message}
+                location={alert.subDistrictName + (alert.facilityName ? ` > ${alert.facilityName}` : "")}
+                tag={alert.disease || undefined}
+                date={new Date(alert.timestamp).toLocaleDateString()}
+                delay={i * 0.04}
+              />
             ))}
           </div>
         </TabsContent>

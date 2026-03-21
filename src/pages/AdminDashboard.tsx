@@ -1,5 +1,9 @@
 import HealthMap from "@/components/maps/HealthMap";
 import PageStatus from "@/components/PageStatus";
+import BigStatCard from "@/components/shared/BigStatCard";
+import SimpleChartWrapper from "@/components/shared/SimpleChartWrapper";
+import VisualAlert from "@/components/shared/VisualAlert";
+import BilingualText from "@/components/shared/BilingualText";
 import { api } from "@/services/api";
 import {
   ALERTS,
@@ -137,47 +141,55 @@ const AdminDashboard = () => {
         </div>
       </motion.div>
 
-      {/* ── Stat Cards ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {[
-          { label: "लोकसंख्या / Population", value: `${(stats.totalPopulation / 100000).toFixed(1)}L`, icon: Users, color: "text-primary", sub: `${subDistricts.length} उपजिल्हे / sub-districts` },
-          { label: "सक्रिय रुग्ण / Active Cases", value: (stats.activeCases.vectorBorne + stats.activeCases.waterBorne).toLocaleString(), icon: Activity, color: "text-destructive", sub: `कीटकजन्य:${stats.activeCases.vectorBorne} जलजन्य:${stats.activeCases.waterBorne}` },
-          { label: "बेड भरणा / Bed Occupancy", value: `${stats.bedOccupancy.percentage}%`, icon: Bed, color: "text-info", sub: `${stats.bedOccupancy.occupied}/${stats.bedOccupancy.total} बेड वापरात` },
-          { label: "लसीकरण / Immunisation", value: `${stats.immunizationRate}%`, icon: Syringe, color: "text-success", sub: "जिल्हा सरासरी / District avg" },
-        ].map((s, i) => (
-          <motion.div
-            key={s.label}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.06, duration: 0.4 }}
-            className="stat-card group cursor-default"
-          >
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">{s.label}</p>
-              <div className={`h-9 w-9 rounded-lg bg-gradient-to-br ${s.color === 'text-primary' ? 'from-primary/10 to-primary/5' : s.color === 'text-destructive' ? 'from-destructive/10 to-destructive/5' : s.color === 'text-info' ? 'from-info/10 to-info/5' : 'from-success/10 to-success/5'} flex items-center justify-center transition-transform duration-300 group-hover:scale-110`}>
-                <s.icon className={`h-4 w-4 ${s.color}`} />
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-display font-bold tabular-nums">{s.value}</p>
-            <p className="text-[11px] text-muted-foreground mt-1.5 font-medium">{s.sub}</p>
-          </motion.div>
-        ))}
+      {/* ── Stat Cards — BigStatCard with traffic-light colors ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <BigStatCard
+          value={`${(stats.totalPopulation / 100000).toFixed(1)}L`}
+          labelMr="लोकसंख्या" labelEn="Population"
+          icon={Users} status="good" delay={0}
+          interpretationMr={`${subDistricts.length} उपजिल्हे / sub-districts`}
+        />
+        <BigStatCard
+          value={(stats.activeCases.vectorBorne + stats.activeCases.waterBorne).toLocaleString()}
+          labelMr="सक्रिय रुग्ण" labelEn="Active Cases"
+          icon={Activity}
+          status={(stats.activeCases.vectorBorne + stats.activeCases.waterBorne) > 200 ? "critical" : "warning"}
+          delay={0.06}
+          trend={`कीटकजन्य:${stats.activeCases.vectorBorne} जलजन्य:${stats.activeCases.waterBorne}`}
+          interpretationMr="रुग्ण वाढत आहेत — कारवाई आवश्यक"
+          interpretationEn="Cases increasing — action needed"
+        />
+        <BigStatCard
+          value={`${stats.bedOccupancy.percentage}%`}
+          labelMr="बेड भरणा" labelEn="Bed Occupancy"
+          icon={Bed}
+          status={stats.bedOccupancy.percentage > 80 ? "critical" : stats.bedOccupancy.percentage > 60 ? "warning" : "good"}
+          delay={0.12}
+          interpretationMr={`${stats.bedOccupancy.occupied}/${stats.bedOccupancy.total} बेड वापरात`}
+          interpretationEn={`${stats.bedOccupancy.total - stats.bedOccupancy.occupied} beds available`}
+        />
+        <BigStatCard
+          value={`${stats.immunizationRate}%`}
+          labelMr="लसीकरण" labelEn="Immunization"
+          icon={Syringe}
+          status={stats.immunizationRate > 80 ? "good" : stats.immunizationRate > 60 ? "warning" : "critical"}
+          delay={0.18}
+          interpretationMr="जिल्हा सरासरी / District average"
+        />
       </div>
 
       {/* ── Charts Row 1: Disease Trends + Distribution ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_0.6fr] gap-5">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="chart-card"
+        <SimpleChartWrapper
+          icon={BarChart3}
+          titleMr="रोग ट्रेंड — साप्ताहिक"
+          titleEn="Disease Trend — Weekly"
+          summaryMr="हा चार्ट दाखवतो: दर आठवड्याला कीटकजन्य आणि जलजन्य रोग किती वाढले/कमी झाले"
+          summaryEn="This chart shows: Weekly count of vector-borne and water-borne disease cases"
+          interpretationMr="रेषा वर गेल्यास रुग्ण वाढत आहेत. रेषा खाली गेल्यास रुग्ण कमी होत आहेत"
+          interpretationEn="Line going up = cases increasing. Line going down = cases decreasing"
+          delay={0.2}
         >
-          <div className="chart-card-header">
-            <div className="chart-card-title">
-              <BarChart3 className="icon" />
-              <h3>रोग ट्रेंड — साप्ताहिक / Disease Trend — Weekly</h3>
-            </div>
-          </div>
           <ResponsiveContainer width="100%" height={280}>
             <AreaChart data={weeklyTrends}>
               <defs>
@@ -195,12 +207,11 @@ const AdminDashboard = () => {
               <YAxis tick={{ fontSize: 11 }} stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} />
               <Tooltip />
               <Legend />
-              <Area type="monotone" dataKey="vectorBorne" stroke="hsl(0,72%,51%)" fill="url(#fillV)" strokeWidth={2} name="Vector Borne" />
-              <Area type="monotone" dataKey="waterBorne" stroke="hsl(217,91%,60%)" fill="url(#fillW)" strokeWidth={2} name="Water Borne" />
+              <Area type="monotone" dataKey="vectorBorne" stroke="hsl(0,72%,51%)" fill="url(#fillV)" strokeWidth={2} name="🦟 कीटकजन्य / Vector Borne" />
+              <Area type="monotone" dataKey="waterBorne" stroke="hsl(217,91%,60%)" fill="url(#fillW)" strokeWidth={2} name="💧 जलजन्य / Water Borne" />
             </AreaChart>
           </ResponsiveContainer>
-          <p className="text-xs text-muted-foreground mt-2 text-center">📈 रेषा वर गेल्यास रुग्ण वाढत आहेत / Line going up = cases increasing</p>
-        </motion.div>
+        </SimpleChartWrapper>
 
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -272,32 +283,25 @@ const AdminDashboard = () => {
           <div className="chart-card-header">
             <div className="chart-card-title">
               <Bell className="icon text-warning" />
-              <h3>सक्रिय सूचना / Active Alerts</h3>
+              <BilingualText mr="सक्रिय सूचना" en="Active Alerts" size="md" />
             </div>
             <Link to="/alerts" className="text-xs text-primary hover:underline flex items-center gap-1">
               All alerts <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
           <div className="space-y-2.5 max-h-[380px] overflow-y-auto scrollbar-thin pr-1">
-            {activeAlerts.slice(0, 6).map((alert) => {
-              const sev = SEVERITY_MAP[alert.severity] || SEVERITY_MAP.low;
-              return (
-                <div key={alert.id} className={`rounded-xl border ${sev.border} ${sev.bg} p-4 transition-colors hover:bg-muted/40`}>
-                  <div className="flex items-start gap-3">
-                    <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${sev.dot}`} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground leading-snug">{alert.message}</p>
-                      <p className="text-[11px] text-muted-foreground mt-1.5">
-                        {alert.subDistrictName} • {alert.type} • {new Date(alert.timestamp).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wide font-semibold ${RISK_BADGE[alert.severity] || RISK_BADGE.low}`}>
-                      {alert.severity}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+            {activeAlerts.slice(0, 6).map((alert, i) => (
+              <VisualAlert
+                key={alert.id}
+                level={alert.severity as "critical" | "high" | "medium" | "low"}
+                messageMr={alert.message}
+                messageEn={alert.message}
+                location={alert.subDistrictName}
+                tag={alert.disease || undefined}
+                date={new Date(alert.timestamp).toLocaleDateString()}
+                delay={i * 0.04}
+              />
+            ))}
           </div>
         </motion.div>
       </div>
