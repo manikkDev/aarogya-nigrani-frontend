@@ -40,9 +40,9 @@ const FacilitiesPage = () => {
           <Building2 className="w-6 h-6 text-white" />
         </div>
         <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight">Health Facilities</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight">आरोग्य सुविधा / Health Facilities</h1>
           <p className="text-muted-foreground text-sm">
-            SDH, CHC, PHC, and Sub-Centers across Solapur District
+            सोलापूर जिल्ह्यातील SDH, CHC, PHC आणि SC / SDH, CHC, PHC, and Sub-Centers across Solapur District
           </p>
         </div>
       </motion.div>
@@ -66,7 +66,7 @@ const FacilitiesPage = () => {
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input 
-            placeholder="Search by name, type, or sub-district..." 
+            placeholder="नाव, प्रकार किंवा उपजिल्ह्यानुसार शोधा... / Search by name, type, or sub-district..." 
             value={search} 
             onChange={e => setSearch(e.target.value)} 
             className="pl-10" 
@@ -78,7 +78,7 @@ const FacilitiesPage = () => {
             className="cursor-pointer"
             onClick={() => setSelectedType(null)}
           >
-            All ({facilities.length})
+            सर्व / All ({facilities.length})
           </Badge>
           {facilityTypes.map(type => (
             <Badge 
@@ -98,8 +98,9 @@ const FacilitiesPage = () => {
       </div>
 
       {filtered.length === 0 && (
-        <div className="text-center py-12 text-muted-foreground">
-          No facilities found matching your search.
+        <div className="text-center py-12 text-muted-foreground glass-card rounded-2xl">
+          <p className="text-lg font-semibold">कोणत्याही सुविधा सापडल्या नाहीत</p>
+          <p className="text-sm">No facilities found matching your search / तुमच्या शोधशी जुळणाऱ्या कोणत्याही सुविधा सापडल्या नाहीत</p>
         </div>
       )}
     </div>

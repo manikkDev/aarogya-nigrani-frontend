@@ -128,10 +128,11 @@ const AdminDashboard = () => {
         </div>
         <div>
           <h1 className="text-3xl font-display font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text">
-            Health Command Center
+            आरोग्य नियंत्रण केंद्र
           </h1>
-          <p className="text-muted-foreground text-sm font-medium">
-            Solapur Municipal Corporation • Real-time HMIS Dashboard
+          <p className="text-lg text-muted-foreground font-medium">Health Command Center</p>
+          <p className="text-muted-foreground text-sm">
+            सोलापूर महानगरपालिका • रिअल-टाइम HMIS डॅशबोर्ड
           </p>
         </div>
       </motion.div>
@@ -139,10 +140,10 @@ const AdminDashboard = () => {
       {/* ── Stat Cards ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "Population", value: `${(stats.totalPopulation / 100000).toFixed(1)}L`, icon: Users, color: "text-primary", sub: `${subDistricts.length} sub-districts` },
-          { label: "Active Cases", value: (stats.activeCases.vectorBorne + stats.activeCases.waterBorne).toLocaleString(), icon: Activity, color: "text-destructive", sub: `V:${stats.activeCases.vectorBorne} W:${stats.activeCases.waterBorne}` },
-          { label: "Bed Occupancy", value: `${stats.bedOccupancy.percentage}%`, icon: Bed, color: "text-info", sub: `${stats.bedOccupancy.occupied}/${stats.bedOccupancy.total}` },
-          { label: "Immunisation", value: `${stats.immunizationRate}%`, icon: Syringe, color: "text-success", sub: "District average" },
+          { label: "लोकसंख्या / Population", value: `${(stats.totalPopulation / 100000).toFixed(1)}L`, icon: Users, color: "text-primary", sub: `${subDistricts.length} उपजिल्हे / sub-districts` },
+          { label: "सक्रिय रुग्ण / Active Cases", value: (stats.activeCases.vectorBorne + stats.activeCases.waterBorne).toLocaleString(), icon: Activity, color: "text-destructive", sub: `कीटकजन्य:${stats.activeCases.vectorBorne} जलजन्य:${stats.activeCases.waterBorne}` },
+          { label: "बेड भरणा / Bed Occupancy", value: `${stats.bedOccupancy.percentage}%`, icon: Bed, color: "text-info", sub: `${stats.bedOccupancy.occupied}/${stats.bedOccupancy.total} बेड वापरात` },
+          { label: "लसीकरण / Immunisation", value: `${stats.immunizationRate}%`, icon: Syringe, color: "text-success", sub: "जिल्हा सरासरी / District avg" },
         ].map((s, i) => (
           <motion.div
             key={s.label}
@@ -174,7 +175,7 @@ const AdminDashboard = () => {
           <div className="chart-card-header">
             <div className="chart-card-title">
               <BarChart3 className="icon" />
-              <h3>Disease Trend — Weekly</h3>
+              <h3>रोग ट्रेंड — साप्ताहिक / Disease Trend — Weekly</h3>
             </div>
           </div>
           <ResponsiveContainer width="100%" height={280}>
@@ -198,6 +199,7 @@ const AdminDashboard = () => {
               <Area type="monotone" dataKey="waterBorne" stroke="hsl(217,91%,60%)" fill="url(#fillW)" strokeWidth={2} name="Water Borne" />
             </AreaChart>
           </ResponsiveContainer>
+          <p className="text-xs text-muted-foreground mt-2 text-center">📈 रेषा वर गेल्यास रुग्ण वाढत आहेत / Line going up = cases increasing</p>
         </motion.div>
 
         <motion.div
@@ -209,7 +211,7 @@ const AdminDashboard = () => {
           <div className="chart-card-header">
             <div className="chart-card-title">
               <Activity className="icon" />
-              <h3>Composition</h3>
+              <h3>रोग वितरण / Composition</h3>
             </div>
           </div>
           <ResponsiveContainer width="100%" height={220}>
@@ -234,7 +236,7 @@ const AdminDashboard = () => {
           </ResponsiveContainer>
           <div className="mt-3 text-center">
             <p className="text-2xl font-display font-bold">{(stats.activeCases.vectorBorne + stats.activeCases.waterBorne).toLocaleString()}</p>
-            <p className="text-xs text-muted-foreground">Total active cases</p>
+            <p className="text-xs text-muted-foreground">एकूण सक्रिय रुग्ण / Total active cases</p>
           </div>
         </motion.div>
       </div>
@@ -250,7 +252,7 @@ const AdminDashboard = () => {
           <div className="chart-card-header">
             <div className="chart-card-title">
               <MapPin className="icon" />
-              <h3>Health Facilities Map</h3>
+              <h3>आरोग्य सुविधा नकाशा / Health Facilities Map</h3>
             </div>
             <Link to="/facilities" className="text-xs text-primary hover:underline flex items-center gap-1">
               All facilities <ArrowRight className="w-3 h-3" />
@@ -270,7 +272,7 @@ const AdminDashboard = () => {
           <div className="chart-card-header">
             <div className="chart-card-title">
               <Bell className="icon text-warning" />
-              <h3>Active Alerts</h3>
+              <h3>सक्रिय सूचना / Active Alerts</h3>
             </div>
             <Link to="/alerts" className="text-xs text-primary hover:underline flex items-center gap-1">
               All alerts <ArrowRight className="w-3 h-3" />
@@ -311,9 +313,10 @@ const AdminDashboard = () => {
           <div className="chart-card-header">
             <div className="chart-card-title">
               <Bed className="icon" />
-              <h3>Bed Pressure — Top Facilities</h3>
+              <h3>बेड दबाव / Bed Pressure — Top Facilities</h3>
             </div>
-          </div>
+            <p className="text-xs text-muted-foreground">🔴 लाल = जवळपास भरलेले / Red = Almost full</p>
+            </div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={topFacilities} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
@@ -338,7 +341,7 @@ const AdminDashboard = () => {
           <div className="chart-card-header">
             <div className="chart-card-title">
               <Building2 className="icon" />
-              <h3>Facility Distribution</h3>
+              <h3>सुविधा वितरण / Facility Distribution</h3>
             </div>
           </div>
           <ResponsiveContainer width="100%" height={260}>
@@ -382,7 +385,7 @@ const AdminDashboard = () => {
         <div className="chart-card-header">
           <div className="chart-card-title">
             <MapPin className="icon" />
-            <h3>Sub-district Health Overview</h3>
+            <h3>उपजिल्हा आरोग्य सारांश / Sub-district Health Overview</h3>
           </div>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             {Object.entries(riskCounts).map(([level, count]) => (
@@ -445,7 +448,7 @@ const AdminDashboard = () => {
         <div className="chart-card-header">
           <div className="chart-card-title">
             <Stethoscope className="icon" />
-            <h3>HMIS Performance Indicators</h3>
+            <h3>HMIS कामगिरी निर्देशक / HMIS Performance Indicators</h3>
           </div>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -475,7 +478,7 @@ const AdminDashboard = () => {
         <div className="chart-card-header">
           <div className="chart-card-title">
             <MapPin className="icon text-orange-500" />
-            <h3>Slum & High-Density Community Health Monitor</h3>
+            <h3>झोपडपट्टी आरोग्य निरीक्षण / Slum Health Monitor</h3>
           </div>
           <span className="text-xs px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/25 font-semibold">
             {SLUM_ZONES.filter(z => z.disease_risk === "critical").length} Critical Zones
@@ -546,9 +549,9 @@ const AdminDashboard = () => {
         <div className="chart-card-header">
           <div className="chart-card-title">
             <AlertTriangle className="icon text-destructive" />
-            <h3>Decision Support Center</h3>
+            <h3>निर्णय सहाय्य केंद्र / Decision Support Center</h3>
           </div>
-          <p className="text-xs text-muted-foreground">AI-generated interventions — What · Where · For Whom</p>
+          <p className="text-sm text-muted-foreground">AI-निर्मित हस्तक्षेप — काय · कुठे · कोणासाठी / AI-generated interventions — What · Where · For Whom</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {INTERVENTION_ACTIONS.map((action, i) => {
@@ -586,11 +589,11 @@ const AdminDashboard = () => {
                 </div>
                 <div className="space-y-1.5 pl-12">
                   <div className="flex items-start gap-2 text-xs">
-                    <span className="font-semibold text-muted-foreground w-16 shrink-0">Where:</span>
+                    <span className="font-semibold text-muted-foreground w-16 shrink-0">कुठे:</span>
                     <span className="text-foreground">{action.where}</span>
                   </div>
                   <div className="flex items-start gap-2 text-xs">
-                    <span className="font-semibold text-muted-foreground w-16 shrink-0">For whom:</span>
+                    <span className="font-semibold text-muted-foreground w-16 shrink-0">कोणासाठी:</span>
                     <span className="text-foreground">{action.for_whom}</span>
                   </div>
                 </div>

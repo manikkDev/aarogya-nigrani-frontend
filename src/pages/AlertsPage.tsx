@@ -3,7 +3,7 @@ import { ALERTS } from "@/data/realData";
 import { api } from "@/services/api";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { AlertTriangle, Bell, Calendar, Filter, MapPin } from "lucide-react";
+import { AlertTriangle, Bell, Calendar, CheckCircle2, Filter, MapPin } from "lucide-react";
 import { useState } from "react";
 
 const SEVERITY_MAP: Record<string, { bg: string; border: string; dot: string; badge: string }> = {
@@ -33,10 +33,10 @@ const AlertsPage = () => {
         </div>
         <div>
           <h1 className="text-3xl font-display font-bold tracking-tight">
-            Health Alerts
-            <span className="ml-3 text-sm px-2.5 py-1 rounded-full bg-destructive/10 text-destructive font-semibold align-middle">{filtered.length}</span>
+            आरोग्य सूचना / Health Alerts
+            <span className="ml-3 text-sm px-2.5 py-1 rounded-full bg-destructive/10 text-destructive font-semibold align-middle">{filtered.length} सक्रिय / active</span>
           </h1>
-          <p className="text-muted-foreground text-sm">Real-time alerts for outbreaks, stock shortages, and bed capacity</p>
+          <p className="text-muted-foreground text-sm">उद्रेक, साठा कमतरता आणि बेड क्षमतेबद्दल रिअल-टाइम सूचना / Real-time alerts for outbreaks, stock shortages, and bed capacity</p>
         </div>
       </motion.div>
 
@@ -45,22 +45,22 @@ const AlertsPage = () => {
         <Select value={severity} onValueChange={setSeverity}>
           <SelectTrigger className="w-40 h-10 rounded-xl"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Severities</SelectItem>
-            <SelectItem value="critical">Critical</SelectItem>
-            <SelectItem value="high">High</SelectItem>
-            <SelectItem value="medium">Medium</SelectItem>
-            <SelectItem value="low">Low</SelectItem>
+            <SelectItem value="all">सर्व गंभीरता / All Severities</SelectItem>
+            <SelectItem value="critical">गंभीर / Critical</SelectItem>
+            <SelectItem value="high">उच्च / High</SelectItem>
+            <SelectItem value="medium">मध्यम / Medium</SelectItem>
+            <SelectItem value="low">कमी / Low</SelectItem>
           </SelectContent>
         </Select>
         <Select value={type} onValueChange={setType}>
           <SelectTrigger className="w-40 h-10 rounded-xl"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="outbreak">Outbreak</SelectItem>
-            <SelectItem value="stock">Stock</SelectItem>
-            <SelectItem value="bed">Bed</SelectItem>
-            <SelectItem value="performance">Performance</SelectItem>
-            <SelectItem value="general">General</SelectItem>
+            <SelectItem value="all">सर्व प्रकार / All Types</SelectItem>
+            <SelectItem value="outbreak">उद्रेक / Outbreak</SelectItem>
+            <SelectItem value="stock">साठा / Stock</SelectItem>
+            <SelectItem value="bed">बेड / Bed</SelectItem>
+            <SelectItem value="performance">कामगिरी / Performance</SelectItem>
+            <SelectItem value="general">सामान्य / General</SelectItem>
           </SelectContent>
         </Select>
       </motion.div>
@@ -84,7 +84,7 @@ const AlertsPage = () => {
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-medium text-foreground leading-snug">{alert.message}</p>
                     <span className={`rounded-full px-2.5 py-1 text-[10px] uppercase tracking-wide font-semibold shrink-0 ${sev.badge}`}>
-                      {alert.severity}
+                      {alert.severity === 'critical' ? 'गंभीर / Critical' : alert.severity === 'high' ? 'उच्च / High' : alert.severity === 'medium' ? 'मध्यम / Medium' : 'कमी / Low'}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
@@ -104,7 +104,11 @@ const AlertsPage = () => {
       </div>
 
       {filtered.length === 0 && (
-        <div className="text-center py-16 text-muted-foreground glass-card rounded-2xl">No alerts match your filters.</div>
+        <div className="text-center py-16 text-muted-foreground glass-card rounded-2xl">
+          <CheckCircle2 className="w-12 h-12 text-success mx-auto mb-3" />
+          <p className="text-lg font-semibold">कोणतेही इशारे नाहीत</p>
+          <p className="text-sm">No alerts match your filters / तुमच्या फिल्टरशी जुळणारे कोणतेही इशारे नाहीत</p>
+        </div>
       )}
     </div>
   );

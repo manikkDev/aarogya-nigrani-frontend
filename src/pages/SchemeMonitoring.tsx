@@ -43,17 +43,18 @@ const SchemeMonitoring = () => {
           <FileText className="w-6 h-6 text-white" />
         </div>
         <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight">Scheme Monitoring</h1>
-          <p className="text-muted-foreground text-sm">Government health scheme tracking & beneficiary coverage</p>
+          <h1 className="text-3xl font-display font-bold tracking-tight">योजना निरीक्षण</h1>
+          <p className="text-lg text-muted-foreground font-medium">Scheme Monitoring</p>
+          <p className="text-muted-foreground text-sm">सरकारी आरोग्य योजना ट्रॅकिंग व लाभार्थी कव्हरेज / Government health scheme tracking & beneficiary coverage</p>
         </div>
       </motion.div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "Active Schemes", value: totalSchemes, icon: FileText, color: "text-primary", sub: "Government programs" },
-          { label: "Beneficiaries", value: totalBeneficiaries.toLocaleString(), icon: Users, color: "text-success", sub: "Currently enrolled" },
-          { label: "Avg Coverage", value: `${avgCoverage}%`, icon: Target, color: "text-info", sub: "Across all schemes" },
-          { label: "Coverage Gap", value: totalGaps.toLocaleString(), icon: AlertCircle, color: "text-warning", sub: "Eligible not enrolled" },
+          { label: "सक्रिय योजना / Active Schemes", value: totalSchemes, icon: FileText, color: "text-primary", sub: "सरकारी कार्यक्रम / Govt programs" },
+          { label: "लाभार्थी / Beneficiaries", value: totalBeneficiaries.toLocaleString(), icon: Users, color: "text-success", sub: "सध्या नोंदणीकृत / Currently enrolled" },
+          { label: "सरासरी कव्हरेज / Avg Coverage", value: `${avgCoverage}%`, icon: Target, color: "text-info", sub: "सर्व योजनांमध्ये / Across all schemes" },
+          { label: "कव्हरेज अंतर / Coverage Gap", value: totalGaps.toLocaleString(), icon: AlertCircle, color: "text-warning", sub: "पात्र पण नोंदणी नाही / Eligible not enrolled" },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card">
             <div className="flex items-center justify-between">
@@ -68,7 +69,7 @@ const SchemeMonitoring = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><TrendingUp className="icon" /><h3>Performance Distribution</h3></div></div>
+          <div className="chart-card-header"><div className="chart-card-title"><TrendingUp className="icon" /><h3>कामगिरी वितरण / Performance Distribution</h3></div></div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={performanceData}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
@@ -83,7 +84,7 @@ const SchemeMonitoring = () => {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><Target className="icon" /><h3>Coverage vs Gap</h3></div></div>
+          <div className="chart-card-header"><div className="chart-card-title"><Target className="icon" /><h3>कव्हरेज विरुद्ध अंतर / Coverage vs Gap</h3></div></div>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={schemePerformance.slice(0, 6)}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
@@ -99,7 +100,7 @@ const SchemeMonitoring = () => {
       </div>
 
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="chart-card">
-        <div className="chart-card-header"><div className="chart-card-title"><FileText className="icon" /><h3>Scheme Details</h3></div></div>
+        <div className="chart-card-header"><div className="chart-card-title"><FileText className="icon" /><h3>योजना तपशील / Scheme Details</h3></div></div>
         <div className="overflow-x-auto">
           <table className="premium-table w-full table-fixed">
             <colgroup>
@@ -145,7 +146,7 @@ const SchemeMonitoring = () => {
 
       {schemes.some(s => s.anomalies?.length > 0) && (
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>Detected Anomalies</h3></div></div>
+          <div className="chart-card-header"><div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>आढळलेल्या विसंगती / Detected Anomalies</h3></div></div>
           <div className="space-y-3">
             {schemes.filter(s => s.anomalies?.length > 0).map((s, i) => (
               <div key={i} className="p-4 rounded-xl border border-destructive/20 bg-destructive/5">
@@ -162,7 +163,7 @@ const SchemeMonitoring = () => {
       )}
 
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="chart-card">
-        <div className="chart-card-header"><div className="chart-card-title"><CheckCircle2 className="icon text-success" /><h3>AI Recommendations</h3></div></div>
+        <div className="chart-card-header"><div className="chart-card-title"><CheckCircle2 className="icon text-success" /><h3>AI शिफारसी / AI Recommendations</h3></div></div>
         <div className="space-y-3">
           {schemes.slice(0, 5).map((s, i) => {
             const coveragePct = s.target_beneficiaries > 0 ? ((s.current_coverage / s.target_beneficiaries) * 100) : 0;

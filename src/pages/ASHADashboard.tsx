@@ -50,8 +50,8 @@ const ASHADashboard = () => {
     setActiveForm(null);
   };
 
-  const inputCls = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40";
-  const labelCls = "block text-xs font-medium text-muted-foreground mb-1";
+  const inputCls = "w-full rounded-xl border-2 border-border bg-background px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary/40";
+  const labelCls = "block text-sm font-semibold text-foreground mb-1.5";
   const selectCls = `${inputCls} cursor-pointer`;
 
   return (
@@ -59,41 +59,43 @@ const ASHADashboard = () => {
 
       <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="page-header">
         <div className="page-header-icon bg-gradient-to-br from-amber-500 to-orange-600">
-          <Users className="w-6 h-6 text-white" />
+          <Users className="w-7 h-7 text-white" />
         </div>
         <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight">ASHA Worker Dashboard</h1>
-          <p className="text-muted-foreground text-sm">Field worker tools, beneficiary management & data entry</p>
+          <h1 className="text-3xl font-display font-bold tracking-tight">आशा कार्यकर्ती डॅशबोर्ड</h1>
+          <p className="text-lg text-muted-foreground font-medium">ASHA Worker Dashboard</p>
+          <p className="text-sm text-muted-foreground">घरभेटी, नोंदणी आणि डेटा एन्ट्री / Home visits, registration & data entry</p>
         </div>
       </motion.div>
 
-      {/* Stat Cards */}
+      {/* Stat Cards — Large, Touch-Friendly */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "Today's Visits", value: todayTasks.length, icon: ClipboardList, color: "text-primary", bg: "bg-primary/10" },
-          { label: "Completed", value: visitedIds.size + 12, icon: CheckCircle2, color: "text-success", bg: "bg-success/10" },
-          { label: "High Priority", value: highPriority.length, icon: AlertCircle, color: "text-destructive", bg: "bg-destructive/10" },
-          { label: "Follow-ups Pending", value: Math.max(0, 5 - visitedIds.size), icon: Calendar, color: "text-warning", bg: "bg-warning/10" },
+          { labelMr: "आजच्या भेटी", labelEn: "Today's Visits", value: todayTasks.length, icon: ClipboardList, color: "text-primary", bg: "bg-primary/10" },
+          { labelMr: "पूर्ण झाले", labelEn: "Completed", value: visitedIds.size + 12, icon: CheckCircle2, color: "text-success", bg: "bg-success/10" },
+          { labelMr: "उच्च प्राधान्य", labelEn: "High Priority", value: highPriority.length, icon: AlertCircle, color: "text-destructive", bg: "bg-destructive/10" },
+          { labelMr: "पाठपुरावा बाकी", labelEn: "Follow-ups", value: Math.max(0, 5 - visitedIds.size), icon: Calendar, color: "text-warning", bg: "bg-warning/10" },
         ].map((s, i) => (
-          <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card">
+          <motion.div key={s.labelEn} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card">
             <div className="flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-xl ${s.bg} flex items-center justify-center`}>
-                <s.icon className={`w-5 h-5 ${s.color}`} />
+              <div className={`w-12 h-12 rounded-xl ${s.bg} flex items-center justify-center`}>
+                <s.icon className={`w-6 h-6 ${s.color}`} />
               </div>
               <div>
-                <p className="text-2xl font-display font-bold">{s.value}</p>
-                <p className="text-[11px] text-muted-foreground">{s.label}</p>
+                <p className="text-3xl font-display font-bold">{s.value}</p>
+                <p className="text-sm font-semibold">{s.labelMr}</p>
+                <p className="text-[11px] text-muted-foreground">{s.labelEn}</p>
               </div>
             </div>
           </motion.div>
         ))}
       </div>
 
-      {/* Quick Data Entry */}
+      {/* Quick Data Entry — Big Buttons */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="chart-card">
         <div className="chart-card-header">
-          <div className="chart-card-title"><Plus className="icon" /><h3>Quick Data Entry</h3></div>
-          <p className="text-xs text-muted-foreground">Tap to expand form</p>
+          <div className="chart-card-title"><Plus className="icon" /><h3>डेटा एन्ट्री / Quick Data Entry</h3></div>
+          <p className="text-sm text-muted-foreground">फॉर्म उघडण्यासाठी बटणावर टॅप करा / Tap button to open form</p>
         </div>
         <div className="space-y-3">
 
@@ -101,18 +103,18 @@ const ASHADashboard = () => {
           <div className="rounded-xl border border-border/40 overflow-hidden">
             <button
               onClick={() => setActiveForm(activeForm === "beneficiary" ? null : "beneficiary")}
-              className="w-full p-4 bg-card/50 hover:bg-muted/40 transition-colors text-left flex items-center justify-between"
+              className="w-full p-5 bg-primary/5 hover:bg-primary/10 transition-colors text-left flex items-center justify-between min-h-[72px]"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <User className="w-5 h-5 text-primary" />
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-xl bg-primary/15 flex items-center justify-center border-2 border-primary/25">
+                  <User className="w-7 h-7 text-primary" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">Register New Beneficiary</p>
-                  <p className="text-xs text-muted-foreground">Enroll household into health scheme</p>
+                  <p className="font-bold text-base">नवीन लाभार्थी नोंदणी</p>
+                  <p className="text-sm text-muted-foreground">Register New Beneficiary</p>
                 </div>
               </div>
-              {activeForm === "beneficiary" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+              {activeForm === "beneficiary" ? <ChevronUp className="w-5 h-5 text-muted-foreground" /> : <ChevronDown className="w-5 h-5 text-muted-foreground" />}
             </button>
             <AnimatePresence>
               {activeForm === "beneficiary" && (
@@ -162,18 +164,18 @@ const ASHADashboard = () => {
           <div className="rounded-xl border border-border/40 overflow-hidden">
             <button
               onClick={() => setActiveForm(activeForm === "vaccination" ? null : "vaccination")}
-              className="w-full p-4 bg-card/50 hover:bg-muted/40 transition-colors text-left flex items-center justify-between"
+              className="w-full p-5 bg-success/5 hover:bg-success/10 transition-colors text-left flex items-center justify-between min-h-[72px]"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center">
-                  <Syringe className="w-5 h-5 text-success" />
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-xl bg-success/15 flex items-center justify-center border-2 border-success/25">
+                  <Syringe className="w-7 h-7 text-success" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">Record Vaccination</p>
-                  <p className="text-xs text-muted-foreground">Update child immunization record</p>
+                  <p className="font-bold text-base">लसीकरण नोंद</p>
+                  <p className="text-sm text-muted-foreground">Record Vaccination</p>
                 </div>
               </div>
-              {activeForm === "vaccination" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+              {activeForm === "vaccination" ? <ChevronUp className="w-5 h-5 text-muted-foreground" /> : <ChevronDown className="w-5 h-5 text-muted-foreground" />}
             </button>
             <AnimatePresence>
               {activeForm === "vaccination" && (
@@ -212,18 +214,18 @@ const ASHADashboard = () => {
           <div className="rounded-xl border border-border/40 overflow-hidden">
             <button
               onClick={() => setActiveForm(activeForm === "health" ? null : "health")}
-              className="w-full p-4 bg-card/50 hover:bg-muted/40 transition-colors text-left flex items-center justify-between"
+              className="w-full p-5 bg-warning/5 hover:bg-warning/10 transition-colors text-left flex items-center justify-between min-h-[72px]"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-warning/10 flex items-center justify-center">
-                  <AlertCircle className="w-5 h-5 text-warning" />
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-xl bg-warning/15 flex items-center justify-center border-2 border-warning/25">
+                  <AlertCircle className="w-7 h-7 text-warning" />
                 </div>
                 <div>
-                  <p className="font-semibold text-sm">Report Health / Sanitation Issue</p>
-                  <p className="text-xs text-muted-foreground">Submit community complaint or outbreak alert</p>
+                  <p className="font-bold text-base">आरोग्य / स्वच्छता तक्रार</p>
+                  <p className="text-sm text-muted-foreground">Report Health / Sanitation Issue</p>
                 </div>
               </div>
-              {activeForm === "health" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+              {activeForm === "health" ? <ChevronUp className="w-5 h-5 text-muted-foreground" /> : <ChevronDown className="w-5 h-5 text-muted-foreground" />}
             </button>
             <AnimatePresence>
               {activeForm === "health" && (
@@ -268,8 +270,8 @@ const ASHADashboard = () => {
       {/* Priority Visit List */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="chart-card">
         <div className="chart-card-header">
-          <div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>Today's Priority Visits</h3></div>
-          <span className="text-xs text-muted-foreground">{visitedIds.size}/{todayTasks.length} completed</span>
+          <div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>आजच्या प्राधान्य भेटी / Today's Priority Visits</h3></div>
+          <span className="text-sm font-semibold text-muted-foreground">{visitedIds.size}/{todayTasks.length} पूर्ण</span>
         </div>
         <div className="space-y-3">
           {todayTasks.map((task, i) => {
@@ -287,14 +289,14 @@ const ASHADashboard = () => {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <User className="w-4 h-4 text-muted-foreground" />
-                      <span className={`font-semibold text-sm ${done ? "line-through text-muted-foreground" : ""}`}>Household #{task.household_id}</span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      <User className="w-5 h-5 text-muted-foreground" />
+                      <span className={`font-bold text-base ${done ? "line-through text-muted-foreground" : ""}`}>कुटुंब / Household #{task.household_id}</span>
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                         task.vulnerability_score > 80 ? "bg-red-500/15 text-red-400" : "bg-orange-500/15 text-orange-400"
-                      }`}>Risk: {task.vulnerability_score.toFixed(0)}</span>
+                      }`}>{task.vulnerability_score > 80 ? "उच्च धोका" : "मध्यम"} ({task.vulnerability_score.toFixed(0)})</span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
-                      <MapPin className="w-3 h-3" />{task.sub_district}
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
+                      <MapPin className="w-4 h-4" />{task.sub_district}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {task.recommended_schemes.slice(0, 3).map((scheme, j) => (
@@ -304,13 +306,13 @@ const ASHADashboard = () => {
                   </div>
                   <button
                     onClick={() => setVisitedIds(prev => { const n = new Set(prev); done ? n.delete(i) : n.add(i); return n; })}
-                    className={`shrink-0 px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
+                    className={`shrink-0 px-5 py-3 rounded-xl text-sm font-bold transition-colors min-w-[120px] ${
                       done
-                        ? "bg-success/15 text-success border border-success/25 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/25"
-                        : "gradient-primary text-white"
+                        ? "bg-success/15 text-success border-2 border-success/25 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/25"
+                        : "gradient-primary text-white shadow-glow"
                     }`}
                   >
-                    {done ? "✓ Done" : "Mark Complete"}
+                    {done ? "✓ पूर्ण / Done" : "पूर्ण करा / Complete"}
                   </button>
                 </div>
               </motion.div>
@@ -322,7 +324,7 @@ const ASHADashboard = () => {
       {/* Bottom Row: Contacts + Performance */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><Phone className="icon" /><h3>Emergency Contacts</h3></div></div>
+          <div className="chart-card-header"><div className="chart-card-title"><Phone className="icon" /><h3>आपत्कालीन संपर्क / Emergency Contacts</h3></div></div>
           <div className="space-y-2.5">
             {[
               { role: "Health Officer (SMC)", name: "Dr. Arunati Harakar", phone: "+91 98765 43210", type: "officer" },
@@ -344,7 +346,7 @@ const ASHADashboard = () => {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><CheckCircle2 className="icon text-success" /><h3>Monthly Performance</h3></div></div>
+          <div className="chart-card-header"><div className="chart-card-title"><CheckCircle2 className="icon text-success" /><h3>मासिक कामगिरी / Monthly Performance</h3></div></div>
           <div className="space-y-4">
             {[
               { label: "Households Visited", value: 156 + visitedIds.size, target: 200, gradient: "from-emerald-500 to-emerald-600" },

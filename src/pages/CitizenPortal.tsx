@@ -157,12 +157,12 @@ const CitizenPortal = () => {
       {/* Tabs */}
       <Tabs defaultValue="health-tips" className="w-full">
         <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 h-11 rounded-xl bg-muted/60">
-          <TabsTrigger value="health-tips" className="rounded-lg text-xs sm:text-sm font-semibold">🏥 Health Tips</TabsTrigger>
-          <TabsTrigger value="map" className="rounded-lg text-xs sm:text-sm">Map</TabsTrigger>
-          <TabsTrigger value="facilities" className="rounded-lg text-xs sm:text-sm">Facilities</TabsTrigger>
-          <TabsTrigger value="alerts" className="rounded-lg text-xs sm:text-sm">Alerts</TabsTrigger>
-          <TabsTrigger value="schemes" className="rounded-lg text-xs sm:text-sm">Schemes</TabsTrigger>
-          <TabsTrigger value="feedback" className="rounded-lg text-xs sm:text-sm">Feedback</TabsTrigger>
+          <TabsTrigger value="health-tips" className="rounded-lg text-xs sm:text-sm font-semibold">🏥 आरोग्य टिप्स / Health</TabsTrigger>
+          <TabsTrigger value="map" className="rounded-lg text-xs sm:text-sm">🗺️ नकाशा / Map</TabsTrigger>
+          <TabsTrigger value="facilities" className="rounded-lg text-xs sm:text-sm">🏥 सुविधा / Facilities</TabsTrigger>
+          <TabsTrigger value="alerts" className="rounded-lg text-xs sm:text-sm">⚠️ सूचना / Alerts</TabsTrigger>
+          <TabsTrigger value="schemes" className="rounded-lg text-xs sm:text-sm">📋 योजना / Schemes</TabsTrigger>
+          <TabsTrigger value="feedback" className="rounded-lg text-xs sm:text-sm">💬 अभिप्राय / Feedback</TabsTrigger>
         </TabsList>
 
         {/* ── HEALTH TIPS TAB (First - Most Important for Low-Literacy Citizens) ── */}
@@ -380,14 +380,15 @@ const CitizenPortal = () => {
             animate={{ opacity: 1 }}
             className="glass-card rounded-2xl overflow-hidden"
           >
-            <div className="p-4 border-b border-border/30">
+            <div className="p-4 border-b border-border/30 bg-gradient-to-r from-primary/5 to-info/5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-primary" />
-                  <h3 className="font-display font-semibold text-sm">Health Facilities Near You</h3>
+                  <MapPin className="h-5 w-5 text-primary" />
+                  <h3 className="font-display font-semibold text-sm">जवळच्या आरोग्य सुविधा / Health Facilities Near You</h3>
                 </div>
-                <span className="text-xs text-muted-foreground">{facilities.length} facilities</span>
+                <span className="text-xs text-muted-foreground">{facilities.length} सुविधा / facilities</span>
               </div>
+              <p className="text-xs text-muted-foreground mt-1">🗺️ नकाशावर बसा व सुविधा पाहा / Tap on map to see facilities</p>
             </div>
             <div className="h-[420px]">
               <HealthMap subDistricts={subDistricts} facilities={filteredFacilities} />
@@ -423,7 +424,7 @@ const CitizenPortal = () => {
 
                   <div className="mt-4">
                     <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="text-muted-foreground">Bed occupancy</span>
+                      <span className="text-muted-foreground font-medium">🛏️ बेड उपलब्धता / Bed availability</span>
                       <span className={`font-semibold ${occ > 80 ? 'text-destructive' : occ > 60 ? 'text-warning' : 'text-success'}`}>{occ}%</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
@@ -433,7 +434,7 @@ const CitizenPortal = () => {
                       />
                     </div>
                     <p className="text-[11px] text-muted-foreground mt-1">
-                      {facility.occupiedBeds}/{facility.totalBeds} beds
+                      {facility.totalBeds - facility.occupiedBeds} रिक्त / {facility.totalBeds} एकूण beds available
                     </p>
                   </div>
 
@@ -459,18 +460,18 @@ const CitizenPortal = () => {
                     {facility.medicineStock.map((med) => (
                       <div
                         key={med.name}
-                        className={`flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full ${
-                          med.status === "OK" ? "bg-success/10 text-success" :
-                          med.status === "Low" ? "bg-warning/10 text-warning" :
-                          "bg-destructive/10 text-destructive"
+                        className={`flex items-center gap-1.5 text-[10px] px-2 py-1 rounded-full border ${
+                          med.status === "OK" ? "bg-success/15 text-success border-success/25" :
+                          med.status === "Low" ? "bg-warning/15 text-warning border-warning/25" :
+                          "bg-destructive/15 text-destructive border-destructive/25"
                         }`}
                       >
-                        <div className={`w-1.5 h-1.5 rounded-full ${
+                        <div className={`w-2 h-2 rounded-full ${
                           med.status === "OK" ? "bg-success" :
                           med.status === "Low" ? "bg-warning" :
                           "bg-destructive"
                         }`} />
-                        {med.name}
+                        {med.name} — {med.status === "OK" ? "उपलब्ध" : med.status === "Low" ? "कमी / Low" : "संपले / Out"}
                       </div>
                     ))}
                   </div>
@@ -520,7 +521,7 @@ const CitizenPortal = () => {
                     )}
                   </div>
                   <span className={`rounded-full px-2.5 py-1 text-[10px] uppercase tracking-wide font-semibold shrink-0 ${SEVERITY_BADGE[alert.severity] || SEVERITY_BADGE.low}`}>
-                    {alert.severity}
+                    {alert.severity === 'critical' ? 'गंभीर / Critical' : alert.severity === 'high' ? 'उच्च / High' : 'मध्यम / Medium'}
                   </span>
                 </div>
               </motion.div>
@@ -531,52 +532,52 @@ const CitizenPortal = () => {
         {/* ── Schemes Eligibility Tab ── */}
         <TabsContent value="schemes" className="mt-5">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-            <div className="glass-card rounded-2xl p-6">
+            <div className="glass-card rounded-2xl p-6 border border-emerald-500/20 bg-gradient-to-br from-emerald-500/5 to-teal-500/5">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-emerald-500" />
+                <div className="w-12 h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center border border-emerald-500/25">
+                  <FileText className="w-6 h-6 text-emerald-500" />
                 </div>
                 <div>
-                  <h3 className="font-display font-semibold">Government Scheme Eligibility Checker</h3>
-                  <p className="text-xs text-muted-foreground">Answer a few questions to find out which schemes you qualify for</p>
+                  <h3 className="font-display font-semibold text-lg">सरकारी योजना पात्रता तपासा</h3>
+                  <p className="text-sm text-muted-foreground">Government Scheme Eligibility Checker — आपण कोणत्या योजनांसाठी पात्र आहात ते तपासा</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Your Age *</label>
-                  <input type="number" min="0" max="120" placeholder="e.g. 24" className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" value={schemeForm.age} onChange={e => setSchemeForm(p => ({...p, age: e.target.value}))} />
+                  <label className="text-sm font-medium text-muted-foreground mb-2 block">वय / Age *</label>
+                  <input type="number" min="0" max="120" placeholder="उदा. 24 / e.g. 24" className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" value={schemeForm.age} onChange={e => setSchemeForm(p => ({...p, age: e.target.value}))} />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Gender</label>
-                  <select className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.gender} onChange={e => setSchemeForm(p => ({...p, gender: e.target.value}))}>
-                    <option value="female">Female</option>
-                    <option value="male">Male</option>
-                    <option value="other">Other</option>
+                  <label className="text-sm font-medium text-muted-foreground mb-2 block">लिंग / Gender</label>
+                  <select className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.gender} onChange={e => setSchemeForm(p => ({...p, gender: e.target.value}))}>
+                    <option value="female">स्त्री / Female</option>
+                    <option value="male">पुरुष / Male</option>
+                    <option value="other">इतर / Other</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Currently Pregnant?</label>
-                  <select className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.pregnant} onChange={e => setSchemeForm(p => ({...p, pregnant: e.target.value}))}>
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
+                  <label className="text-sm font-medium text-muted-foreground mb-2 block">गरोदर आहात? / Pregnant?</label>
+                  <select className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.pregnant} onChange={e => setSchemeForm(p => ({...p, pregnant: e.target.value}))}>
+                    <option value="no">नाही / No</option>
+                    <option value="yes">होय / Yes</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Children under 5 years</label>
-                  <select className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.children_under5} onChange={e => setSchemeForm(p => ({...p, children_under5: e.target.value}))}>
+                  <label className="text-sm font-medium text-muted-foreground mb-2 block">5 वर्षांखालील मुले / Children under 5</label>
+                  <select className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.children_under5} onChange={e => setSchemeForm(p => ({...p, children_under5: e.target.value}))}>
                     {["0","1","2","3+"].map(n => <option key={n} value={n}>{n}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Below Poverty Line (BPL)?</label>
-                  <select className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.bpl} onChange={e => setSchemeForm(p => ({...p, bpl: e.target.value}))}>
-                    <option value="no">No</option>
-                    <option value="yes">Yes / Have BPL card</option>
+                  <label className="text-sm font-medium text-muted-foreground mb-2 block">BPL कार्ड आहे? / BPL card?</label>
+                  <select className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.bpl} onChange={e => setSchemeForm(p => ({...p, bpl: e.target.value}))}>
+                    <option value="no">नाही / No</option>
+                    <option value="yes">होय / Have BPL card</option>
                   </select>
                 </div>
                 <div className="flex items-end">
-                  <button onClick={checkEligibility} disabled={!schemeForm.age} className="w-full h-10 rounded-xl gradient-primary text-white text-sm font-medium disabled:opacity-50">
-                    Check Eligibility
+                  <button onClick={checkEligibility} disabled={!schemeForm.age} className="w-full h-11 rounded-xl gradient-primary text-white text-sm font-medium disabled:opacity-50">
+                    ✅ पात्रता तपासा / Check Eligibility
                   </button>
                 </div>
               </div>
@@ -584,10 +585,10 @@ const CitizenPortal = () => {
 
             {schemeResults && (
               <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-semibold">Eligibility Results</h3>
-                  <span className="px-2.5 py-0.5 rounded-full bg-success/15 text-success text-xs font-semibold border border-success/25">
-                    {schemeResults.filter(s => s.eligible).length} schemes found
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-success/10 border border-success/20">
+                  <h3 className="font-semibold text-lg">पात्रता निकाल / Eligibility Results</h3>
+                  <span className="px-3 py-1 rounded-full bg-success/15 text-success text-sm font-bold border border-success/25">
+                    {schemeResults.filter(s => s.eligible).length} योजना / schemes
                   </span>
                 </div>
                 {schemeResults.map((scheme, i) => (
@@ -596,39 +597,45 @@ const CitizenPortal = () => {
                     initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.04 }}
-                    className={`glass-card rounded-2xl p-4 border ${
-                      scheme.eligible ? "border-success/25 bg-success/5" : "border-border/30 opacity-60"
+                    className={`glass-card rounded-2xl p-4 border-2 ${
+                      scheme.eligible ? "border-success/30 bg-success/5" : "border-border/30 opacity-60"
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        scheme.eligible ? "bg-success/15" : "bg-muted"
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                        scheme.eligible ? "bg-success/20" : "bg-muted"
                       }`}>
-                        <CheckCircle2 className={`w-4 h-4 ${scheme.eligible ? "text-success" : "text-muted-foreground"}`} />
+                        {scheme.eligible ? (
+                          <CheckCircle2 className="w-6 h-6 text-success" />
+                        ) : (
+                          <span className="text-muted-foreground text-lg">✗</span>
+                        )}
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="font-semibold text-sm">{scheme.name}</p>
-                          <span className={`shrink-0 text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-                            scheme.eligible ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
+                          <p className="font-bold text-base">{scheme.name}</p>
+                          <span className={`shrink-0 text-xs px-3 py-1.5 rounded-full font-bold ${
+                            scheme.eligible ? "bg-success/15 text-success border border-success/25" : "bg-muted text-muted-foreground"
                           }`}>
-                            {scheme.eligible ? "✓ Eligible" : "Not Eligible"}
+                            {scheme.eligible ? "✓ पात्र / Eligible" : "पात्र नाही / Not Eligible"}
                           </span>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-0.5">{scheme.description}</p>
+                        <p className="text-sm text-muted-foreground mt-1">{scheme.description}</p>
                         {scheme.eligible && (
-                          <p className="text-xs font-medium text-success mt-1">Benefit: {scheme.benefit}</p>
+                          <p className="text-sm font-semibold text-success mt-2">🎁 लाभ / Benefit: {scheme.benefit}</p>
                         )}
                         {!scheme.eligible && scheme.reason && (
-                          <p className="text-[11px] text-muted-foreground mt-1">{scheme.reason}</p>
+                          <p className="text-xs text-muted-foreground mt-2">ℹ️ {scheme.reason}</p>
                         )}
                       </div>
                     </div>
                   </motion.div>
                 ))}
-                <p className="text-xs text-muted-foreground text-center py-2">
-                  Contact your nearest ASHA worker or Anganwadi Center to enroll in eligible schemes.
-                </p>
+                <div className="glass-card rounded-2xl p-4 text-center border border-primary/20 bg-primary/5">
+                  <p className="text-sm text-muted-foreground">
+                    📞 पात्र योजनांसाठी जवळच्या आशा कार्यकर्ती किंवा अंगणवाडी केंद्राशी संपर्क साधा / Contact your nearest ASHA worker or Anganwadi Center to enroll in eligible schemes.
+                  </p>
+                </div>
               </div>
             )}
           </motion.div>
@@ -639,54 +646,54 @@ const CitizenPortal = () => {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="glass-card rounded-2xl p-6 max-w-2xl mx-auto"
+            className="glass-card rounded-2xl p-6 max-w-2xl mx-auto border border-primary/20"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <MessageSquare className="w-5 h-5 text-primary" />
+              <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center border border-primary/25">
+                <MessageSquare className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h3 className="font-display font-semibold">Submit a Complaint</h3>
-                <p className="text-xs text-muted-foreground">Your feedback helps us improve services</p>
+                <h3 className="font-display font-semibold text-lg">तक्रार दाखल करा / Submit a Complaint</h3>
+                <p className="text-sm text-muted-foreground">आपला अभिप्राय सेवा सुधारण्यास मदत करतो / Your feedback helps us improve services</p>
               </div>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="text-sm font-medium mb-1.5 block">Category</label>
+                <label className="text-sm font-medium mb-2 block">प्रकार / Category</label>
                 <select
                   value={complaintCategory}
                   onChange={(e) => setComplaintCategory(e.target.value)}
-                  className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm"
+                  className="w-full h-12 rounded-xl border border-border bg-background px-3 text-sm"
                 >
-                  <option value="general">General</option>
-                  <option value="facility">Facility Issue</option>
-                  <option value="medicine">Medicine Shortage</option>
-                  <option value="staff">Staff Behaviour</option>
-                  <option value="sanitation">Sanitation</option>
-                  <option value="disease">Disease Report</option>
+                  <option value="general">सामान्य / General</option>
+                  <option value="facility">सुविधा समस्या / Facility Issue</option>
+                  <option value="medicine">औषधी कमतरता / Medicine Shortage</option>
+                  <option value="staff">कर्मचारी वागणूक / Staff Behaviour</option>
+                  <option value="sanitation">स्वच्छता / Sanitation</option>
+                  <option value="disease">रोग अहवाल / Disease Report</option>
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium mb-1.5 block">Description</label>
+                <label className="text-sm font-medium mb-2 block">तपशील / Description</label>
                 <textarea
                   value={complaintDesc}
                   onChange={(e) => setComplaintDesc(e.target.value)}
-                  placeholder="Describe your concern in detail…"
-                  className="w-full min-h-[120px] rounded-xl border border-border bg-background px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  placeholder="तुमची समस्या तपशीलवार वर्णन करा... / Describe your concern in detail..."
+                  className="w-full min-h-[140px] rounded-xl border border-border bg-background px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
               </div>
               <Button
                 onClick={handleComplaint}
                 disabled={submitting || !complaintDesc.trim()}
-                className="w-full h-11 rounded-xl gradient-primary text-white shadow-glow hover:shadow-glow-primary transition-shadow"
+                className="w-full h-12 rounded-xl gradient-primary text-white shadow-glow hover:shadow-glow-primary transition-shadow text-base font-semibold"
               >
                 {submitting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
                   <>
-                    <Send className="h-4 w-4 mr-2" />
-                    Submit Complaint
+                    <Send className="h-5 w-5 mr-2" />
+                    📤 तक्रार पाठवा / Submit Complaint
                   </>
                 )}
               </Button>

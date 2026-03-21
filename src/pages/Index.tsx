@@ -121,17 +121,17 @@ const Index = () => {
           >
             <motion.div variants={fadeUp} custom={0} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm px-4 py-2 text-xs uppercase tracking-[0.2em] text-white/60">
               <Shield className="h-3.5 w-3.5" />
-              Solapur Municipal Corporation
+              सोलापूर महानगरपालिका / Solapur Municipal Corporation
             </motion.div>
             <motion.h1 variants={fadeUp} custom={1} className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-display font-bold leading-[1.1]">
-              <span className="text-gradient-hero">Aarogya Nigrani</span>
+              <span className="text-gradient-hero">आरोग्य निगराणी</span>
               <span className="block text-xl sm:text-2xl lg:text-3xl font-semibold text-white/60 mt-3">
-                Smart Public Health Management System
+                Aarogya Nigrani — Smart Public Health System
               </span>
             </motion.h1>
             <motion.p variants={fadeUp} custom={2} className="mt-6 text-base lg:text-lg text-white/50 leading-relaxed max-w-2xl">
-              A unified intelligence layer for disease surveillance, infrastructure readiness, and citizen engagement
-              across Solapur — powered by live HMIS data and real‑time alerts.
+              सोलापूर जिल्ह्यासाठी रोग निरीक्षण, आरोग्य सुविधा तत्परता आणि नागरिक सेवा — रिअल-टाइम HMIS डेटा आणि AI-आधारित अलर्ट्स
+              <span className="block mt-2 text-sm text-white/40">Disease surveillance, infrastructure readiness & citizen engagement — powered by live HMIS data and AI alerts</span>
             </motion.p>
             <motion.div variants={fadeUp} custom={3} className="mt-8 flex flex-wrap gap-3">
               <Link to="/dashboard">
@@ -140,7 +140,7 @@ const Index = () => {
                   className="gap-2 gradient-primary text-white shadow-glow-primary hover:shadow-glow transition-shadow"
                 >
                   <LayoutDashboard className="h-4 w-4" />
-                  Launch Command Center
+                  डॅशबोर्ड / Dashboard
                 </Button>
               </Link>
               <Link to="/citizen">
@@ -150,7 +150,7 @@ const Index = () => {
                   className="gap-2 border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm"
                 >
                   <MapPin className="h-4 w-4" />
-                  Citizen Services
+                  नागरिक सेवा / Citizen Services
                 </Button>
               </Link>
             </motion.div>
@@ -166,8 +166,8 @@ const Index = () => {
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-white/40 font-medium">Live Disease Trend</p>
-                  <h2 className="text-lg font-display font-semibold text-white/90 mt-1">Weekly case signals</h2>
+                  <p className="text-[11px] uppercase tracking-[0.15em] text-white/40 font-medium">रोग ट्रेंड / Live Disease Trend</p>
+                  <h2 className="text-lg font-display font-semibold text-white/90 mt-1">साप्ताहिक रुग्ण / Weekly cases</h2>
                 </div>
                 <div className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center">
                   <LineChart className="h-4 w-4 text-white/40" />
@@ -215,8 +215,8 @@ const Index = () => {
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.15em] text-white/40 font-medium">Alert Stack</p>
-                  <h2 className="text-lg font-display font-semibold text-white/90 mt-1">Active warnings</h2>
+                  <p className="text-[11px] uppercase tracking-[0.15em] text-white/40 font-medium">सूचना / Alert Stack</p>
+                  <h2 className="text-lg font-display font-semibold text-white/90 mt-1">सक्रिय इशारे / Active warnings</h2>
                 </div>
                 <div className="w-9 h-9 rounded-xl bg-warning/10 flex items-center justify-center">
                   <AlertTriangle className="h-4 w-4 text-warning" />
@@ -250,10 +250,10 @@ const Index = () => {
           {stats ? (
             <>
               {[
-                { label: "Population", value: `${(stats.totalPopulation / 100000).toFixed(1)}L`, sub: "Tracked across Solapur", icon: Users, color: "text-primary" },
-                { label: "Active Cases", value: (stats.activeCases.vectorBorne + stats.activeCases.waterBorne).toLocaleString(), sub: `V:${stats.activeCases.vectorBorne} • W:${stats.activeCases.waterBorne}`, icon: Activity, color: "text-destructive" },
-                { label: "Bed Occupancy", value: `${stats.bedOccupancy.percentage}%`, sub: `${stats.bedOccupancy.occupied}/${stats.bedOccupancy.total}`, icon: Bed, color: "text-info" },
-                { label: "Immunisation", value: `${stats.immunizationRate}%`, sub: "Latest HMIS update", icon: Stethoscope, color: "text-success" },
+                { label: "लोकसंख्या / Population", value: `${(stats.totalPopulation / 100000).toFixed(1)}L`, sub: "सोलापूर जिल्हा", icon: Users, color: "text-primary" },
+                { label: "सक्रिय रुग्ण / Active Cases", value: (stats.activeCases.vectorBorne + stats.activeCases.waterBorne).toLocaleString(), sub: `कीटकजन्य:${stats.activeCases.vectorBorne} • जलजन्य:${stats.activeCases.waterBorne}`, icon: Activity, color: "text-destructive" },
+                { label: "बेड भरणा / Bed Occupancy", value: `${stats.bedOccupancy.percentage}%`, sub: `${stats.bedOccupancy.occupied}/${stats.bedOccupancy.total} वापरात`, icon: Bed, color: "text-info" },
+                { label: "लसीकरण / Immunisation", value: `${stats.immunizationRate}%`, sub: "HMIS अपडेट", icon: Stethoscope, color: "text-success" },
               ].map((s, i) => (
                 <motion.div
                   key={s.label}
@@ -291,31 +291,31 @@ const Index = () => {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/8 border border-primary/15 px-3 py-1.5 text-xs text-primary font-medium">
               <BarChart3 className="h-3.5 w-3.5" />
-              Decision Intelligence
+              निर्णय बुद्धिमत्ता / Decision Intelligence
             </div>
             <h2 className="mt-4 text-3xl sm:text-4xl font-display font-bold text-foreground leading-tight">
-              Ward‑wise visibility with real‑time readiness signals
+              वार्डनिहाय रिअल-टाइम तत्परता संकेत
             </h2>
-            <p className="mt-4 text-muted-foreground leading-relaxed">
-              Aarogya Nigrani brings disease trends, infrastructure load, and citizen feedback into one operational
-              view. Officers can spot hotspots, review ward readiness, and prioritize response in minutes.
+            <p className="text-lg text-muted-foreground font-medium">Ward-wise visibility with real-time readiness signals</p>
+            <p className="mt-3 text-muted-foreground leading-relaxed">
+              रोग ट्रेंड, आरोग्य सुविधा भार आणि नागरिक अभिप्राय एकाच ठिकाणी पाहा / Disease trends, facility load & citizen feedback in one operational view.
             </p>
             <div className="mt-6 grid sm:grid-cols-2 gap-3">
               <div className="stat-card">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] uppercase text-muted-foreground font-medium">Sub‑districts</p>
+                  <p className="text-[11px] uppercase text-muted-foreground font-medium">उपजिल्हे / Sub-districts</p>
                   <MapPin className="h-4 w-4 text-primary" />
                 </div>
                 <p className="mt-2 text-2xl font-display font-bold">{subDistricts.length}</p>
-                <p className="text-[11px] text-muted-foreground mt-1">Risk‑tagged by alerts</p>
+                <p className="text-[11px] text-muted-foreground mt-1">धोका-चिन्हांकित / Risk-tagged</p>
               </div>
               <div className="stat-card">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] uppercase text-muted-foreground font-medium">Facilities</p>
+                  <p className="text-[11px] uppercase text-muted-foreground font-medium">सुविधा / Facilities</p>
                   <Building2 className="h-4 w-4 text-primary" />
                 </div>
                 <p className="mt-2 text-2xl font-display font-bold">{facilities.length}</p>
-                <p className="text-[11px] text-muted-foreground mt-1">Beds & supplies tracked</p>
+                <p className="text-[11px] text-muted-foreground mt-1">बेड व साधनसामग्री / Beds & supplies</p>
               </div>
             </div>
           </div>
@@ -323,8 +323,8 @@ const Index = () => {
           <div className="glass-card rounded-2xl p-6">
             <div className="flex items-center justify-between mb-5">
               <div>
-                <p className="text-[11px] uppercase text-muted-foreground font-medium">High‑risk focus</p>
-                <h3 className="text-lg font-display font-semibold text-foreground mt-0.5">Priority sub‑districts</h3>
+                <p className="text-[11px] uppercase text-muted-foreground font-medium">उच्च-धोका / High-risk focus</p>
+                <h3 className="text-lg font-display font-semibold text-foreground mt-0.5">प्राधान्य उपजिल्हे / Priority sub-districts</h3>
               </div>
               <div className="w-9 h-9 rounded-xl bg-warning/10 flex items-center justify-center">
                 <Bell className="h-4 w-4 text-warning" />
@@ -369,8 +369,8 @@ const Index = () => {
           <div className="glass-card rounded-2xl p-6">
             <div className="flex items-center justify-between mb-5">
               <div>
-                <p className="text-[11px] uppercase text-muted-foreground font-medium">Infrastructure</p>
-                <h3 className="text-lg font-display font-semibold text-foreground mt-0.5">Bed pressure watch</h3>
+                <p className="text-[11px] uppercase text-muted-foreground font-medium">पायाभूत सुविधा / Infrastructure</p>
+                <h3 className="text-lg font-display font-semibold text-foreground mt-0.5">बेड दबाव निरीक्षण / Bed pressure watch</h3>
               </div>
               <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
                 <Bed className="h-4 w-4 text-primary" />
@@ -400,7 +400,7 @@ const Index = () => {
                       />
                     </div>
                     <p className="mt-1.5 text-[11px] text-muted-foreground">
-                      {facility.occupiedBeds} / {facility.totalBeds} occupied
+                      {facility.occupiedBeds} / {facility.totalBeds} वापरात / occupied
                     </p>
                   </div>
                 ))
@@ -413,33 +413,33 @@ const Index = () => {
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/8 border border-primary/15 px-3 py-1.5 text-xs text-primary font-medium">
               <Globe className="h-3.5 w-3.5" />
-              Citizen‑first services
+              नागरिक-प्रथम सेवा / Citizen-first services
             </div>
             <h2 className="mt-4 text-3xl sm:text-4xl font-display font-bold text-foreground leading-tight">
-              Alerts, facility access, and feedback in one flow
+              सूचना, सुविधा आणि अभिप्राय एकाच ठिकाणी
             </h2>
-            <p className="mt-4 text-muted-foreground leading-relaxed">
-              Citizens view nearby facilities, receive health bulletins, request appointments, and report issues.
-              Every signal feeds back into the command center for faster response.
+            <p className="text-lg text-muted-foreground font-medium">Alerts, facility access & feedback in one flow</p>
+            <p className="mt-3 text-muted-foreground leading-relaxed">
+              नागरिक जवळच्या सुविधा पाहू शकतात, आरोग्य सूचना मिळवू शकतात आणि तक्रारी नोंदवू शकतात / Citizens view facilities, get health alerts & report issues.
             </p>
             <div className="mt-6 grid sm:grid-cols-2 gap-3">
               <div className="stat-card">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] uppercase text-muted-foreground font-medium">Active alerts</p>
+                  <p className="text-[11px] uppercase text-muted-foreground font-medium">सक्रिय सूचना / Active alerts</p>
                   <Bell className="h-4 w-4 text-warning" />
                 </div>
                 <p className="mt-2 text-2xl font-display font-bold">{activeAlerts.length}</p>
-                <p className="text-[11px] text-muted-foreground mt-1">Live warning feed</p>
+                <p className="text-[11px] text-muted-foreground mt-1">रिअल-टाइम इशारे / Live warnings</p>
               </div>
               <div className="stat-card">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] uppercase text-muted-foreground font-medium">Campaign reach</p>
+                  <p className="text-[11px] uppercase text-muted-foreground font-medium">मोहीम पोहोच / Campaign reach</p>
                   <Activity className="h-4 w-4 text-primary" />
                 </div>
                 <p className="mt-2 text-2xl font-display font-bold">
                   {stats ? stats.ancRegistrations.toLocaleString() : "—"}
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-1">ANC registrations</p>
+                <p className="text-[11px] text-muted-foreground mt-1">ANC नोंदणी / registrations</p>
               </div>
             </div>
           </div>
@@ -458,49 +458,49 @@ const Index = () => {
             <div className="text-center max-w-3xl mx-auto">
               <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/8 px-3 py-1.5 text-xs text-primary font-medium">
                 <Users className="h-3.5 w-3.5" />
-                Role‑based workspaces
+                भूमिका-आधारित कार्यक्षेत्र / Role-based workspaces
               </div>
               <h2 className="mt-4 text-3xl sm:text-4xl font-display font-bold text-foreground">
-                A clear experience for every role
+                प्रत्येक भूमिकेसाठी स्पष्ट अनुभव
               </h2>
-              <p className="mt-4 text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-                Aarogya Nigrani is built around responsibility. Citizens get access and transparency, hospital staff
-                manage flow, and SMC admin coordinate response with live intelligence.
+              <p className="text-lg text-muted-foreground font-medium">A clear experience for every role</p>
+              <p className="mt-3 text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+                नागरिकांना पारदर्शकता, रुग्णालय कर्मचाऱ्यांना व्यवस्थापन साधने, आणि प्रशासनाला रिअल-टाइम बुद्धिमत्ता / Citizens get transparency, staff manage operations, admin coordinate with live intelligence.
               </p>
             </div>
             <div className="grid gap-5 lg:grid-cols-3">
               {[
                 {
-                  role: "Citizen Portal",
-                  title: "Find care, stay informed",
+                  role: "नागरिक पोर्टल / Citizen Portal",
+                  title: "सेवा शोधा, माहिती मिळवा / Find care, stay informed",
                   icon: MapPin,
                   iconBg: "bg-primary/10",
                   iconColor: "text-primary",
-                  features: ["Discover nearby facilities and live availability.", "Receive ward‑level alerts and advisories.", "Submit complaints with transparent tracking."],
+                  features: ["जवळच्या सुविधा शोधा / Discover nearby facilities.", "वार्ड सूचना मिळवा / Receive ward-level alerts.", "तक्रारी नोंदवा / Submit complaints with tracking."],
                   link: "/login?role=citizen",
-                  btnLabel: "Continue as Citizen",
+                  btnLabel: "नागरिक म्हणून / As Citizen",
                   btnVariant: "default" as const,
                 },
                 {
-                  role: "Hospital Staff",
-                  title: "Manage beds & critical supplies",
+                  role: "रुग्णालय कर्मचारी / Hospital Staff",
+                  title: "बेड व साधनसामग्री व्यवस्थापन / Manage beds & supplies",
                   icon: Stethoscope,
                   iconBg: "bg-success/10",
                   iconColor: "text-success",
-                  features: ["Track occupancy, stock levels, and inpatient flow.", "Respond to alerts with rapid facility actions.", "Report service disruptions and demand spikes."],
+                  features: ["भरणा, साठा व रुग्ण प्रवाह / Track occupancy & inpatient flow.", "सूचनांना जलद प्रतिसाद / Respond to alerts rapidly.", "सेवा व्यत्यय नोंदवा / Report service disruptions."],
                   link: "/login?role=staff",
-                  btnLabel: "Continue as Staff",
+                  btnLabel: "कर्मचारी म्हणून / As Staff",
                   btnVariant: "outline" as const,
                 },
                 {
-                  role: "SMC Admin",
-                  title: "Orchestrate district response",
+                  role: "SMC प्रशासन / SMC Admin",
+                  title: "जिल्हा प्रतिसाद समन्वय / Orchestrate district response",
                   icon: Shield,
                   iconBg: "bg-warning/10",
                   iconColor: "text-warning",
-                  features: ["Decision Support Center — What, Where & For Whom.", "Monitor maternal, child, adolescent & elderly health.", "ML-powered outbreak prediction & slum health alerts.", "Allocate resources, track schemes, identify beneficiaries."],
+                  features: ["निर्णय सहाय्य केंद्र / Decision Support Center.", "माता, बाल, किशोर व ज्येष्ठ आरोग्य / All health programs.", "AI उद्रेक अंदाज व झोपडपट्टी सूचना / ML outbreak & slum alerts.", "साधनसामग्री, योजना, लाभार्थी / Resources, schemes, beneficiaries."],
                   link: "/login?role=admin",
-                  btnLabel: "Continue as Admin",
+                  btnLabel: "प्रशासन म्हणून / As Admin",
                   btnVariant: "outline" as const,
                 },
               ].map((card, index) => (
@@ -549,12 +549,12 @@ const Index = () => {
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-[11px] uppercase text-muted-foreground font-medium">HMIS Indicators</p>
-              <h3 className="text-2xl font-display font-semibold text-foreground mt-1">Performance signals</h3>
+              <p className="text-[11px] uppercase text-muted-foreground font-medium">HMIS निर्देशक / HMIS Indicators</p>
+              <h3 className="text-2xl font-display font-semibold text-foreground mt-1">कामगिरी संकेत / Performance signals</h3>
             </div>
             <Link to="/dashboard">
               <Button variant="outline" size="sm" className="gap-2">
-                View full analytics
+                संपूर्ण विश्लेषण / Full analytics
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
@@ -594,25 +594,26 @@ const Index = () => {
         >
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/8 border border-primary/15 px-3 py-1.5 text-xs text-primary font-medium mb-4">
             <Shield className="h-3.5 w-3.5" />
-            Comprehensive Health Coverage
+            सर्वसमावेशक आरोग्य कव्हरेज / Comprehensive Health Coverage
           </div>
           <h2 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
-            All health focus areas, one platform
+            सर्व आरोग्य क्षेत्रे, एकच व्यासपीठ
           </h2>
+          <p className="text-lg text-muted-foreground font-medium">All health focus areas, one platform</p>
           <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
-            Covering every population group — from maternal care to elderly NCDs — with data-driven insights and actionable interventions.
+            माता आरोग्यपासून ज्येष्ठ NCD पर्यंत — डेटा-आधारित अंतर्दृष्टी आणि कार्यक्षम हस्तक्षेप / From maternal care to elderly NCDs — data-driven insights & actionable interventions.
           </p>
         </motion.div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { icon: Heart, label: "Maternal Health", desc: "ANC tracking, high-risk pregnancy detection, institutional deliveries", path: "/maternal-health", color: "text-pink-500", bg: "bg-pink-500/10", border: "border-pink-500/20" },
-            { icon: Baby, label: "Child Health", desc: "Growth monitoring, malnutrition detection, child vaccination tracking", path: "/child-health", color: "text-blue-500", bg: "bg-blue-500/10", border: "border-blue-500/20" },
-            { icon: BookOpen, label: "Adolescent Health", desc: "Anemia screening, nutrition awareness, menstrual hygiene, health education", path: "/adolescent-health", color: "text-rose-500", bg: "bg-rose-500/10", border: "border-rose-500/20" },
-            { icon: Syringe, label: "Immunization", desc: "Vaccine coverage, missed vaccination alerts, immunization drives", path: "/immunization", color: "text-cyan-500", bg: "bg-cyan-500/10", border: "border-cyan-500/20" },
-            { icon: Activity, label: "Disease Surveillance", desc: "Dengue, malaria, typhoid, water-borne disease outbreak prediction", path: "/ml-analytics", color: "text-red-500", bg: "bg-red-500/10", border: "border-red-500/20" },
-            { icon: UserCheck, label: "Elderly & NCDs", desc: "Diabetes, hypertension, chronic disease monitoring for 60+ population", path: "/elderly-health", color: "text-violet-500", bg: "bg-violet-500/10", border: "border-violet-500/20" },
-            { icon: Users, label: "ASHA Field Workers", desc: "Beneficiary identification, home visit planning, data entry tools", path: "/asha", color: "text-amber-500", bg: "bg-amber-500/10", border: "border-amber-500/20" },
-            { icon: Shield, label: "Scheme Monitoring", desc: "JSY, RBSK, PMMVY scheme coverage gaps and beneficiary targeting", path: "/schemes", color: "text-emerald-500", bg: "bg-emerald-500/10", border: "border-emerald-500/20" },
+            { icon: Heart, label: "माता आरोग्य / Maternal", desc: "ANC ट्रॅकिंग, उच्च-धोका गर्भधारणा, रुग्णालय प्रसूती", path: "/maternal-health", color: "text-pink-500", bg: "bg-pink-500/10", border: "border-pink-500/20" },
+            { icon: Baby, label: "बाल आरोग्य / Child", desc: "वाढ निरीक्षण, कुपोषण शोध, लसीकरण ट्रॅकिंग", path: "/child-health", color: "text-blue-500", bg: "bg-blue-500/10", border: "border-blue-500/20" },
+            { icon: BookOpen, label: "किशोर आरोग्य / Adolescent", desc: "अनिमिया, पोषण, मासिक स्वच्छता, आरोग्य शिक्षण", path: "/adolescent-health", color: "text-rose-500", bg: "bg-rose-500/10", border: "border-rose-500/20" },
+            { icon: Syringe, label: "लसीकरण / Immunization", desc: "लस कव्हरेज, चुकलेल्या लसी सूचना, लसीकरण मोहीम", path: "/immunization", color: "text-cyan-500", bg: "bg-cyan-500/10", border: "border-cyan-500/20" },
+            { icon: Activity, label: "रोग निरीक्षण / Surveillance", desc: "डेंग्यू, मलेरिया, टायफॉइड, जलजन्य रोग उद्रेक अंदाज", path: "/ml-analytics", color: "text-red-500", bg: "bg-red-500/10", border: "border-red-500/20" },
+            { icon: UserCheck, label: "ज्येष्ठ व NCD / Elderly", desc: "मधुमेह, रक्तदाब, दीर्घकालीन रोग निरीक्षण 60+ वयोगट", path: "/elderly-health", color: "text-violet-500", bg: "bg-violet-500/10", border: "border-violet-500/20" },
+            { icon: Users, label: "आशा कार्यकर्त्या / ASHA", desc: "लाभार्थी शोध, घरभेटी, डेटा एंट्री साधने", path: "/asha", color: "text-amber-500", bg: "bg-amber-500/10", border: "border-amber-500/20" },
+            { icon: Shield, label: "योजना निरीक्षण / Schemes", desc: "JSY, RBSK, PMMVY योजना कव्हरेज व लाभार्थी लक्ष्यीकरण", path: "/schemes", color: "text-emerald-500", bg: "bg-emerald-500/10", border: "border-emerald-500/20" },
           ].map((item, i) => (
             <motion.div
               key={item.label}
@@ -647,17 +648,17 @@ const Index = () => {
               {isError ? "Live feed interrupted" : "Live system readiness"}
             </p>
             <h2 className="mt-3 text-3xl sm:text-4xl font-display font-bold">
-              Faster outbreak response. Smarter allocation.
+              जलद उद्रेक प्रतिसाद. स्मार्ट साधनसामग्री वाटप.
             </h2>
-            <p className="mt-4 text-white/50 max-w-3xl mx-auto leading-relaxed">
-              SAMVED unifies disease surveillance, facility capacity, and citizen reports into one operational layer so
-              SMC teams can act early, allocate resources, and keep communities informed.
+            <p className="text-lg text-white/60 font-medium">Faster outbreak response. Smarter allocation.</p>
+            <p className="mt-3 text-white/50 max-w-3xl mx-auto leading-relaxed">
+              SAMVED रोग निरीक्षण, सुविधा क्षमता आणि नागरिक अहवाल एकाच व्यासपीठावर एकत्र करते / Unifies disease surveillance, facility capacity & citizen reports for faster response.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link to="/dashboard">
                 <Button size="lg" variant="secondary" className="gap-2 shadow-lg">
                   <LayoutDashboard className="h-4 w-4" />
-                  Explore Command Center
+                  डॅशबोर्ड पाहा / Explore Dashboard
                 </Button>
               </Link>
               <Link to="/alerts">
@@ -667,7 +668,7 @@ const Index = () => {
                   className="gap-2 border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white"
                 >
                   <Bell className="h-4 w-4" />
-                  View Alerts
+                  सूचना पाहा / View Alerts
                 </Button>
               </Link>
             </div>
