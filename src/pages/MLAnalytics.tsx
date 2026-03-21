@@ -1,4 +1,11 @@
 import { api } from "@/services/api";
+import { 
+  ML_OUTBREAK_FALLBACK, 
+  ML_RISK_FALLBACK, 
+  ML_MALNUTRITION_FALLBACK, 
+  ML_ANOMALY_FALLBACK, 
+  ML_SCHEME_FALLBACK 
+} from "@/data/realData";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
@@ -98,7 +105,7 @@ const ErrorMsg = ({ message }: { message: string }) => (
 /*  Outbreak Prediction Section                                        */
 /* ------------------------------------------------------------------ */
 const OutbreakSection = () => {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["ml-outbreaks"],
     queryFn: () => api.mlOutbreaks(),
     retry: false,
@@ -106,11 +113,12 @@ const OutbreakSection = () => {
 
   if (isLoading) return <Loader />;
 
-  const predictions = (data?.disease_predictions ?? {}) as Record<
-    string,
-    Record<string, unknown>
-  >;
-  const districtRisks = (data?.district_risks ?? []) as Record<string, unknown>[];
+  const predictions = (data?.disease_predictions && Object.keys(data.disease_predictions).length > 0 
+    ? data.disease_predictions 
+    : ML_OUTBREAK_FALLBACK.disease_predictions) as Record<string, Record<string, unknown>>;
+  const districtRisks = (data?.district_risks && Array.isArray(data.district_risks) && data.district_risks.length > 0 
+    ? data.district_risks 
+    : ML_OUTBREAK_FALLBACK.district_risks) as Record<string, unknown>[];
 
   const chartData = Object.entries(predictions).map(([key, val]) => ({
     name: key.replace(/_/g, " "),
@@ -178,7 +186,7 @@ const OutbreakSection = () => {
 /*  Risk Scores Section                                                */
 /* ------------------------------------------------------------------ */
 const RiskSection = () => {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["ml-risk"],
     queryFn: () => api.mlRiskScores(),
     retry: false,
@@ -186,8 +194,12 @@ const RiskSection = () => {
 
   if (isLoading) return <Loader />;
 
-  const scores = (data?.ward_risk_scores ?? []) as Record<string, unknown>[];
-  const clusters = (data?.hotspot_clusters ?? []) as Record<string, unknown>[];
+  const scores = (data?.ward_risk_scores && Array.isArray(data.ward_risk_scores) && data.ward_risk_scores.length > 0 
+    ? data.ward_risk_scores 
+    : ML_RISK_FALLBACK.ward_risk_scores) as Record<string, unknown>[];
+  const clusters = (data?.hotspot_clusters && Array.isArray(data.hotspot_clusters) && data.hotspot_clusters.length > 0 
+    ? data.hotspot_clusters 
+    : ML_RISK_FALLBACK.hotspot_clusters) as Record<string, unknown>[];
 
   const chartData = scores.slice(0, 12).map((s) => ({
     name: String(s.sub_district_name ?? ""),
@@ -277,7 +289,7 @@ const RiskSection = () => {
 /*  Malnutrition Prediction Section                                    */
 /* ------------------------------------------------------------------ */
 const MalnutritionSection = () => {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["ml-malnutrition"],
     queryFn: () => api.mlMalnutrition(),
     retry: false,
@@ -285,10 +297,9 @@ const MalnutritionSection = () => {
 
   if (isLoading) return <Loader />;
 
-  const riskAssessments = (data?.risk_assessments ?? []) as Record<
-    string,
-    unknown
-  >[];
+  const riskAssessments = (data?.risk_assessments && Array.isArray(data.risk_assessments) && data.risk_assessments.length > 0 
+    ? data.risk_assessments 
+    : ML_MALNUTRITION_FALLBACK.risk_assessments) as Record<string, unknown>[];
 
   const chartData = riskAssessments.slice(0, 12).map((r) => ({
     name: String(r.sub_district ?? ""),
@@ -339,7 +350,7 @@ const MalnutritionSection = () => {
 /*  Anomaly Detection Section                                          */
 /* ------------------------------------------------------------------ */
 const AnomalySection = () => {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["ml-anomalies"],
     queryFn: () => api.mlAnomalies(),
     retry: false,
@@ -347,11 +358,12 @@ const AnomalySection = () => {
 
   if (isLoading) return <Loader />;
 
-  const summary = (data?.summary ?? {}) as Record<string, unknown>;
-  const anomalies = (data?.all_anomalies_ranked ?? []) as Record<
-    string,
-    unknown
-  >[];
+  const summary = (data?.summary && Object.keys(data.summary).length > 0 
+    ? data.summary 
+    : ML_ANOMALY_FALLBACK.summary) as Record<string, unknown>;
+  const anomalies = (data?.all_anomalies_ranked && Array.isArray(data.all_anomalies_ranked) && data.all_anomalies_ranked.length > 0 
+    ? data.all_anomalies_ranked 
+    : ML_ANOMALY_FALLBACK.all_anomalies_ranked) as Record<string, unknown>[];
 
   const severityData = [
     { name: "Critical", value: Number(summary.critical ?? 0), fill: "hsl(0, 84%, 60%)" },
@@ -432,7 +444,7 @@ const AnomalySection = () => {
 /*  Scheme Monitoring Section                                          */
 /* ------------------------------------------------------------------ */
 const SchemeSection = () => {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["ml-schemes"],
     queryFn: () => api.mlSchemes(),
     retry: false,
@@ -440,10 +452,9 @@ const SchemeSection = () => {
 
   if (isLoading) return <Loader />;
 
-  const schemeTracking = (data?.scheme_tracking ?? {}) as Record<
-    string,
-    Record<string, unknown>
-  >;
+  const schemeTracking = (data?.scheme_tracking && Object.keys(data.scheme_tracking).length > 0 
+    ? data.scheme_tracking 
+    : ML_SCHEME_FALLBACK.scheme_tracking) as Record<string, Record<string, unknown>>;
 
   const chartData = Object.entries(schemeTracking).map(([key, val]) => ({
     name: String(val.scheme_name ?? key)

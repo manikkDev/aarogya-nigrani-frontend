@@ -11,6 +11,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Baby,
   Bell,
+  BookOpen,
   Brain,
   ChevronLeft,
   ChevronRight,
@@ -25,6 +26,7 @@ import {
   Package,
   Shield,
   Syringe,
+  UserCheck,
   Users,
   X,
 } from "lucide-react";
@@ -60,7 +62,9 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { path: "/maternal-health", label: "Maternal Health", icon: Heart, roles: ["admin"] },
       { path: "/child-health", label: "Child Health", icon: Baby, roles: ["admin"] },
+      { path: "/adolescent-health", label: "Adolescent Health", icon: BookOpen, roles: ["admin"] },
       { path: "/immunization", label: "Immunization", icon: Syringe, roles: ["admin"] },
+      { path: "/elderly-health", label: "Elderly & NCDs", icon: UserCheck, roles: ["admin"] },
     ],
   },
   {

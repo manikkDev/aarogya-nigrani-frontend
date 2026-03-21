@@ -879,3 +879,250 @@ export const FALLBACK_BENEFICIARY_DATA = {
     priority: sd.riskLevel === "high" ? "high" : "medium",
   })),
 };
+
+// Slum / High-Density Community Health Data
+export const SLUM_ZONES = [
+  { id: "sz-1", ward: "Ward 12–14", name: "Hutatma Nagar Slum", population: 18400, density: 42000, lat: 17.6710, lng: 75.9020, disease_risk: "critical", sanitation_score: 28, water_access: 45, dengue_cases: 38, malaria_cases: 14, diarrhea_cases: 62, malnutrition_pct: 34, immunization_pct: 58 },
+  { id: "sz-2", ward: "Ward 18–20", name: "Kamgar Nagar", population: 14200, density: 38000, lat: 17.6820, lng: 75.9180, disease_risk: "critical", sanitation_score: 31, water_access: 52, dengue_cases: 27, malaria_cases: 9, diarrhea_cases: 48, malnutrition_pct: 29, immunization_pct: 62 },
+  { id: "sz-3", ward: "Ward 5–7", name: "Bhagya Nagar", population: 11800, density: 35000, lat: 17.6640, lng: 75.8950, disease_risk: "high", sanitation_score: 38, water_access: 61, dengue_cases: 18, malaria_cases: 7, diarrhea_cases: 35, malnutrition_pct: 24, immunization_pct: 67 },
+  { id: "sz-4", ward: "Ward 22–24", name: "Ambedkar Nagar", population: 9600, density: 31000, lat: 17.6590, lng: 75.9250, disease_risk: "high", sanitation_score: 42, water_access: 68, dengue_cases: 12, malaria_cases: 5, diarrhea_cases: 28, malnutrition_pct: 21, immunization_pct: 71 },
+  { id: "sz-5", ward: "Ward 31–33", name: "Gandhinagar Slum", population: 8100, density: 28000, lat: 17.6750, lng: 75.9320, disease_risk: "medium", sanitation_score: 51, water_access: 74, dengue_cases: 8, malaria_cases: 3, diarrhea_cases: 19, malnutrition_pct: 17, immunization_pct: 76 },
+  { id: "sz-6", ward: "Ward 8–10", name: "Laxmipuri Slum", population: 7200, density: 25000, lat: 17.6680, lng: 75.9080, disease_risk: "medium", sanitation_score: 55, water_access: 78, dengue_cases: 6, malaria_cases: 2, diarrhea_cases: 15, malnutrition_pct: 15, immunization_pct: 79 },
+];
+
+// ML Analytics Fallback Data
+export const ML_OUTBREAK_FALLBACK = {
+  disease_predictions: {
+    dengue: { current_cases: 45, outbreak_probability: 0.68, warning_level: "high" },
+    malaria: { current_cases: 23, outbreak_probability: 0.42, warning_level: "medium" },
+    typhoid: { current_cases: 18, outbreak_probability: 0.35, warning_level: "low" },
+    cholera: { current_cases: 8, outbreak_probability: 0.22, warning_level: "low" },
+    hepatitis: { current_cases: 12, outbreak_probability: 0.28, warning_level: "low" }
+  },
+  district_risks: [
+    { sub_district: "Solapur Urban", risk_score: 0.72 },
+    { sub_district: "Pandharpur", risk_score: 0.65 },
+    { sub_district: "Barshi", risk_score: 0.58 },
+    { sub_district: "Malshiras", risk_score: 0.54 },
+    { sub_district: "Sangole", risk_score: 0.48 },
+    { sub_district: "Akkalkot", risk_score: 0.42 },
+    { sub_district: "Mohol", risk_score: 0.38 },
+    { sub_district: "Karmala", risk_score: 0.35 }
+  ]
+};
+
+export const ML_RISK_FALLBACK = {
+  ward_risk_scores: [
+    { sub_district_name: "Solapur Urban", composite_risk_index: 0.68 },
+    { sub_district_name: "Pandharpur", composite_risk_index: 0.62 },
+    { sub_district_name: "Barshi", composite_risk_index: 0.55 },
+    { sub_district_name: "Malshiras", composite_risk_index: 0.52 },
+    { sub_district_name: "Sangole", composite_risk_index: 0.48 },
+    { sub_district_name: "Akkalkot", composite_risk_index: 0.45 },
+    { sub_district_name: "Mohol", composite_risk_index: 0.42 },
+    { sub_district_name: "Karmala", composite_risk_index: 0.38 },
+    { sub_district_name: "Madha", composite_risk_index: 0.35 },
+    { sub_district_name: "Mangalvedhe", composite_risk_index: 0.32 },
+    { sub_district_name: "Solapur North", composite_risk_index: 0.28 },
+    { sub_district_name: "Solapur South", composite_risk_index: 0.25 }
+  ],
+  hotspot_clusters: [
+    { risk_level: "high", members: ["Solapur Urban", "Pandharpur", "Barshi"] },
+    { risk_level: "medium", members: ["Malshiras", "Sangole", "Akkalkot"] },
+    { risk_level: "low", members: ["Mohol", "Karmala", "Madha"] }
+  ]
+};
+
+export const ML_MALNUTRITION_FALLBACK = {
+  risk_assessments: [
+    { sub_district: "Solapur Urban", risk_score: 0.58, risk_category: "high" },
+    { sub_district: "Pandharpur", risk_score: 0.52, risk_category: "medium" },
+    { sub_district: "Barshi", risk_score: 0.48, risk_category: "medium" },
+    { sub_district: "Malshiras", risk_score: 0.45, risk_category: "medium" },
+    { sub_district: "Sangole", risk_score: 0.42, risk_category: "medium" },
+    { sub_district: "Akkalkot", risk_score: 0.38, risk_category: "low" },
+    { sub_district: "Mohol", risk_score: 0.35, risk_category: "low" },
+    { sub_district: "Karmala", risk_score: 0.32, risk_category: "low" },
+    { sub_district: "Madha", risk_score: 0.28, risk_category: "low" },
+    { sub_district: "Mangalvedhe", risk_score: 0.25, risk_category: "low" },
+    { sub_district: "Solapur North", risk_score: 0.22, risk_category: "low" },
+    { sub_district: "Solapur South", risk_score: 0.18, risk_category: "low" }
+  ]
+};
+
+export const ML_ANOMALY_FALLBACK = {
+  summary: {
+    critical: 3,
+    high: 8,
+    medium: 15,
+    low: 22
+  },
+  all_anomalies_ranked: [
+    { severity: "critical", description: "Sudden spike in dengue cases in Solapur Urban (250% increase)", type: "outbreak" },
+    { severity: "critical", description: "Immunization coverage dropped below 70% in Pandharpur", type: "coverage" },
+    { severity: "critical", description: "ANC registration rate declined by 40% in Barshi", type: "maternal_health" },
+    { severity: "high", description: "Unusual increase in malnutrition cases in Malshiras", type: "nutrition" },
+    { severity: "high", description: "OPD attendance spike in Sangole (180% of normal)", type: "facility_load" },
+    { severity: "high", description: "Stock-out of essential vaccines in Akkalkot PHC", type: "supply" },
+    { severity: "medium", description: "Delayed reporting from 3 facilities in Mohol", type: "data_quality" },
+    { severity: "medium", description: "Bed occupancy rate exceeding 90% in Karmala CHC", type: "capacity" }
+  ]
+};
+
+export const ML_SCHEME_FALLBACK = {
+  scheme_tracking: {
+    jssk: {
+      scheme_name: "Janani Shishu Suraksha Karyakram",
+      overall_achievement_pct: 78,
+      status: "on_track"
+    },
+    jssy: {
+      scheme_name: "Janani Suraksha Yojana",
+      overall_achievement_pct: 85,
+      status: "on_track"
+    },
+    pmmvy: {
+      scheme_name: "Pradhan Mantri Matru Vandana Yojana",
+      overall_achievement_pct: 72,
+      status: "at_risk"
+    },
+    rbsk: {
+      scheme_name: "Rashtriya Bal Swasthya Karyakram",
+      overall_achievement_pct: 68,
+      status: "at_risk"
+    },
+    mission_indradhanush: {
+      scheme_name: "Mission Indradhanush",
+      overall_achievement_pct: 82,
+      status: "on_track"
+    },
+    poshan_abhiyaan: {
+      scheme_name: "POSHAN Abhiyaan",
+      overall_achievement_pct: 65,
+      status: "at_risk"
+    }
+  }
+};
+
+// Adolescent Health Fallback Data (10–19 year olds)
+export const FALLBACK_ADOLESCENT_DATA = SUB_DISTRICTS.map((sd, i) => {
+  const adolescents = Math.round(sd.population * 0.20); // ~20% of population
+  const anemiaRate = 25 + (i % 3) * 8; // 25–41%
+  const anemiaCases = Math.round(adolescents * anemiaRate / 100);
+  const nutritionRisk = Math.round(adolescents * 0.18);
+  const healthEdCoverage = 60 + (i % 4) * 8; // 60–84%
+  return {
+    sub_district: sd.name,
+    total_adolescents: adolescents,
+    girls: Math.round(adolescents * 0.49),
+    boys: Math.round(adolescents * 0.51),
+    anemia_cases: anemiaCases,
+    anemia_rate: anemiaRate,
+    nutrition_risk: nutritionRisk,
+    underweight: Math.round(adolescents * 0.14),
+    health_ed_coverage: healthEdCoverage,
+    counseling_sessions: Math.round(adolescents * 0.12),
+    iron_folic_covered: Math.round(anemiaCases * 0.72),
+    menstrual_hygiene_covered: Math.round(adolescents * 0.49 * 0.68),
+    out_of_school: Math.round(adolescents * 0.06),
+    risk_level: anemiaRate > 35 ? "high" : anemiaRate > 28 ? "medium" : "low",
+  };
+});
+
+export const ADOLESCENT_MONTHLY_TRENDS = [
+  { month: "Oct", anemia: 28.4, nutrition_risk: 19.2, health_ed: 58 },
+  { month: "Nov", anemia: 27.8, nutrition_risk: 18.8, health_ed: 61 },
+  { month: "Dec", anemia: 29.1, nutrition_risk: 20.1, health_ed: 62 },
+  { month: "Jan", anemia: 30.5, nutrition_risk: 21.3, health_ed: 65 },
+  { month: "Feb", anemia: 31.2, nutrition_risk: 22.0, health_ed: 68 },
+  { month: "Mar", anemia: 29.7, nutrition_risk: 20.8, health_ed: 71 },
+];
+
+// Elderly Health / NCD Fallback Data (60+ year olds)
+export const FALLBACK_ELDERLY_DATA = SUB_DISTRICTS.map((sd, i) => {
+  const elderly = Math.round(sd.population * 0.09); // ~9% elderly population
+  const diabetesRate = 18 + (i % 4) * 4; // 18–30%
+  const hypertensionRate = 28 + (i % 3) * 6; // 28–40%
+  const diabetesCases = Math.round(elderly * diabetesRate / 100);
+  const hypertensionCases = Math.round(elderly * hypertensionRate / 100);
+  const bothConditions = Math.round(Math.min(diabetesCases, hypertensionCases) * 0.35);
+  const screeningCoverage = 55 + (i % 4) * 9; // 55–82%
+  return {
+    sub_district: sd.name,
+    total_elderly: elderly,
+    diabetes_cases: diabetesCases,
+    diabetes_rate: diabetesRate,
+    hypertension_cases: hypertensionCases,
+    hypertension_rate: hypertensionRate,
+    comorbid_cases: bothConditions,
+    heart_disease: Math.round(elderly * 0.06),
+    cataract: Math.round(elderly * 0.22),
+    joint_problems: Math.round(elderly * 0.38),
+    screening_coverage: screeningCoverage,
+    on_medication: Math.round((diabetesCases + hypertensionCases) * 0.65),
+    follow_up_pending: Math.round((diabetesCases + hypertensionCases) * 0.28),
+    home_visit_needed: Math.round(elderly * 0.12),
+    risk_level: diabetesRate + hypertensionRate > 60 ? "high" : diabetesRate + hypertensionRate > 45 ? "medium" : "low",
+  };
+});
+
+export const NCD_MONTHLY_TRENDS = [
+  { month: "Oct", diabetes: 22.4, hypertension: 31.8, heart: 5.8 },
+  { month: "Nov", diabetes: 23.1, hypertension: 32.4, heart: 6.1 },
+  { month: "Dec", diabetes: 24.2, hypertension: 33.6, heart: 6.4 },
+  { month: "Jan", diabetes: 25.8, hypertension: 34.2, heart: 6.7 },
+  { month: "Feb", diabetes: 26.3, hypertension: 35.1, heart: 7.0 },
+  { month: "Mar", diabetes: 25.1, hypertension: 33.8, heart: 6.8 },
+];
+
+// Decision Support / Intervention Actions (for AdminDashboard Action Center)
+export const INTERVENTION_ACTIONS = [
+  {
+    what: "Launch emergency vaccination drive",
+    where: "Malshiras, Pandharpur, Sangole",
+    for_whom: "Children under 5 years",
+    priority: "critical",
+    metric: "Immunization coverage below 70%",
+    icon: "Syringe",
+  },
+  {
+    what: "Deploy additional ASHA workers",
+    where: "Solapur Urban slum zones",
+    for_whom: "High-risk pregnant women",
+    priority: "high",
+    metric: "12% high-risk pregnancies untracked",
+    icon: "Users",
+  },
+  {
+    what: "Initiate anemia screening camp",
+    where: "Barshi, Karmala, Madha",
+    for_whom: "Adolescent girls (10–19 years)",
+    priority: "high",
+    metric: "Anemia rate >35% in 3 sub-districts",
+    icon: "Heart",
+  },
+  {
+    what: "Increase NCD screening coverage",
+    where: "Pandharpur, Sangole, Mangalvedhe",
+    for_whom: "Adults 40+ years",
+    priority: "medium",
+    metric: "Diabetes/Hypertension screening <55%",
+    icon: "Activity",
+  },
+  {
+    what: "Replenish medicine stock (ORS, Anti-malarials)",
+    where: "CHC Sangole, SDH Akluj",
+    for_whom: "All patients",
+    priority: "critical",
+    metric: "Stock-out reported at 2 facilities",
+    icon: "Package",
+  },
+  {
+    what: "Vector control & sanitation drive",
+    where: "Solapur Urban, Pandharpur",
+    for_whom: "Slum residents (Ward 12–18)",
+    priority: "high",
+    metric: "Dengue cases 250% above threshold",
+    icon: "AlertTriangle",
+  },
+];

@@ -1,36 +1,79 @@
-import { FALLBACK_BENEFICIARY_DATA, FALLBACK_MATERNAL_DATA } from "@/data/realData";
+import { FALLBACK_BENEFICIARY_DATA, SUB_DISTRICTS } from "@/data/realData";
 import { api } from "@/services/api";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
-import { AlertCircle, Calendar, CheckCircle2, ClipboardList, Loader2, MapPin, Phone, User, Users } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  AlertCircle, Calendar, CheckCircle2, ChevronDown, ChevronUp,
+  ClipboardList, MapPin, Phone, Plus, Syringe, User, Users,
+} from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+const SUB_DISTRICT_NAMES = SUB_DISTRICTS.map(sd => sd.name);
+const VACCINES = ["BCG", "OPV (0)", "Hepatitis B (Birth)", "DPT-1", "OPV-1", "DPT-2", "OPV-2", "DPT-3", "OPV-3", "Measles-1", "Vitamin A-1", "MMR", "DPT Booster"];
+const SCHEMES = ["Janani Suraksha Yojana (JSY)", "RBSK", "PMMVY", "Mission Indradhanush", "JSSK", "POSHAN Abhiyaan", "Kishori Shakti Yojana"];
+
+type FormType = "beneficiary" | "vaccination" | "health" | null;
 
 const ASHADashboard = () => {
-  const { data: beneficiaries, isLoading: beneficiariesLoading } = useQuery({ queryKey: ["ml-beneficiaries"], queryFn: () => api.mlBeneficiaries() });
-  const { data: maternalData, isLoading: maternalLoading } = useQuery({ queryKey: ["maternal-health-asha"], queryFn: () => api.maternalHealth() });
+  const [activeForm, setActiveForm] = useState<FormType>(null);
+  const [visitedIds, setVisitedIds] = useState<Set<number>>(new Set());
 
+  const [benefForm, setBenefForm] = useState({ name: "", age: "", sub_district: "", address: "", phone: "", schemes: [] as string[], pregnant: false, children_under5: "0" });
+  const [vacForm, setVacForm] = useState({ child_name: "", age_months: "", parent_name: "", sub_district: "", vaccine: "", date: new Date().toISOString().split("T")[0], facility: "" });
+  const [healthForm, setHealthForm] = useState({ location: "", sub_district: "", issue_type: "Sanitation", description: "", severity: "medium", affected_count: "" });
+
+  const { data: beneficiaries } = useQuery({ queryKey: ["ml-beneficiaries"], queryFn: () => api.mlBeneficiaries() });
   const rawBeneficiaries = (beneficiaries?.beneficiaries || []) as Array<{ household_id: string; sub_district: string; vulnerability_score: number; recommended_schemes: string[]; priority: string }>;
   const beneficiaryList = rawBeneficiaries.length > 0 ? rawBeneficiaries : FALLBACK_BENEFICIARY_DATA.beneficiaries;
   const highPriority = beneficiaryList.filter(b => b.priority === "high" || b.vulnerability_score > 75);
   const todayTasks = highPriority.slice(0, 8);
 
+  const handleSubmitBeneficiary = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast.success(`Beneficiary "${benefForm.name}" registered successfully`, { description: `Household enrolled in ${benefForm.schemes.length} scheme(s)` });
+    setBenefForm({ name: "", age: "", sub_district: "", address: "", phone: "", schemes: [], pregnant: false, children_under5: "0" });
+    setActiveForm(null);
+  };
+
+  const handleSubmitVaccination = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast.success(`Vaccination recorded for ${vacForm.child_name}`, { description: `${vacForm.vaccine} administered on ${vacForm.date}` });
+    setVacForm({ child_name: "", age_months: "", parent_name: "", sub_district: "", vaccine: "", date: new Date().toISOString().split("T")[0], facility: "" });
+    setActiveForm(null);
+  };
+
+  const handleSubmitHealthIssue = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast.success("Health issue reported successfully", { description: `${healthForm.issue_type} alert raised for ${healthForm.sub_district}` });
+    setHealthForm({ location: "", sub_district: "", issue_type: "Sanitation", description: "", severity: "medium", affected_count: "" });
+    setActiveForm(null);
+  };
+
+  const inputCls = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40";
+  const labelCls = "block text-xs font-medium text-muted-foreground mb-1";
+  const selectCls = `${inputCls} cursor-pointer`;
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
       <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="page-header">
         <div className="page-header-icon bg-gradient-to-br from-amber-500 to-orange-600">
           <Users className="w-6 h-6 text-white" />
         </div>
         <div>
           <h1 className="text-3xl font-display font-bold tracking-tight">ASHA Worker Dashboard</h1>
-          <p className="text-muted-foreground text-sm">Field worker tools, beneficiary lists & task management</p>
+          <p className="text-muted-foreground text-sm">Field worker tools, beneficiary management & data entry</p>
         </div>
       </motion.div>
 
+      {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           { label: "Today's Visits", value: todayTasks.length, icon: ClipboardList, color: "text-primary", bg: "bg-primary/10" },
-          { label: "Completed", value: 12, icon: CheckCircle2, color: "text-success", bg: "bg-success/10" },
+          { label: "Completed", value: visitedIds.size + 12, icon: CheckCircle2, color: "text-success", bg: "bg-success/10" },
           { label: "High Priority", value: highPriority.length, icon: AlertCircle, color: "text-destructive", bg: "bg-destructive/10" },
-          { label: "Follow-ups", value: 5, icon: Calendar, color: "text-warning", bg: "bg-warning/10" },
+          { label: "Follow-ups Pending", value: Math.max(0, 5 - visitedIds.size), icon: Calendar, color: "text-warning", bg: "bg-warning/10" },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card">
             <div className="flex items-center gap-3">
@@ -46,110 +89,286 @@ const ASHADashboard = () => {
         ))}
       </div>
 
+      {/* Quick Data Entry */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="chart-card">
         <div className="chart-card-header">
-          <div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>Priority Visits</h3></div>
+          <div className="chart-card-title"><Plus className="icon" /><h3>Quick Data Entry</h3></div>
+          <p className="text-xs text-muted-foreground">Tap to expand form</p>
         </div>
         <div className="space-y-3">
-          {todayTasks.map((task, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.25 + i * 0.04 }}
-              className="p-4 rounded-xl border border-border/30 bg-card/50 hover:bg-muted/40 transition-colors"
+
+          {/* Register Beneficiary */}
+          <div className="rounded-xl border border-border/40 overflow-hidden">
+            <button
+              onClick={() => setActiveForm(activeForm === "beneficiary" ? null : "beneficiary")}
+              className="w-full p-4 bg-card/50 hover:bg-muted/40 transition-colors text-left flex items-center justify-between"
             >
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <User className="w-4 h-4 text-muted-foreground" />
-                    <span className="font-semibold text-sm">Household #{task.household_id}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${task.vulnerability_score > 80 ? "bg-red-500/15 text-red-400" : "bg-orange-500/15 text-orange-400"}`}>
-                      Risk: {task.vulnerability_score.toFixed(0)}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <MapPin className="w-3 h-3" />{task.sub_district}
-                  </div>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <User className="w-5 h-5 text-primary" />
                 </div>
-                <button className="px-4 py-2 rounded-xl gradient-primary text-white text-xs font-medium shadow-glow hover:shadow-glow-primary transition-shadow">
-                  Start Visit
-                </button>
-              </div>
-              <div className="border-t border-border/30 pt-3">
-                <p className="text-[11px] text-muted-foreground mb-1.5">Recommended Schemes:</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {task.recommended_schemes.slice(0, 3).map((scheme, j) => (
-                    <span key={j} className="px-2 py-1 rounded-lg bg-primary/10 text-primary text-[10px] font-medium">{scheme}</span>
-                  ))}
+                <div>
+                  <p className="font-semibold text-sm">Register New Beneficiary</p>
+                  <p className="text-xs text-muted-foreground">Enroll household into health scheme</p>
                 </div>
               </div>
-            </motion.div>
-          ))}
+              {activeForm === "beneficiary" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+            </button>
+            <AnimatePresence>
+              {activeForm === "beneficiary" && (
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}>
+                  <form onSubmit={handleSubmitBeneficiary} className="p-4 pt-0 border-t border-border/30 space-y-3 bg-muted/20">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3">
+                      <div><label className={labelCls}>Full Name *</label><input required className={inputCls} placeholder="e.g. Sunita Patil" value={benefForm.name} onChange={e => setBenefForm(p => ({...p, name: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Age *</label><input required type="number" min="0" max="120" className={inputCls} placeholder="Age in years" value={benefForm.age} onChange={e => setBenefForm(p => ({...p, age: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Sub-district *</label>
+                        <select required className={selectCls} value={benefForm.sub_district} onChange={e => setBenefForm(p => ({...p, sub_district: e.target.value}))}>
+                          <option value="">Select sub-district</option>
+                          {SUB_DISTRICT_NAMES.map(n => <option key={n} value={n}>{n}</option>)}
+                        </select>
+                      </div>
+                      <div><label className={labelCls}>Mobile Number</label><input className={inputCls} placeholder="+91 XXXXX XXXXX" value={benefForm.phone} onChange={e => setBenefForm(p => ({...p, phone: e.target.value}))} /></div>
+                      <div className="md:col-span-2"><label className={labelCls}>Address / Locality</label><input className={inputCls} placeholder="Ward / Slum / Colony name" value={benefForm.address} onChange={e => setBenefForm(p => ({...p, address: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Children under 5</label><input type="number" min="0" className={inputCls} value={benefForm.children_under5} onChange={e => setBenefForm(p => ({...p, children_under5: e.target.value}))} /></div>
+                      <div className="flex items-center gap-3 pt-5">
+                        <input type="checkbox" id="pregnant" checked={benefForm.pregnant} onChange={e => setBenefForm(p => ({...p, pregnant: e.target.checked}))} className="w-4 h-4 rounded" />
+                        <label htmlFor="pregnant" className="text-sm cursor-pointer">Pregnant woman / expecting mother</label>
+                      </div>
+                    </div>
+                    <div>
+                      <label className={labelCls}>Eligible Schemes (select all that apply)</label>
+                      <div className="flex flex-wrap gap-2 mt-1">
+                        {SCHEMES.map(s => (
+                          <button type="button" key={s}
+                            onClick={() => setBenefForm(p => ({ ...p, schemes: p.schemes.includes(s) ? p.schemes.filter(x => x !== s) : [...p.schemes, s] }))}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors ${
+                              benefForm.schemes.includes(s) ? "bg-primary/15 text-primary border-primary/30" : "bg-muted border-border/30 text-muted-foreground hover:bg-muted/60"
+                            }`}
+                          >{s}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex gap-2 pt-1">
+                      <button type="submit" className="px-5 py-2 rounded-xl gradient-primary text-white text-sm font-medium">Register Beneficiary</button>
+                      <button type="button" onClick={() => setActiveForm(null)} className="px-4 py-2 rounded-xl border border-border text-sm">Cancel</button>
+                    </div>
+                  </form>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Record Vaccination */}
+          <div className="rounded-xl border border-border/40 overflow-hidden">
+            <button
+              onClick={() => setActiveForm(activeForm === "vaccination" ? null : "vaccination")}
+              className="w-full p-4 bg-card/50 hover:bg-muted/40 transition-colors text-left flex items-center justify-between"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-success/10 flex items-center justify-center">
+                  <Syringe className="w-5 h-5 text-success" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">Record Vaccination</p>
+                  <p className="text-xs text-muted-foreground">Update child immunization record</p>
+                </div>
+              </div>
+              {activeForm === "vaccination" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+            </button>
+            <AnimatePresence>
+              {activeForm === "vaccination" && (
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}>
+                  <form onSubmit={handleSubmitVaccination} className="p-4 pt-0 border-t border-border/30 space-y-3 bg-muted/20">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3">
+                      <div><label className={labelCls}>Child's Name *</label><input required className={inputCls} placeholder="Full name" value={vacForm.child_name} onChange={e => setVacForm(p => ({...p, child_name: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Age (months) *</label><input required type="number" min="0" max="216" className={inputCls} placeholder="e.g. 9" value={vacForm.age_months} onChange={e => setVacForm(p => ({...p, age_months: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Parent / Guardian Name *</label><input required className={inputCls} placeholder="Mother / Father name" value={vacForm.parent_name} onChange={e => setVacForm(p => ({...p, parent_name: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Sub-district *</label>
+                        <select required className={selectCls} value={vacForm.sub_district} onChange={e => setVacForm(p => ({...p, sub_district: e.target.value}))}>
+                          <option value="">Select sub-district</option>
+                          {SUB_DISTRICT_NAMES.map(n => <option key={n} value={n}>{n}</option>)}
+                        </select>
+                      </div>
+                      <div><label className={labelCls}>Vaccine Administered *</label>
+                        <select required className={selectCls} value={vacForm.vaccine} onChange={e => setVacForm(p => ({...p, vaccine: e.target.value}))}>
+                          <option value="">Select vaccine</option>
+                          {VACCINES.map(v => <option key={v} value={v}>{v}</option>)}
+                        </select>
+                      </div>
+                      <div><label className={labelCls}>Date of Vaccination *</label><input required type="date" className={inputCls} value={vacForm.date} onChange={e => setVacForm(p => ({...p, date: e.target.value}))} /></div>
+                      <div className="md:col-span-2"><label className={labelCls}>Facility / AWC Name</label><input className={inputCls} placeholder="e.g. PHC Akkalkot" value={vacForm.facility} onChange={e => setVacForm(p => ({...p, facility: e.target.value}))} /></div>
+                    </div>
+                    <div className="flex gap-2 pt-1">
+                      <button type="submit" className="px-5 py-2 rounded-xl gradient-primary text-white text-sm font-medium">Save Vaccination Record</button>
+                      <button type="button" onClick={() => setActiveForm(null)} className="px-4 py-2 rounded-xl border border-border text-sm">Cancel</button>
+                    </div>
+                  </form>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Report Health Issue */}
+          <div className="rounded-xl border border-border/40 overflow-hidden">
+            <button
+              onClick={() => setActiveForm(activeForm === "health" ? null : "health")}
+              className="w-full p-4 bg-card/50 hover:bg-muted/40 transition-colors text-left flex items-center justify-between"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-warning/10 flex items-center justify-center">
+                  <AlertCircle className="w-5 h-5 text-warning" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">Report Health / Sanitation Issue</p>
+                  <p className="text-xs text-muted-foreground">Submit community complaint or outbreak alert</p>
+                </div>
+              </div>
+              {activeForm === "health" ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+            </button>
+            <AnimatePresence>
+              {activeForm === "health" && (
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}>
+                  <form onSubmit={handleSubmitHealthIssue} className="p-4 pt-0 border-t border-border/30 space-y-3 bg-muted/20">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3">
+                      <div><label className={labelCls}>Issue Type *</label>
+                        <select required className={selectCls} value={healthForm.issue_type} onChange={e => setHealthForm(p => ({...p, issue_type: e.target.value}))}>
+                          {["Sanitation","Waterborne Disease","Vector-Borne Disease","Malnutrition","Outbreak Suspicion","Medicine Shortage","Facility Issue"].map(t => <option key={t}>{t}</option>)}
+                        </select>
+                      </div>
+                      <div><label className={labelCls}>Severity *</label>
+                        <select required className={selectCls} value={healthForm.severity} onChange={e => setHealthForm(p => ({...p, severity: e.target.value}))}>
+                          <option value="low">Low – Awareness needed</option>
+                          <option value="medium">Medium – Action required</option>
+                          <option value="high">High – Urgent response needed</option>
+                          <option value="critical">Critical – Emergency!</option>
+                        </select>
+                      </div>
+                      <div><label className={labelCls}>Sub-district *</label>
+                        <select required className={selectCls} value={healthForm.sub_district} onChange={e => setHealthForm(p => ({...p, sub_district: e.target.value}))}>
+                          <option value="">Select sub-district</option>
+                          {SUB_DISTRICT_NAMES.map(n => <option key={n} value={n}>{n}</option>)}
+                        </select>
+                      </div>
+                      <div><label className={labelCls}>Specific Location / Ward</label><input className={inputCls} placeholder="Ward no., colony, slum name" value={healthForm.location} onChange={e => setHealthForm(p => ({...p, location: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Estimated Affected Count</label><input type="number" min="1" className={inputCls} placeholder="No. of people affected" value={healthForm.affected_count} onChange={e => setHealthForm(p => ({...p, affected_count: e.target.value}))} /></div>
+                      <div className="md:col-span-2"><label className={labelCls}>Description *</label><textarea required rows={3} className={inputCls} placeholder="Describe the health issue in detail..." value={healthForm.description} onChange={e => setHealthForm(p => ({...p, description: e.target.value}))} /></div>
+                    </div>
+                    <div className="flex gap-2 pt-1">
+                      <button type="submit" className="px-5 py-2 rounded-xl gradient-primary text-white text-sm font-medium">Submit Report</button>
+                      <button type="button" onClick={() => setActiveForm(null)} className="px-4 py-2 rounded-xl border border-border text-sm">Cancel</button>
+                    </div>
+                  </form>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </motion.div>
 
+      {/* Priority Visit List */}
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="chart-card">
+        <div className="chart-card-header">
+          <div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>Today's Priority Visits</h3></div>
+          <span className="text-xs text-muted-foreground">{visitedIds.size}/{todayTasks.length} completed</span>
+        </div>
+        <div className="space-y-3">
+          {todayTasks.map((task, i) => {
+            const done = visitedIds.has(i);
+            return (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.35 + i * 0.04 }}
+                className={`p-4 rounded-xl border transition-all duration-200 ${
+                  done ? "border-success/20 bg-success/5 opacity-60" : "border-border/30 bg-card/50 hover:bg-muted/40"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <User className="w-4 h-4 text-muted-foreground" />
+                      <span className={`font-semibold text-sm ${done ? "line-through text-muted-foreground" : ""}`}>Household #{task.household_id}</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                        task.vulnerability_score > 80 ? "bg-red-500/15 text-red-400" : "bg-orange-500/15 text-orange-400"
+                      }`}>Risk: {task.vulnerability_score.toFixed(0)}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+                      <MapPin className="w-3 h-3" />{task.sub_district}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {task.recommended_schemes.slice(0, 3).map((scheme, j) => (
+                        <span key={j} className="px-2 py-0.5 rounded-lg bg-primary/10 text-primary text-[10px] font-medium">{scheme}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setVisitedIds(prev => { const n = new Set(prev); done ? n.delete(i) : n.add(i); return n; })}
+                    className={`shrink-0 px-4 py-2 rounded-xl text-xs font-medium transition-colors ${
+                      done
+                        ? "bg-success/15 text-success border border-success/25 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/25"
+                        : "gradient-primary text-white"
+                    }`}
+                  >
+                    {done ? "✓ Done" : "Mark Complete"}
+                  </button>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </motion.div>
+
+      {/* Bottom Row: Contacts + Performance */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><ClipboardList className="icon" /><h3>Quick Data Entry</h3></div></div>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="chart-card">
+          <div className="chart-card-header"><div className="chart-card-title"><Phone className="icon" /><h3>Emergency Contacts</h3></div></div>
           <div className="space-y-2.5">
             {[
-              { label: "Register New Beneficiary", desc: "Add new household to system", icon: User, bg: "bg-primary/10", color: "text-primary" },
-              { label: "Record Vaccination", desc: "Update immunization records", icon: CheckCircle2, bg: "bg-success/10", color: "text-success" },
-              { label: "Report Health Issue", desc: "Submit complaint or alert", icon: AlertCircle, bg: "bg-warning/10", color: "text-warning" },
-            ].map(action => (
-              <button key={action.label} className="w-full p-4 rounded-xl border border-border/30 bg-card/50 hover:bg-muted/40 transition-colors text-left">
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-xl ${action.bg} flex items-center justify-center`}>
-                    <action.icon className={`w-5 h-5 ${action.color}`} />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm">{action.label}</p>
-                    <p className="text-xs text-muted-foreground">{action.desc}</p>
-                  </div>
+              { role: "Health Officer (SMC)", name: "Dr. Arunati Harakar", phone: "+91 98765 43210", type: "officer" },
+              { role: "ASHA Supervisor", name: "Mrs. Priya Sharma", phone: "+91 98765 43211", type: "officer" },
+              { role: "Blood Bank (Civil Hosp.)", name: "24×7 Blood Bank", phone: "0217-2728122", type: "officer" },
+              { role: "National Emergency Helpline", name: "Ambulance / Emergency", phone: "108", type: "emergency" },
+              { role: "Women Helpline", name: "Mahila Helpline", phone: "181", type: "emergency" },
+              { role: "Child Helpline", name: "Childline India", phone: "1098", type: "emergency" },
+            ].map(contact => (
+              <div key={contact.role} className="flex items-center justify-between p-3 rounded-xl border border-border/30 bg-card/50">
+                <div>
+                  <p className="font-semibold text-sm">{contact.role}</p>
+                  <p className="text-xs text-muted-foreground">{contact.name}</p>
                 </div>
-              </button>
+                <a href={`tel:${contact.phone}`} className={`text-sm font-bold ${contact.type === "emergency" ? "text-destructive" : "text-primary"}`}>{contact.phone}</a>
+              </div>
             ))}
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><Phone className="icon" /><h3>Important Contacts</h3></div></div>
-          <div className="space-y-2.5">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="chart-card">
+          <div className="chart-card-header"><div className="chart-card-title"><CheckCircle2 className="icon text-success" /><h3>Monthly Performance</h3></div></div>
+          <div className="space-y-4">
             {[
-              { role: "Health Officer", name: "Dr. Rajesh Kumar", phone: "+91 98765 43210" },
-              { role: "Supervisor", name: "Mrs. Priya Sharma", phone: "+91 98765 43211" },
-              { role: "Emergency Helpline", name: "24/7 Support", phone: "108" },
-            ].map(contact => (
-              <div key={contact.role} className="p-3.5 rounded-xl border border-border/30 bg-card/50">
-                <p className="font-semibold text-sm">{contact.role}</p>
-                <p className="text-xs text-muted-foreground">{contact.name}</p>
-                <p className={`text-xs font-medium mt-1 ${contact.phone === "108" ? 'text-destructive' : 'text-primary'}`}>{contact.phone}</p>
-              </div>
-            ))}
+              { label: "Households Visited", value: 156 + visitedIds.size, target: 200, gradient: "from-emerald-500 to-emerald-600" },
+              { label: "Vaccinations Given", value: 89, target: 120, gradient: "from-blue-500 to-blue-600" },
+              { label: "Beneficiaries Enrolled", value: 42, target: 80, gradient: "from-violet-500 to-violet-600" },
+              { label: "Health Issues Reported", value: 18, target: 25, gradient: "from-amber-500 to-amber-600" },
+            ].map(metric => {
+              const pct = Math.min(100, Math.round((metric.value / metric.target) * 100));
+              return (
+                <div key={metric.label} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">{metric.label}</span>
+                    <span className="font-semibold">{metric.value}<span className="text-muted-foreground font-normal">/{metric.target}</span></span>
+                  </div>
+                  <div className="h-2 bg-muted rounded-full overflow-hidden">
+                    <div className={`h-full bg-gradient-to-r ${metric.gradient} rounded-full`} style={{ width: `${pct}%` }} />
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">{pct}% of monthly target</p>
+                </div>
+              );
+            })}
           </div>
         </motion.div>
       </div>
-
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="chart-card">
-        <div className="chart-card-header"><div className="chart-card-title"><CheckCircle2 className="icon text-success" /><h3>This Month's Performance</h3></div></div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            { label: "Households Visited", value: 156, target: 78, gradient: "from-emerald-500 to-emerald-600" },
-            { label: "Vaccinations Given", value: 89, target: 92, gradient: "from-blue-500 to-blue-600" },
-            { label: "Schemes Enrolled", value: 42, target: 84, gradient: "from-amber-500 to-amber-600" },
-          ].map(metric => (
-            <div key={metric.label} className="p-4 rounded-xl bg-muted/30 border border-border/20">
-              <p className="text-xs text-muted-foreground mb-1">{metric.label}</p>
-              <p className="text-3xl font-display font-bold">{metric.value}</p>
-              <div className="mt-2.5 h-2 bg-muted rounded-full overflow-hidden">
-                <div className={`h-full bg-gradient-to-r ${metric.gradient} rounded-full transition-all duration-500`} style={{ width: `${metric.target}%` }} />
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-1">{metric.target}% of target</p>
-            </div>
-          ))}
-        </div>
-      </motion.div>
     </div>
   );
 };

@@ -7,16 +7,21 @@ import {
     Activity,
     AlertTriangle,
     ArrowRight,
+    Baby,
     BarChart3,
     Bed,
     Bell,
+    BookOpen,
     Building2,
     Globe,
+    Heart,
     LayoutDashboard,
     LineChart,
     MapPin,
     Shield,
     Stethoscope,
+    Syringe,
+    UserCheck,
     Users,
 } from "lucide-react";
 import { useEffect, useMemo } from "react";
@@ -493,7 +498,7 @@ const Index = () => {
                   icon: Shield,
                   iconBg: "bg-warning/10",
                   iconColor: "text-warning",
-                  features: ["Monitor ward‑level risk, outbreaks, readiness.", "Allocate resources based on live HMIS signals.", "Review citizen feedback and performance KPIs."],
+                  features: ["Decision Support Center — What, Where & For Whom.", "Monitor maternal, child, adolescent & elderly health.", "ML-powered outbreak prediction & slum health alerts.", "Allocate resources, track schemes, identify beneficiaries."],
                   link: "/login?role=admin",
                   btnLabel: "Continue as Admin",
                   btnVariant: "outline" as const,
@@ -577,6 +582,54 @@ const Index = () => {
             )}
           </div>
         </motion.div>
+      </section>
+
+      {/* ─── HEALTH PROGRAMS SECTION ─── */}
+      <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-12">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-10"
+        >
+          <div className="inline-flex items-center gap-2 rounded-full bg-primary/8 border border-primary/15 px-3 py-1.5 text-xs text-primary font-medium mb-4">
+            <Shield className="h-3.5 w-3.5" />
+            Comprehensive Health Coverage
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
+            All health focus areas, one platform
+          </h2>
+          <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+            Covering every population group — from maternal care to elderly NCDs — with data-driven insights and actionable interventions.
+          </p>
+        </motion.div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            { icon: Heart, label: "Maternal Health", desc: "ANC tracking, high-risk pregnancy detection, institutional deliveries", path: "/maternal-health", color: "text-pink-500", bg: "bg-pink-500/10", border: "border-pink-500/20" },
+            { icon: Baby, label: "Child Health", desc: "Growth monitoring, malnutrition detection, child vaccination tracking", path: "/child-health", color: "text-blue-500", bg: "bg-blue-500/10", border: "border-blue-500/20" },
+            { icon: BookOpen, label: "Adolescent Health", desc: "Anemia screening, nutrition awareness, menstrual hygiene, health education", path: "/adolescent-health", color: "text-rose-500", bg: "bg-rose-500/10", border: "border-rose-500/20" },
+            { icon: Syringe, label: "Immunization", desc: "Vaccine coverage, missed vaccination alerts, immunization drives", path: "/immunization", color: "text-cyan-500", bg: "bg-cyan-500/10", border: "border-cyan-500/20" },
+            { icon: Activity, label: "Disease Surveillance", desc: "Dengue, malaria, typhoid, water-borne disease outbreak prediction", path: "/ml-analytics", color: "text-red-500", bg: "bg-red-500/10", border: "border-red-500/20" },
+            { icon: UserCheck, label: "Elderly & NCDs", desc: "Diabetes, hypertension, chronic disease monitoring for 60+ population", path: "/elderly-health", color: "text-violet-500", bg: "bg-violet-500/10", border: "border-violet-500/20" },
+            { icon: Users, label: "ASHA Field Workers", desc: "Beneficiary identification, home visit planning, data entry tools", path: "/asha", color: "text-amber-500", bg: "bg-amber-500/10", border: "border-amber-500/20" },
+            { icon: Shield, label: "Scheme Monitoring", desc: "JSY, RBSK, PMMVY scheme coverage gaps and beneficiary targeting", path: "/schemes", color: "text-emerald-500", bg: "bg-emerald-500/10", border: "border-emerald-500/20" },
+          ].map((item, i) => (
+            <motion.div
+              key={item.label}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.05 }}
+              className={`rounded-xl border ${item.border} ${item.bg} p-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 group`}
+            >
+              <div className={`w-10 h-10 rounded-xl bg-background flex items-center justify-center mb-3 border ${item.border}`}>
+                <item.icon className={`w-5 h-5 ${item.color}`} />
+              </div>
+              <p className="font-semibold text-sm text-foreground mb-1">{item.label}</p>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
+            </motion.div>
+          ))}
+        </div>
       </section>
 
       {/* ─── CTA SECTION ─── */}

@@ -8,12 +8,14 @@ import type { User as HealthUser } from "@/types/health";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import AdolescentHealth from "./pages/AdolescentHealth";
 import AdminDashboard from "./pages/AdminDashboard";
 import AlertsPage from "./pages/AlertsPage";
 import ASHADashboard from "./pages/ASHADashboard";
 import ChildHealth from "./pages/ChildHealth";
 import CitizenPortal from "./pages/CitizenPortal";
 import ComplaintsPage from "./pages/ComplaintsPage";
+import ElderlyHealth from "./pages/ElderlyHealth";
 import FacilitiesPage from "./pages/FacilitiesPage";
 import ImmunizationTracking from "./pages/ImmunizationTracking";
 import Index from "./pages/Index";
@@ -136,6 +138,22 @@ const App = () => (
                 element={
                   <RequireAuth allowRoles={["admin", "staff"]}>
                     <MaternalHealth />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/adolescent-health"
+                element={
+                  <RequireAuth allowRoles={["admin", "staff"]}>
+                    <AdolescentHealth />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/elderly-health"
+                element={
+                  <RequireAuth allowRoles={["admin", "staff"]}>
+                    <ElderlyHealth />
                   </RequireAuth>
                 }
               />

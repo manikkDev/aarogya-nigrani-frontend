@@ -6,6 +6,8 @@ import {
   DASHBOARD_STATS,
   HEALTH_FACILITIES,
   HMIS_INDICATORS,
+  INTERVENTION_ACTIONS,
+  SLUM_ZONES,
   SUB_DISTRICTS,
   WEEKLY_CASE_TRENDS,
 } from "@/data/realData";
@@ -18,15 +20,19 @@ import {
   BarChart3,
   Bed,
   Bell,
+  BookOpen,
   Building2,
   Heart,
   LayoutDashboard,
+  type LucideIcon,
   MapPin,
+  Package,
   Shield,
   Stethoscope,
   Syringe,
   TrendingDown,
   TrendingUp,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -459,18 +465,157 @@ const AdminDashboard = () => {
         </div>
       </motion.div>
 
-      {/* ── Quick Nav ── */}
+      {/* ── Slum & High-Density Community Health ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.58 }}
+        className="chart-card"
+      >
+        <div className="chart-card-header">
+          <div className="chart-card-title">
+            <MapPin className="icon text-orange-500" />
+            <h3>Slum & High-Density Community Health Monitor</h3>
+          </div>
+          <span className="text-xs px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-400 border border-orange-500/25 font-semibold">
+            {SLUM_ZONES.filter(z => z.disease_risk === "critical").length} Critical Zones
+          </span>
+        </div>
+        <p className="text-xs text-muted-foreground mb-4">
+          Tracking disease burden, sanitation access, and immunization gaps in Solapur's densely populated communities
+        </p>
+        <div className="space-y-3">
+          {SLUM_ZONES.map((zone, i) => {
+            const riskStyle = zone.disease_risk === "critical"
+              ? { border: "border-red-500/25", bg: "bg-red-500/5", badge: "bg-red-500/15 text-red-400" }
+              : zone.disease_risk === "high"
+              ? { border: "border-orange-500/25", bg: "bg-orange-500/5", badge: "bg-orange-500/15 text-orange-400" }
+              : { border: "border-amber-500/25", bg: "bg-amber-500/5", badge: "bg-amber-500/15 text-amber-400" };
+            return (
+              <motion.div
+                key={zone.id}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.6 + i * 0.04 }}
+                className={`p-4 rounded-xl border ${riskStyle.border} ${riskStyle.bg}`}
+              >
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold text-sm">{zone.name}</p>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] uppercase font-semibold ${riskStyle.badge}`}>{zone.disease_risk}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5">{zone.ward} · Pop: {zone.population.toLocaleString()} · Density: {zone.density.toLocaleString()}/km²</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="text-xs text-muted-foreground">Disease Cases</p>
+                    <p className="text-lg font-bold text-destructive">{zone.dengue_cases + zone.malaria_cases + zone.diarrhea_cases}</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div className="text-center p-2 rounded-lg bg-background/60">
+                    <p className="text-[10px] text-muted-foreground">Sanitation</p>
+                    <p className={`text-sm font-bold ${zone.sanitation_score < 40 ? 'text-destructive' : zone.sanitation_score < 60 ? 'text-warning' : 'text-success'}`}>{zone.sanitation_score}%</p>
+                  </div>
+                  <div className="text-center p-2 rounded-lg bg-background/60">
+                    <p className="text-[10px] text-muted-foreground">Water Access</p>
+                    <p className={`text-sm font-bold ${zone.water_access < 50 ? 'text-destructive' : zone.water_access < 70 ? 'text-warning' : 'text-success'}`}>{zone.water_access}%</p>
+                  </div>
+                  <div className="text-center p-2 rounded-lg bg-background/60">
+                    <p className="text-[10px] text-muted-foreground">Malnutrition</p>
+                    <p className={`text-sm font-bold ${zone.malnutrition_pct > 28 ? 'text-destructive' : zone.malnutrition_pct > 18 ? 'text-warning' : 'text-success'}`}>{zone.malnutrition_pct}%</p>
+                  </div>
+                  <div className="text-center p-2 rounded-lg bg-background/60">
+                    <p className="text-[10px] text-muted-foreground">Immunized</p>
+                    <p className={`text-sm font-bold ${zone.immunization_pct < 65 ? 'text-destructive' : zone.immunization_pct < 80 ? 'text-warning' : 'text-success'}`}>{zone.immunization_pct}%</p>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </motion.div>
+
+      {/* ── Decision Support Center ── */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6 }}
+        className="chart-card"
+      >
+        <div className="chart-card-header">
+          <div className="chart-card-title">
+            <AlertTriangle className="icon text-destructive" />
+            <h3>Decision Support Center</h3>
+          </div>
+          <p className="text-xs text-muted-foreground">AI-generated interventions — What · Where · For Whom</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {INTERVENTION_ACTIONS.map((action, i) => {
+            const iconMap: Record<string, LucideIcon> = {
+              Syringe, Users, Heart, Activity, Package, AlertTriangle,
+            };
+            const Icon = iconMap[action.icon] ?? AlertTriangle;
+            const priorityStyles = {
+              critical: { border: "border-red-500/25", bg: "bg-red-500/5", badge: "bg-red-500/15 text-red-400", dot: "bg-red-500" },
+              high: { border: "border-orange-500/25", bg: "bg-orange-500/5", badge: "bg-orange-500/15 text-orange-400", dot: "bg-orange-500" },
+              medium: { border: "border-amber-500/25", bg: "bg-amber-500/5", badge: "bg-amber-500/15 text-amber-400", dot: "bg-amber-500" },
+            };
+            const style = priorityStyles[action.priority as keyof typeof priorityStyles] ?? priorityStyles.medium;
+            return (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.65 + i * 0.05 }}
+                className={`p-4 rounded-xl border ${style.border} ${style.bg}`}
+              >
+                <div className="flex items-start gap-3 mb-3">
+                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${style.bg} border ${style.border}`}>
+                    <Icon className="w-4 h-4 text-foreground" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-semibold text-sm leading-snug">{action.what}</p>
+                      <span className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] uppercase font-semibold ${style.badge}`}>
+                        {action.priority}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{action.metric}</p>
+                  </div>
+                </div>
+                <div className="space-y-1.5 pl-12">
+                  <div className="flex items-start gap-2 text-xs">
+                    <span className="font-semibold text-muted-foreground w-16 shrink-0">Where:</span>
+                    <span className="text-foreground">{action.where}</span>
+                  </div>
+                  <div className="flex items-start gap-2 text-xs">
+                    <span className="font-semibold text-muted-foreground w-16 shrink-0">For whom:</span>
+                    <span className="text-foreground">{action.for_whom}</span>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </motion.div>
+
+      {/* ── Quick Nav ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.7 }}
         className="grid grid-cols-2 lg:grid-cols-4 gap-3"
       >
         {[
           { label: "Maternal Health", icon: Heart, path: "/maternal-health", color: "text-pink-500", bg: "bg-pink-500/10", gradient: "from-pink-500/20 to-rose-500/5" },
-          { label: "Scheme Monitoring", icon: Shield, path: "/schemes", color: "text-primary", bg: "bg-primary/10", gradient: "from-primary/20 to-primary/5" },
-          { label: "ML Analytics", icon: BarChart3, path: "/ml-analytics", color: "text-violet-500", bg: "bg-violet-500/10", gradient: "from-violet-500/20 to-purple-500/5" },
-          { label: "ASHA Dashboard", icon: Users, path: "/asha", color: "text-warning", bg: "bg-warning/10", gradient: "from-warning/20 to-orange-500/5" },
+          { label: "Adolescent Health", icon: BookOpen, path: "/adolescent-health", color: "text-rose-500", bg: "bg-rose-500/10", gradient: "from-rose-500/20 to-rose-500/5" },
+          { label: "Elderly & NCDs", icon: UserCheck, path: "/elderly-health", color: "text-violet-500", bg: "bg-violet-500/10", gradient: "from-violet-500/20 to-purple-500/5" },
+          { label: "ML Analytics", icon: BarChart3, path: "/ml-analytics", color: "text-primary", bg: "bg-primary/10", gradient: "from-primary/20 to-primary/5" },
+          { label: "Scheme Monitoring", icon: Shield, path: "/schemes", color: "text-success", bg: "bg-success/10", gradient: "from-success/20 to-success/5" },
+          { label: "Resource Allocation", icon: Package, path: "/resources", color: "text-warning", bg: "bg-warning/10", gradient: "from-warning/20 to-orange-500/5" },
+          { label: "ASHA Dashboard", icon: Users, path: "/asha", color: "text-amber-500", bg: "bg-amber-500/10", gradient: "from-amber-500/20 to-amber-500/5" },
+          { label: "Immunization", icon: Syringe, path: "/immunization", color: "text-cyan-500", bg: "bg-cyan-500/10", gradient: "from-cyan-500/20 to-cyan-500/5" },
         ].map((nav) => (
           <Link key={nav.path} to={nav.path} className="stat-card group relative overflow-hidden">
             <div className={`absolute inset-0 bg-gradient-to-br ${nav.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />

@@ -9,20 +9,29 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
-  Bell,
-  Building2,
+  Baby,
   Calendar,
+  CheckCircle2,
   ChevronRight,
   Clock,
+  Droplets,
+  FileText,
+  Hand,
+  Heart,
   Hospital,
+  Info,
   Loader2,
   MapPin,
   MessageSquare,
   Phone,
   Search,
   Send,
-  Shield,
-  Users,
+  ShowerHead,
+  Soup,
+  Sparkles,
+  Syringe,
+  ThermometerSun,
+  Utensils,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -40,6 +49,30 @@ const CitizenPortal = () => {
   const [complaintCategory, setComplaintCategory] = useState("general");
   const [complaintDesc, setComplaintDesc] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const [schemeForm, setSchemeForm] = useState({ age: "", gender: "female", pregnant: "no", children_under5: "0", bpl: "no", category: "general", disability: "no" });
+  const [schemeResults, setSchemeResults] = useState<null | Array<{ name: string; description: string; benefit: string; eligible: boolean; reason?: string }>>(null);
+
+  const checkEligibility = () => {
+    const age = Number(schemeForm.age);
+    const pregnant = schemeForm.pregnant === "yes";
+    const children = Number(schemeForm.children_under5);
+    const bpl = schemeForm.bpl === "yes";
+    const female = schemeForm.gender === "female";
+
+    const results = [
+      { name: "Janani Suraksha Yojana (JSY)", description: "Cash benefit for institutional delivery to reduce maternal mortality", benefit: "₹1,400 (urban) / ₹700 (rural) per delivery", eligible: female && (pregnant || age < 45), reason: !female ? "For pregnant women only" : undefined },
+      { name: "Pradhan Mantri Matru Vandana Yojana (PMMVY)", description: "Maternity benefit for first child to promote proper nutrition", benefit: "₹5,000 in 3 instalments", eligible: female && pregnant, reason: !pregnant ? "Only for pregnant women" : undefined },
+      { name: "JSSK (Janani Shishu Suraksha Karyakram)", description: "Free delivery, C-section and newborn care at govt. hospitals", benefit: "Free hospital delivery & newborn services", eligible: female && (pregnant || children > 0) },
+      { name: "Rashtriya Bal Swasthya Karyakram (RBSK)", description: "Free health screening & treatment for children 0–18 years", benefit: "Free screening & treatment up to ₹1 lakh", eligible: children > 0 || age < 18 },
+      { name: "Mission Indradhanush", description: "Free routine immunization for children and pregnant women", benefit: "Free vaccines for all 12 vaccine-preventable diseases", eligible: children > 0 || pregnant },
+      { name: "POSHAN Abhiyaan", description: "Nutrition support to reduce malnutrition in women & children", benefit: "Nutrition supplements, counseling, monitoring", eligible: female && (pregnant || children > 0 || age < 19) },
+      { name: "PM Ujjwala Yojana", description: "Free LPG connection for BPL households to reduce indoor pollution", benefit: "Free LPG connection + 1 refill", eligible: bpl && female },
+      { name: "Kishori Shakti Yojana", description: "Adolescent girls program — nutrition, health education, life skills", benefit: "Nutrition supplements, health education, vocational training", eligible: female && age >= 11 && age <= 18 },
+      { name: "Ayushman Bharat PM-JAY", description: "Health insurance coverage for hospitalization expenses", benefit: "₹5 lakh health cover per family per year", eligible: bpl },
+    ];
+    setSchemeResults(results);
+  };
 
   const { data: facilityData } = useQuery({
     queryKey: ["citizen-facilities"],
@@ -96,12 +129,12 @@ const CitizenPortal = () => {
         animate={{ opacity: 1, y: 0 }}
         className="page-header"
       >
-        <div className="page-header-icon">
-          <MapPin className="w-6 h-6 text-white" />
+        <div className="page-header-icon bg-gradient-to-br from-emerald-500 to-teal-600">
+          <Heart className="w-6 h-6 text-white" />
         </div>
         <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight">Citizen Portal</h1>
-          <p className="text-muted-foreground text-sm">Find facilities, view health alerts, and share feedback</p>
+          <h1 className="text-3xl font-display font-bold tracking-tight">नागरिक पोर्टल / Citizen Portal</h1>
+          <p className="text-muted-foreground text-sm">आरोग्य माहिती, आपत्कालीन क्रमांक आणि सेवा / Health tips, emergency numbers & services</p>
         </div>
       </motion.div>
 
@@ -122,13 +155,223 @@ const CitizenPortal = () => {
       </motion.div>
 
       {/* Tabs */}
-      <Tabs defaultValue="map" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 h-11 rounded-xl bg-muted/60">
+      <Tabs defaultValue="health-tips" className="w-full">
+        <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 h-11 rounded-xl bg-muted/60">
+          <TabsTrigger value="health-tips" className="rounded-lg text-xs sm:text-sm font-semibold">🏥 Health Tips</TabsTrigger>
           <TabsTrigger value="map" className="rounded-lg text-xs sm:text-sm">Map</TabsTrigger>
           <TabsTrigger value="facilities" className="rounded-lg text-xs sm:text-sm">Facilities</TabsTrigger>
           <TabsTrigger value="alerts" className="rounded-lg text-xs sm:text-sm">Alerts</TabsTrigger>
+          <TabsTrigger value="schemes" className="rounded-lg text-xs sm:text-sm">Schemes</TabsTrigger>
           <TabsTrigger value="feedback" className="rounded-lg text-xs sm:text-sm">Feedback</TabsTrigger>
         </TabsList>
+
+        {/* ── HEALTH TIPS TAB (First - Most Important for Low-Literacy Citizens) ── */}
+        <TabsContent value="health-tips" className="mt-5">
+          <div className="space-y-5">
+            {/* Emergency Numbers - VERY PROMINENT */}
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-card rounded-3xl p-6 border-4 border-destructive/30 bg-destructive/5">
+              <div className="text-center space-y-3">
+                <div className="w-16 h-16 mx-auto rounded-full bg-destructive/20 flex items-center justify-center">
+                  <Phone className="w-9 h-9 text-destructive" />
+                </div>
+                <h2 className="text-2xl font-bold text-destructive">आपत्कालीन / Emergency</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+                  <a href="tel:108" className="block p-5 rounded-2xl bg-destructive/15 hover:bg-destructive/25 transition-colors border-2 border-destructive/30">
+                    <p className="text-5xl font-black text-destructive mb-2">108</p>
+                    <p className="text-sm font-semibold">रुग्णवाहिका / Ambulance</p>
+                  </a>
+                  <a href="tel:181" className="block p-5 rounded-2xl bg-pink-500/15 hover:bg-pink-500/25 transition-colors border-2 border-pink-500/30">
+                    <p className="text-5xl font-black text-pink-600 mb-2">181</p>
+                    <p className="text-sm font-semibold">महिला हेल्पलाइन / Women Helpline</p>
+                  </a>
+                  <a href="tel:1098" className="block p-5 rounded-2xl bg-blue-500/15 hover:bg-blue-500/25 transition-colors border-2 border-blue-500/30">
+                    <p className="text-5xl font-black text-blue-600 mb-2">1098</p>
+                    <p className="text-sm font-semibold">बाल हेल्पलाइन / Child Helpline</p>
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Basic Health & Hygiene - Large Visual Cards */}
+            <div>
+              <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                <Sparkles className="w-6 h-6 text-primary" />
+                स्वच्छता आणि आरोग्य टिप्स / Health & Hygiene Tips
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  {
+                    icon: Hand,
+                    titleMr: "हात धुवा",
+                    titleEn: "Wash Your Hands",
+                    descMr: "जेवणापूर्वी आणि शौचानंतर साबणाने हात धुवा",
+                    descEn: "Use soap before eating & after toilet",
+                    bg: "bg-blue-500/10",
+                    iconColor: "text-blue-600",
+                    border: "border-blue-500/30"
+                  },
+                  {
+                    icon: Droplets,
+                    titleMr: "स्वच्छ पाणी प्या",
+                    titleEn: "Drink Clean Water",
+                    descMr: "उकळलेले किंवा फिल्टर केलेले पाणी पिण्यासाठी वापरा",
+                    descEn: "Boil or filter water before drinking",
+                    bg: "bg-cyan-500/10",
+                    iconColor: "text-cyan-600",
+                    border: "border-cyan-500/30"
+                  },
+                  {
+                    icon: ShowerHead,
+                    titleMr: "दररोज आंघोळ करा",
+                    titleEn: "Bathe Daily",
+                    descMr: "स्वच्छ राहा, रोग लांब ठेवा",
+                    descEn: "Stay clean, keep diseases away",
+                    bg: "bg-teal-500/10",
+                    iconColor: "text-teal-600",
+                    border: "border-teal-500/30"
+                  },
+                  {
+                    icon: Utensils,
+                    titleMr: "झाकून ठेवा",
+                    titleEn: "Cover Your Food",
+                    descMr: "अन्न झाकून ठेवा, माशा लांब ठेवा",
+                    descEn: "Cover food, keep flies away",
+                    bg: "bg-amber-500/10",
+                    iconColor: "text-amber-600",
+                    border: "border-amber-500/30"
+                  },
+                  {
+                    icon: Soup,
+                    titleMr: "पौष्टिक आहार",
+                    titleEn: "Nutritious Food",
+                    descMr: "भाजीपाला, फळे आणि धान्य खा",
+                    descEn: "Eat vegetables, fruits & grains",
+                    bg: "bg-green-500/10",
+                    iconColor: "text-green-600",
+                    border: "border-green-500/30"
+                  },
+                  {
+                    icon: Syringe,
+                    titleMr: "लसीकरण करा",
+                    titleEn: "Get Vaccinated",
+                    descMr: "मुलांना आणि गरोदर महिलांना लस घ्या",
+                    descEn: "Vaccines for children & pregnant women",
+                    bg: "bg-purple-500/10",
+                    iconColor: "text-purple-600",
+                    border: "border-purple-500/30"
+                  },
+                  {
+                    icon: Baby,
+                    titleMr: "बाल आरोग्य",
+                    titleEn: "Child Health",
+                    descMr: "मुलांचे वजन तपासा, नियमित तपासणी करा",
+                    descEn: "Check child weight, regular checkups",
+                    bg: "bg-pink-500/10",
+                    iconColor: "text-pink-600",
+                    border: "border-pink-500/30"
+                  },
+                  {
+                    icon: Heart,
+                    titleMr: "गरोदरपणाची काळजी",
+                    titleEn: "Pregnancy Care",
+                    descMr: "गरोदर असल्यास आरोग्य केंद्रात जा",
+                    descEn: "Visit health center if pregnant",
+                    bg: "bg-rose-500/10",
+                    iconColor: "text-rose-600",
+                    border: "border-rose-500/30"
+                  },
+                  {
+                    icon: ThermometerSun,
+                    titleMr: "ताप असल्यास",
+                    titleEn: "If You Have Fever",
+                    descMr: "ताप असल्यास लगेच डॉक्टरांना भेटा",
+                    descEn: "See doctor immediately if fever",
+                    bg: "bg-orange-500/10",
+                    iconColor: "text-orange-600",
+                    border: "border-orange-500/30"
+                  },
+                ].map((tip, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className={`glass-card rounded-2xl p-6 border-2 ${tip.border} ${tip.bg} hover:scale-105 transition-transform cursor-pointer`}
+                  >
+                    <div className="flex flex-col items-center text-center space-y-3">
+                      <div className={`w-20 h-20 rounded-full ${tip.bg} flex items-center justify-center border-2 ${tip.border}`}>
+                        <tip.icon className={`w-11 h-11 ${tip.iconColor}`} />
+                      </div>
+                      <div>
+                        <p className="text-lg font-bold text-foreground">{tip.titleMr}</p>
+                        <p className="text-sm font-semibold text-muted-foreground">{tip.titleEn}</p>
+                      </div>
+                      <div className="text-xs text-muted-foreground space-y-1">
+                        <p className="font-medium">{tip.descMr}</p>
+                        <p>{tip.descEn}</p>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            {/* Free Government Services */}
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="glass-card rounded-2xl p-6 bg-success/5 border-2 border-success/30">
+              <div className="flex items-start gap-4">
+                <div className="w-14 h-14 rounded-xl bg-success/20 flex items-center justify-center shrink-0">
+                  <Info className="w-8 h-8 text-success" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-bold mb-2">मोफत सरकारी सेवा / Free Government Services</h3>
+                  <ul className="space-y-2 text-sm">
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
+                      <span><strong>मुलांसाठी मोफत लसीकरण</strong> / Free vaccines for children at Anganwadi & PHC</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
+                      <span><strong>गरोदर महिलांसाठी मोफत तपासणी</strong> / Free checkup & delivery for pregnant women</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
+                      <span><strong>आयुष्मान भारत योजना</strong> / ₹5 lakh free hospital treatment (Ayushman Bharat)</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <CheckCircle2 className="w-5 h-5 text-success shrink-0 mt-0.5" />
+                      <span><strong>आशा कार्यकर्त्या मदत</strong> / ASHA workers help you access all schemes</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* When to Visit Health Center */}
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="glass-card rounded-2xl p-6 bg-warning/5 border-2 border-warning/30">
+              <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                <Hospital className="w-6 h-6 text-warning" />
+                आरोग्य केंद्रात कधी जावे? / When to Visit Health Center?
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                {[
+                  "3 दिवसांपेक्षा जास्त ताप / Fever for more than 3 days",
+                  "अतिसार (जुलाब) / Diarrhea",
+                  "उलट्या होत असल्यास / Continuous vomiting",
+                  "श्वास घेण्यात त्रास / Difficulty breathing",
+                  "गरोदरपणात रक्तस्त्राव / Bleeding during pregnancy",
+                  "मुलाचे वजन वाढत नसल्यास / Child not gaining weight",
+                  "लस चुकल्यास / Missed vaccination",
+                  "कोणताही गंभीर आजार / Any serious illness",
+                ].map((symptom, i) => (
+                  <div key={i} className="flex items-center gap-2 p-2 rounded-lg bg-warning/10">
+                    <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
+                    <span className="font-medium">{symptom}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        </TabsContent>
 
         {/* ── Map Tab ── */}
         <TabsContent value="map" className="mt-5">
@@ -283,6 +526,112 @@ const CitizenPortal = () => {
               </motion.div>
             ))}
           </div>
+        </TabsContent>
+
+        {/* ── Schemes Eligibility Tab ── */}
+        <TabsContent value="schemes" className="mt-5">
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
+            <div className="glass-card rounded-2xl p-6">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                  <FileText className="w-5 h-5 text-emerald-500" />
+                </div>
+                <div>
+                  <h3 className="font-display font-semibold">Government Scheme Eligibility Checker</h3>
+                  <p className="text-xs text-muted-foreground">Answer a few questions to find out which schemes you qualify for</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Your Age *</label>
+                  <input type="number" min="0" max="120" placeholder="e.g. 24" className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" value={schemeForm.age} onChange={e => setSchemeForm(p => ({...p, age: e.target.value}))} />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Gender</label>
+                  <select className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.gender} onChange={e => setSchemeForm(p => ({...p, gender: e.target.value}))}>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Currently Pregnant?</label>
+                  <select className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.pregnant} onChange={e => setSchemeForm(p => ({...p, pregnant: e.target.value}))}>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Children under 5 years</label>
+                  <select className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.children_under5} onChange={e => setSchemeForm(p => ({...p, children_under5: e.target.value}))}>
+                    {["0","1","2","3+"].map(n => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Below Poverty Line (BPL)?</label>
+                  <select className="w-full h-10 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.bpl} onChange={e => setSchemeForm(p => ({...p, bpl: e.target.value}))}>
+                    <option value="no">No</option>
+                    <option value="yes">Yes / Have BPL card</option>
+                  </select>
+                </div>
+                <div className="flex items-end">
+                  <button onClick={checkEligibility} disabled={!schemeForm.age} className="w-full h-10 rounded-xl gradient-primary text-white text-sm font-medium disabled:opacity-50">
+                    Check Eligibility
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {schemeResults && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <h3 className="font-semibold">Eligibility Results</h3>
+                  <span className="px-2.5 py-0.5 rounded-full bg-success/15 text-success text-xs font-semibold border border-success/25">
+                    {schemeResults.filter(s => s.eligible).length} schemes found
+                  </span>
+                </div>
+                {schemeResults.map((scheme, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.04 }}
+                    className={`glass-card rounded-2xl p-4 border ${
+                      scheme.eligible ? "border-success/25 bg-success/5" : "border-border/30 opacity-60"
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                        scheme.eligible ? "bg-success/15" : "bg-muted"
+                      }`}>
+                        <CheckCircle2 className={`w-4 h-4 ${scheme.eligible ? "text-success" : "text-muted-foreground"}`} />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-semibold text-sm">{scheme.name}</p>
+                          <span className={`shrink-0 text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+                            scheme.eligible ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"
+                          }`}>
+                            {scheme.eligible ? "✓ Eligible" : "Not Eligible"}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">{scheme.description}</p>
+                        {scheme.eligible && (
+                          <p className="text-xs font-medium text-success mt-1">Benefit: {scheme.benefit}</p>
+                        )}
+                        {!scheme.eligible && scheme.reason && (
+                          <p className="text-[11px] text-muted-foreground mt-1">{scheme.reason}</p>
+                        )}
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+                <p className="text-xs text-muted-foreground text-center py-2">
+                  Contact your nearest ASHA worker or Anganwadi Center to enroll in eligible schemes.
+                </p>
+              </div>
+            )}
+          </motion.div>
         </TabsContent>
 
         {/* ── Feedback Tab ── */}
