@@ -120,21 +120,38 @@ const ResourceAllocation = () => {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="chart-card">
         <div className="chart-card-header"><div className="chart-card-title"><MapPin className="icon" /><h3>Detailed Allocation</h3></div></div>
         <div className="overflow-x-auto">
-          <table className="premium-table">
-            <thead><tr><th className="text-left">Sub-district</th><th className="text-right">Doctors</th><th className="text-right">Vaccines</th><th className="text-right">Medicines</th><th className="text-right">Field Workers</th><th className="text-center">Status</th></tr></thead>
+          <table className="premium-table w-full table-fixed">
+            <colgroup>
+              <col style={{ width: '22%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '15%' }} />
+              <col style={{ width: '15%' }} />
+              <col style={{ width: '16%' }} />
+              <col style={{ width: '19%' }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th className="text-left">Sub-district</th>
+                <th className="text-right">Doctors</th>
+                <th className="text-right">Vaccines</th>
+                <th className="text-right">Medicines</th>
+                <th className="text-right">Field Workers</th>
+                <th className="text-center">Status</th>
+              </tr>
+            </thead>
             <tbody>
               {allocationData.map((row, i) => {
                 const total = row.doctors + row.fieldWorkers;
                 const status = total > 15 ? "Well Staffed" : total > 8 ? "Adequate" : "Understaffed";
                 return (
                   <tr key={i}>
-                    <td className="font-medium">{row.name}</td>
-                    <td className="text-right tabular-nums">{row.doctors}</td>
-                    <td className="text-right tabular-nums">{row.vaccines.toLocaleString()}</td>
-                    <td className="text-right tabular-nums">{row.medicines.toLocaleString()}</td>
-                    <td className="text-right tabular-nums">{row.fieldWorkers}</td>
+                    <td className="text-left font-medium text-foreground">{row.name}</td>
+                    <td className="text-right tabular-nums text-muted-foreground">{row.doctors}</td>
+                    <td className="text-right tabular-nums text-muted-foreground">{row.vaccines.toLocaleString()}</td>
+                    <td className="text-right tabular-nums text-muted-foreground">{row.medicines.toLocaleString()}</td>
+                    <td className="text-right tabular-nums text-muted-foreground">{row.fieldWorkers}</td>
                     <td className="text-center">
-                      <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${status === "Well Staffed" ? "bg-emerald-500/15 text-emerald-400" : status === "Adequate" ? "bg-orange-500/15 text-orange-400" : "bg-red-500/15 text-red-400"}`}>{status}</span>
+                      <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wide font-semibold ${status === "Well Staffed" ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25" : status === "Adequate" ? "bg-orange-500/15 text-orange-400 border border-orange-500/25" : "bg-red-500/15 text-red-400 border border-red-500/25"}`}>{status}</span>
                     </td>
                   </tr>
                 );

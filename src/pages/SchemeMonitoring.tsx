@@ -101,21 +101,38 @@ const SchemeMonitoring = () => {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="chart-card">
         <div className="chart-card-header"><div className="chart-card-title"><FileText className="icon" /><h3>Scheme Details</h3></div></div>
         <div className="overflow-x-auto">
-          <table className="premium-table">
-            <thead><tr><th className="text-left">Scheme</th><th className="text-right">Target</th><th className="text-right">Coverage</th><th className="text-right">Gap</th><th className="text-right">Score</th><th className="text-center">Status</th></tr></thead>
+          <table className="premium-table w-full table-fixed">
+            <colgroup>
+              <col style={{ width: '26%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '18%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '11%' }} />
+              <col style={{ width: '20%' }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th className="text-left">Scheme</th>
+                <th className="text-right">Target</th>
+                <th className="text-right">Coverage</th>
+                <th className="text-right">Gap</th>
+                <th className="text-right">Score</th>
+                <th className="text-center">Status</th>
+              </tr>
+            </thead>
             <tbody>
               {schemes.map((s, i) => {
                 const coveragePct = s.target_beneficiaries > 0 ? ((s.current_coverage / s.target_beneficiaries) * 100).toFixed(1) : "0";
                 return (
                   <tr key={i}>
-                    <td className="font-medium">{s.scheme_name}</td>
-                    <td className="text-right tabular-nums">{s.target_beneficiaries.toLocaleString()}</td>
-                    <td className="text-right tabular-nums text-success font-semibold">{s.current_coverage.toLocaleString()} ({coveragePct}%)</td>
-                    <td className="text-right tabular-nums text-warning">{s.coverage_gap.toLocaleString()}</td>
-                    <td className="text-right tabular-nums font-bold">{s.performance_score.toFixed(1)}</td>
+                    <td className="text-left font-medium text-foreground">{s.scheme_name}</td>
+                    <td className="text-right tabular-nums text-muted-foreground">{s.target_beneficiaries.toLocaleString()}</td>
+                    <td className="text-right tabular-nums text-success font-semibold">{s.current_coverage.toLocaleString()} <span className="text-xs text-muted-foreground">({coveragePct}%)</span></td>
+                    <td className="text-right tabular-nums text-warning font-semibold">{s.coverage_gap.toLocaleString()}</td>
+                    <td className="text-right tabular-nums text-foreground font-bold">{s.performance_score.toFixed(1)}</td>
                     <td className="text-center">
-                      <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${s.performance_score >= 80 ? "bg-emerald-500/15 text-emerald-400" : s.performance_score >= 60 ? "bg-orange-500/15 text-orange-400" : "bg-red-500/15 text-red-400"}`}>
-                        {s.performance_score >= 80 ? "Excellent" : s.performance_score >= 60 ? "Good" : "Needs Attention"}
+                      <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wide font-semibold ${s.performance_score >= 80 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25" : s.performance_score >= 60 ? "bg-orange-500/15 text-orange-400 border border-orange-500/25" : "bg-red-500/15 text-red-400 border border-red-500/25"}`}>
+                        {s.performance_score >= 80 ? "Excellent" : s.performance_score >= 60 ? "Good" : "Attention"}
                       </span>
                     </td>
                   </tr>

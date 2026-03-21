@@ -268,7 +268,15 @@ const ImmunizationTracking = () => {
           Sub-district Immunization Performance
         </h3>
         <div className="overflow-x-auto">
-          <table className="premium-table">
+          <table className="premium-table w-full table-fixed">
+            <colgroup>
+              <col style={{ width: '22%' }} />
+              <col style={{ width: '12%' }} />
+              <col style={{ width: '18%' }} />
+              <col style={{ width: '14%' }} />
+              <col style={{ width: '15%' }} />
+              <col style={{ width: '19%' }} />
+            </colgroup>
             <thead>
               <tr>
                 <th className="text-left">Sub-district</th>
@@ -284,14 +292,14 @@ const ImmunizationTracking = () => {
                 const coverage = Number(row.coverage);
                 return (
                   <tr key={i}>
-                    <td className="font-medium">{row.name}</td>
-                    <td className="text-right tabular-nums">{row.total}</td>
+                    <td className="text-left font-medium text-foreground">{row.name}</td>
+                    <td className="text-right tabular-nums text-muted-foreground">{row.total}</td>
                     <td className="text-right tabular-nums text-success font-semibold">{row.fullyImmunized}</td>
-                    <td className="text-right tabular-nums text-warning">{row.partiallyImmunized}</td>
-                    <td className="text-right tabular-nums font-semibold">{row.coverage}%</td>
+                    <td className="text-right tabular-nums text-warning font-semibold">{row.partiallyImmunized}</td>
+                    <td className="text-right tabular-nums text-foreground font-semibold">{row.coverage}%</td>
                     <td className="text-center">
-                      <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${coverage >= 90 ? "bg-emerald-500/15 text-emerald-400" : coverage >= 70 ? "bg-orange-500/15 text-orange-400" : "bg-red-500/15 text-red-400"}`}>
-                        {coverage >= 90 ? "Excellent" : coverage >= 70 ? "Good" : "Needs Attention"}
+                      <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wide font-semibold ${coverage >= 90 ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25" : coverage >= 70 ? "bg-orange-500/15 text-orange-400 border border-orange-500/25" : "bg-red-500/15 text-red-400 border border-red-500/25"}`}>
+                        {coverage >= 90 ? "Excellent" : coverage >= 70 ? "Good" : "Attention"}
                       </span>
                     </td>
                   </tr>

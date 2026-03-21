@@ -193,21 +193,26 @@ const HealthMap = ({
             }}
             onCloseClick={() => setSelectedSubDistrict(null)}
           >
-            <div className="p-2 min-w-[200px]">
-              <h3 className="font-semibold text-foreground mb-2">{selectedSubDistrict.name}</h3>
-              <div className="space-y-1 text-sm">
+            <div className="p-3 min-w-[260px]">
+              <h3 className="font-semibold text-foreground mb-3 text-base">{selectedSubDistrict.name}</h3>
+              <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <Users className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span>Pop: {selectedSubDistrict.population.toLocaleString()}</span>
+                  <Users className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-foreground">Population: <span className="font-medium">{selectedSubDistrict.population.toLocaleString()}</span></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="w-3.5 h-3.5" style={{ color: riskColors[selectedSubDistrict.riskLevel] }} />
-                  <span className="capitalize">{selectedSubDistrict.riskLevel} Risk</span>
+                  <AlertTriangle className="w-4 h-4" style={{ color: riskColors[selectedSubDistrict.riskLevel] }} />
+                  <span className="text-foreground">Risk Level: <span className="font-medium capitalize">{selectedSubDistrict.riskLevel}</span></span>
                 </div>
-                <div className="mt-2 pt-2 border-t border-border">
-                  <p className="text-xs text-muted-foreground">
-                    OPD: {selectedSubDistrict.healthMetrics.opdAttendance.toLocaleString()} | 
-                    Immunization: {selectedSubDistrict.healthMetrics.immunizationCoverage}%
+                <div className="mt-3 pt-3 border-t border-border space-y-1.5">
+                  <p className="text-sm text-foreground">
+                    <span className="text-muted-foreground">OPD Attendance:</span> <span className="font-medium">{selectedSubDistrict.healthMetrics.opdAttendance.toLocaleString()}</span>
+                  </p>
+                  <p className="text-sm text-foreground">
+                    <span className="text-muted-foreground">Immunization:</span> <span className="font-medium">{selectedSubDistrict.healthMetrics.immunizationCoverage}%</span>
+                  </p>
+                  <p className="text-sm text-foreground">
+                    <span className="text-muted-foreground">ANC Registrations:</span> <span className="font-medium">{selectedSubDistrict.healthMetrics.ancRegistrations.toLocaleString()}</span>
                   </p>
                 </div>
               </div>
@@ -224,26 +229,32 @@ const HealthMap = ({
             }}
             onCloseClick={() => setSelectedFacility(null)}
           >
-            <div className="p-2 min-w-[220px]">
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <h3 className="font-semibold text-foreground">{selectedFacility.name}</h3>
-                <Badge variant="outline" className="text-xs">{selectedFacility.type}</Badge>
+            <div className="p-3 min-w-[280px]">
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <h3 className="font-semibold text-foreground text-base flex-1">{selectedFacility.name}</h3>
+                <Badge variant="outline" className="text-xs shrink-0">{selectedFacility.type}</Badge>
               </div>
-              <div className="space-y-1 text-sm">
+              <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
-                  <span>{selectedFacility.subDistrictName}</span>
+                  <Building2 className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <span className="text-foreground">{selectedFacility.subDistrictName}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">Beds:</span>
-                  <span>{selectedFacility.occupiedBeds}/{selectedFacility.totalBeds}</span>
-                  <span className="text-xs text-muted-foreground">
-                    ({Math.round((selectedFacility.occupiedBeds / selectedFacility.totalBeds) * 100)}%)
+                  <span className="text-muted-foreground">Bed Occupancy:</span>
+                  <span className="font-medium text-foreground">{selectedFacility.occupiedBeds}/{selectedFacility.totalBeds}</span>
+                  <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary font-medium">
+                    {Math.round((selectedFacility.occupiedBeds / selectedFacility.totalBeds) * 100)}%
                   </span>
                 </div>
-                <div className="mt-2 pt-2 border-t border-border">
-                  <p className="text-xs text-muted-foreground">{selectedFacility.contact.phone}</p>
-                  <p className="text-xs text-muted-foreground">{selectedFacility.contact.timings}</p>
+                <div className="mt-3 pt-3 border-t border-border space-y-1.5">
+                  <p className="text-sm text-foreground flex items-center gap-2">
+                    <span className="text-muted-foreground">Phone:</span>
+                    <span className="font-medium">{selectedFacility.contact.phone}</span>
+                  </p>
+                  <p className="text-sm text-foreground flex items-center gap-2">
+                    <span className="text-muted-foreground">Hours:</span>
+                    <span className="font-medium">{selectedFacility.contact.timings}</span>
+                  </p>
                 </div>
               </div>
             </div>
@@ -252,34 +263,51 @@ const HealthMap = ({
       </GoogleMap>
 
       {/* Legend */}
-      <div className="absolute bottom-4 left-4 glass-card p-3 rounded-lg text-xs">
-        <p className="font-semibold mb-2">Legend</p>
-        <div className="space-y-1">
+      <div className="absolute bottom-4 left-4 bg-card/95 backdrop-blur-sm border border-border shadow-lg p-3 rounded-lg text-xs">
+        <p className="font-semibold mb-2.5 text-foreground">Legend</p>
+        <div className="space-y-1.5">
           {showSubDistricts && (
             <>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: riskColors.low }} />
-                <span>Low Risk</span>
+                <span className="text-foreground">Low Risk</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: riskColors.medium }} />
+                <span className="text-foreground">Medium Risk</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: riskColors.high }} />
-                <span>High Risk</span>
+                <span className="text-foreground">High Risk</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: riskColors.critical }} />
+                <span className="text-foreground">Critical Risk</span>
               </div>
             </>
           )}
           {showFacilities && (
             <>
-              <div className="flex items-center gap-2 mt-2 pt-2 border-t border-border">
-                <div className="w-3 h-3" style={{ backgroundColor: facilityColors.SDH }} />
-                <span>SDH</span>
+              <div className="mt-2 pt-2 border-t border-border" />
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded" style={{ backgroundColor: facilityColors.SDH }} />
+                <span className="text-foreground">Sub-District Hospital</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3" style={{ backgroundColor: facilityColors.CHC }} />
-                <span>CHC</span>
+                <div className="w-3 h-3 rounded" style={{ backgroundColor: facilityColors.CHC }} />
+                <span className="text-foreground">Community Health Center</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3" style={{ backgroundColor: facilityColors.PHC }} />
-                <span>PHC</span>
+                <div className="w-3 h-3 rounded" style={{ backgroundColor: facilityColors.PHC }} />
+                <span className="text-foreground">Primary Health Center</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded" style={{ backgroundColor: facilityColors.SC }} />
+                <span className="text-foreground">Sub-Center</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded" style={{ backgroundColor: facilityColors.UHC }} />
+                <span className="text-foreground">Urban Health Center</span>
               </div>
             </>
           )}

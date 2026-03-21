@@ -206,9 +206,19 @@ const AdminDashboard = () => {
               <h3>Composition</h3>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={200}>
+          <ResponsiveContainer width="100%" height={220}>
             <PieChart>
-              <Pie data={diseaseDistribution} cx="50%" cy="50%" innerRadius={55} outerRadius={80} dataKey="value" paddingAngle={4} label={({ name, value }) => `${name}: ${value}`}>
+              <Pie 
+                data={diseaseDistribution} 
+                cx="50%" 
+                cy="50%" 
+                innerRadius={55} 
+                outerRadius={85} 
+                dataKey="value" 
+                paddingAngle={4} 
+                label={({ name, value }) => `${name}: ${value}`}
+                labelLine={{ stroke: 'hsl(var(--muted-foreground))', strokeWidth: 1 }}
+              >
                 {diseaseDistribution.map((_, i) => (
                   <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                 ))}
@@ -325,9 +335,19 @@ const AdminDashboard = () => {
               <h3>Facility Distribution</h3>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={250}>
+          <ResponsiveContainer width="100%" height={260}>
             <PieChart>
-              <Pie data={facilityTypeData} cx="50%" cy="50%" innerRadius={60} outerRadius={90} dataKey="value" paddingAngle={3} label={({ name, value }) => `${name}: ${value}`}>
+              <Pie 
+                data={facilityTypeData} 
+                cx="50%" 
+                cy="50%" 
+                innerRadius={60} 
+                outerRadius={90} 
+                dataKey="value" 
+                paddingAngle={3} 
+                label={({ name, value }) => `${name}: ${value}`}
+                labelLine={{ stroke: 'hsl(var(--muted-foreground))', strokeWidth: 1 }}
+              >
                 {facilityTypeData.map((_, i) => (
                   <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                 ))}
@@ -366,23 +386,32 @@ const AdminDashboard = () => {
             ))}
           </div>
         </div>
-        <div className="overflow-x-auto -mx-6 px-6">
-          <table className="premium-table min-w-full">
+        <div className="overflow-x-auto">
+          <table className="premium-table w-full table-fixed">
+            <colgroup>
+              <col style={{ width: '20%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '11%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '11%' }} />
+              <col style={{ width: '13%' }} />
+            </colgroup>
             <thead>
               <tr>
-                <th className="text-left w-[20%]">Sub-district</th>
-                <th className="text-right w-[13%]">Population</th>
-                <th className="text-right w-[11%]">ANC</th>
-                <th className="text-right w-[13%]">Deliveries</th>
-                <th className="text-right w-[13%]">Immunisation</th>
-                <th className="text-right w-[11%]">OPD</th>
-                <th className="text-center w-[13%]">Risk</th>
+                <th className="text-left">Sub-district</th>
+                <th className="text-right">Population</th>
+                <th className="text-right">ANC</th>
+                <th className="text-right">Deliveries</th>
+                <th className="text-right">Immunisation</th>
+                <th className="text-right">OPD</th>
+                <th className="text-center">Risk</th>
               </tr>
             </thead>
             <tbody>
               {subDistricts.map((sd) => (
                 <tr key={sd.id}>
-                  <td className="font-medium text-foreground">{sd.name}</td>
+                  <td className="text-left font-medium text-foreground">{sd.name}</td>
                   <td className="text-right tabular-nums text-muted-foreground">{sd.population.toLocaleString()}</td>
                   <td className="text-right tabular-nums text-muted-foreground">{sd.healthMetrics.ancRegistrations.toLocaleString()}</td>
                   <td className="text-right tabular-nums text-muted-foreground">{sd.healthMetrics.deliveriesAtFacility.toLocaleString()}</td>

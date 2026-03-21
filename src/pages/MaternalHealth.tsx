@@ -142,9 +142,19 @@ const MaternalHealth = () => {
           <div className="chart-card-header">
             <div className="chart-card-title"><AlertTriangle className="icon text-destructive" /><h3>Risk Distribution</h3></div>
           </div>
-          <ResponsiveContainer width="100%" height={240}>
+          <ResponsiveContainer width="100%" height={260}>
             <PieChart>
-              <Pie data={riskDistribution} cx="50%" cy="50%" innerRadius={60} outerRadius={90} dataKey="value" paddingAngle={4} label={({ name, value }) => `${name}: ${value}`}>
+              <Pie 
+                data={riskDistribution} 
+                cx="50%" 
+                cy="50%" 
+                innerRadius={60} 
+                outerRadius={90} 
+                dataKey="value" 
+                paddingAngle={4} 
+                label={({ name, value }) => `${name}: ${value}`}
+                labelLine={{ stroke: 'hsl(var(--muted-foreground))', strokeWidth: 1 }}
+              >
                 {riskDistribution.map((entry, index) => (<Cell key={index} fill={entry.fill} />))}
               </Pie>
               <Tooltip />
@@ -181,14 +191,21 @@ const MaternalHealth = () => {
           <div className="chart-card-title"><AlertTriangle className="icon text-destructive" /><h3>High-Risk Cases by Sub-district</h3></div>
         </div>
         <div className="overflow-x-auto">
-          <table className="premium-table">
+          <table className="premium-table w-full table-fixed">
+            <colgroup>
+              <col style={{ width: '28%' }} />
+              <col style={{ width: '18%' }} />
+              <col style={{ width: '16%' }} />
+              <col style={{ width: '18%' }} />
+              <col style={{ width: '20%' }} />
+            </colgroup>
             <thead>
               <tr>
                 <th className="text-left">Sub-district</th>
                 <th className="text-right">ANC Registered</th>
                 <th className="text-right">High Risk</th>
                 <th className="text-right">Deliveries</th>
-                <th className="text-right">Risk %</th>
+                <th className="text-center">Risk %</th>
               </tr>
             </thead>
             <tbody>
@@ -196,12 +213,12 @@ const MaternalHealth = () => {
                 const riskPct = row.anc > 0 ? ((row.highRisk / row.anc) * 100).toFixed(1) : "0";
                 return (
                   <tr key={i}>
-                    <td className="font-medium">{row.fullName}</td>
-                    <td className="text-right tabular-nums">{row.anc}</td>
+                    <td className="text-left font-medium text-foreground">{row.fullName}</td>
+                    <td className="text-right tabular-nums text-muted-foreground">{row.anc}</td>
                     <td className="text-right tabular-nums text-destructive font-semibold">{row.highRisk}</td>
-                    <td className="text-right tabular-nums">{row.deliveries}</td>
-                    <td className="text-right">
-                      <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${Number(riskPct) > 15 ? "bg-red-500/15 text-red-400" : Number(riskPct) > 10 ? "bg-orange-500/15 text-orange-400" : "bg-emerald-500/15 text-emerald-400"}`}>
+                    <td className="text-right tabular-nums text-muted-foreground">{row.deliveries}</td>
+                    <td className="text-center">
+                      <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold ${Number(riskPct) > 15 ? "bg-red-500/15 text-red-400 border border-red-500/25" : Number(riskPct) > 10 ? "bg-orange-500/15 text-orange-400 border border-orange-500/25" : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25"}`}>
                         {riskPct}%
                       </span>
                     </td>

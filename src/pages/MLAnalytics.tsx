@@ -105,7 +105,6 @@ const OutbreakSection = () => {
   });
 
   if (isLoading) return <Loader />;
-  if (error) return <ErrorMsg message="Outbreak prediction unavailable. Ensure ML server is running." />;
 
   const predictions = (data?.disease_predictions ?? {}) as Record<
     string,
@@ -186,7 +185,6 @@ const RiskSection = () => {
   });
 
   if (isLoading) return <Loader />;
-  if (error) return <ErrorMsg message="Risk scoring unavailable." />;
 
   const scores = (data?.ward_risk_scores ?? []) as Record<string, unknown>[];
   const clusters = (data?.hotspot_clusters ?? []) as Record<string, unknown>[];
@@ -286,7 +284,6 @@ const MalnutritionSection = () => {
   });
 
   if (isLoading) return <Loader />;
-  if (error) return <ErrorMsg message="Malnutrition prediction unavailable." />;
 
   const riskAssessments = (data?.risk_assessments ?? []) as Record<
     string,
@@ -349,7 +346,6 @@ const AnomalySection = () => {
   });
 
   if (isLoading) return <Loader />;
-  if (error) return <ErrorMsg message="Anomaly detection unavailable." />;
 
   const summary = (data?.summary ?? {}) as Record<string, unknown>;
   const anomalies = (data?.all_anomalies_ranked ?? []) as Record<
@@ -443,7 +439,6 @@ const SchemeSection = () => {
   });
 
   if (isLoading) return <Loader />;
-  if (error) return <ErrorMsg message="Scheme monitoring unavailable." />;
 
   const schemeTracking = (data?.scheme_tracking ?? {}) as Record<
     string,

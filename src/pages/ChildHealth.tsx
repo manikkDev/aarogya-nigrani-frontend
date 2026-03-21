@@ -109,9 +109,19 @@ const ChildHealth = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="chart-card">
           <div className="chart-card-header"><div className="chart-card-title"><Heart className="icon text-destructive" /><h3>Nutrition Status</h3></div></div>
-          <ResponsiveContainer width="100%" height={280}>
+          <ResponsiveContainer width="100%" height={300}>
             <PieChart>
-              <Pie data={nutritionDistribution} cx="50%" cy="50%" innerRadius={60} outerRadius={90} dataKey="value" paddingAngle={4} label={({ name, value }) => `${name}: ${value}`}>
+              <Pie 
+                data={nutritionDistribution} 
+                cx="50%" 
+                cy="50%" 
+                innerRadius={60} 
+                outerRadius={90} 
+                dataKey="value" 
+                paddingAngle={4} 
+                label={({ name, value }) => `${name}: ${value}`}
+                labelLine={{ stroke: 'hsl(var(--muted-foreground))', strokeWidth: 1 }}
+              >
                 {nutritionDistribution.map((entry, i) => (<Cell key={i} fill={entry.fill} />))}
               </Pie>
               <Tooltip />
@@ -155,20 +165,37 @@ const ChildHealth = () => {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="chart-card">
         <div className="chart-card-header"><div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>Sub-district Health Metrics</h3></div></div>
         <div className="overflow-x-auto">
-          <table className="premium-table">
-            <thead><tr><th className="text-left">Sub-district</th><th className="text-right">Children</th><th className="text-right">Malnourished</th><th className="text-right">Immunized</th><th className="text-right">Malnutrition %</th><th className="text-center">Status</th></tr></thead>
+          <table className="premium-table w-full table-fixed">
+            <colgroup>
+              <col style={{ width: '24%' }} />
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '16%' }} />
+              <col style={{ width: '14%' }} />
+              <col style={{ width: '16%' }} />
+              <col style={{ width: '17%' }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th className="text-left">Sub-district</th>
+                <th className="text-right">Children</th>
+                <th className="text-right">Malnourished</th>
+                <th className="text-right">Immunized</th>
+                <th className="text-right">Malnutrition %</th>
+                <th className="text-center">Status</th>
+              </tr>
+            </thead>
             <tbody>
               {performanceData.map((row, i) => {
                 const rate = Number(row.malnutritionRate);
                 return (
                   <tr key={i}>
-                    <td className="font-medium">{row.fullName}</td>
-                    <td className="text-right tabular-nums">{row.children}</td>
+                    <td className="text-left font-medium text-foreground">{row.fullName}</td>
+                    <td className="text-right tabular-nums text-muted-foreground">{row.children}</td>
                     <td className="text-right tabular-nums text-destructive font-semibold">{row.malnourished}</td>
                     <td className="text-right tabular-nums text-success font-semibold">{row.immunized}</td>
-                    <td className="text-right tabular-nums">{row.malnutritionRate}%</td>
+                    <td className="text-right tabular-nums text-muted-foreground">{row.malnutritionRate}%</td>
                     <td className="text-center">
-                      <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${rate > 30 ? "bg-red-500/15 text-red-400" : rate > 15 ? "bg-orange-500/15 text-orange-400" : "bg-emerald-500/15 text-emerald-400"}`}>
+                      <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wide font-semibold ${rate > 30 ? "bg-red-500/15 text-red-400 border border-red-500/25" : rate > 15 ? "bg-orange-500/15 text-orange-400 border border-orange-500/25" : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25"}`}>
                         {rate > 30 ? "Critical" : rate > 15 ? "Alert" : "Good"}
                       </span>
                     </td>
