@@ -89,4 +89,62 @@ export const api = {
       body: JSON.stringify(payload),
       ...(options || {}),
     }),
+
+  // ── AI/ML Data Tables ──
+  diseaseCases: (params?: { sub_district?: string; disease_name?: string; limit?: number }, options?: RequestInit) => {
+    const qs = new URLSearchParams();
+    if (params?.sub_district) qs.set("sub_district", params.sub_district);
+    if (params?.disease_name) qs.set("disease_name", params.disease_name);
+    if (params?.limit) qs.set("limit", String(params.limit));
+    const q = qs.toString();
+    return request<Record<string, unknown>[]>(`/disease-cases${q ? `?${q}` : ""}`, options);
+  },
+  weatherData: (params?: { limit?: number }, options?: RequestInit) => {
+    const q = params?.limit ? `?limit=${params.limit}` : "";
+    return request<Record<string, unknown>[]>(`/weather-data${q}`, options);
+  },
+  maternalHealth: (params?: { sub_district?: string; limit?: number }, options?: RequestInit) => {
+    const qs = new URLSearchParams();
+    if (params?.sub_district) qs.set("sub_district", params.sub_district);
+    if (params?.limit) qs.set("limit", String(params.limit));
+    const q = qs.toString();
+    return request<Record<string, unknown>[]>(`/maternal-health${q ? `?${q}` : ""}`, options);
+  },
+  immunizationRecords: (params?: { sub_district?: string; limit?: number }, options?: RequestInit) => {
+    const qs = new URLSearchParams();
+    if (params?.sub_district) qs.set("sub_district", params.sub_district);
+    if (params?.limit) qs.set("limit", String(params.limit));
+    const q = qs.toString();
+    return request<Record<string, unknown>[]>(`/immunization-records${q ? `?${q}` : ""}`, options);
+  },
+  nutritionData: (params?: { sub_district?: string }, options?: RequestInit) => {
+    const q = params?.sub_district ? `?sub_district=${params.sub_district}` : "";
+    return request<Record<string, unknown>[]>(`/nutrition-data${q}`, options);
+  },
+  wardDemographics: (options?: RequestInit) =>
+    request<Record<string, unknown>[]>("/ward-demographics", options),
+  hmisIndicators: (params?: { sub_district?: string; limit?: number }, options?: RequestInit) => {
+    const qs = new URLSearchParams();
+    if (params?.sub_district) qs.set("sub_district", params.sub_district);
+    if (params?.limit) qs.set("limit", String(params.limit));
+    const q = qs.toString();
+    return request<Record<string, unknown>[]>(`/hmis-indicators${q ? `?${q}` : ""}`, options);
+  },
+
+  // ── ML Prediction Endpoints ──
+  mlOutbreaks: (options?: RequestInit) => request<Record<string, unknown>>("/ml/predict/outbreaks", options),
+  mlRiskScores: (options?: RequestInit) => request<Record<string, unknown>>("/ml/risk/scores", options),
+  mlBeneficiaries: (options?: RequestInit) => request<Record<string, unknown>>("/ml/beneficiaries/identify", options),
+  mlResources: (options?: RequestInit) => request<Record<string, unknown>>("/ml/resources/optimize", options),
+  mlSchemes: (options?: RequestInit) => request<Record<string, unknown>>("/ml/schemes/monitor", options),
+  mlAnomalies: (options?: RequestInit) => request<Record<string, unknown>>("/ml/anomalies/detect", options),
+  mlMalnutrition: (options?: RequestInit) => request<Record<string, unknown>>("/ml/predict/malnutrition", options),
+  mlSchemeMonitoring: (options?: RequestInit) => request<Record<string, unknown>>("/ml/schemes/monitor", options),
+  mlResourceOptimization: (options?: RequestInit) => request<Record<string, unknown>>("/ml/resources/optimize", options),
+  mlAiQuery: (query: string, context?: string, options?: RequestInit) =>
+    request<Record<string, unknown>>("/ml/ai/query", {
+      method: "POST",
+      body: JSON.stringify({ query, context }),
+      ...(options || {}),
+    }),
 };

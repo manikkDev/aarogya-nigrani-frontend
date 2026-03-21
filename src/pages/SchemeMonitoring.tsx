@@ -1,0 +1,169 @@
+import PageStatus from "@/components/PageStatus";
+import { FALLBACK_SCHEME_DATA } from "@/data/realData";
+import { api } from "@/services/api";
+import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import { AlertCircle, CheckCircle2, FileText, Target, TrendingUp, Users } from "lucide-react";
+import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+const COLORS = { high: "hsl(152, 60%, 36%)", medium: "hsl(38, 92%, 50%)", low: "hsl(0, 84%, 60%)", primary: "hsl(230, 70%, 52%)" };
+
+const SchemeMonitoring = () => {
+  const { data: mlPredictions, isLoading, isError, refetch } = useQuery({ queryKey: ["ml-scheme-monitoring"], queryFn: () => api.mlSchemeMonitoring() });
+
+  const rawSchemes = (mlPredictions?.schemes || []) as Array<{ scheme_name: string; target_beneficiaries: number; current_coverage: number; coverage_gap: number; performance_score: number; kpis: Record<string, number>; anomalies: string[] }>;
+  const schemes = rawSchemes.length > 0 ? rawSchemes : FALLBACK_SCHEME_DATA.schemes;
+  const totalSchemes = schemes.length;
+  const avgCoverage = schemes.length > 0 ? (schemes.reduce((sum, s) => sum + s.current_coverage, 0) / schemes.length).toFixed(1) : "0";
+  const totalBeneficiaries = schemes.reduce((sum, s) => sum + s.current_coverage, 0);
+  const totalGaps = schemes.reduce((sum, s) => sum + s.coverage_gap, 0);
+
+  const performanceCategories = schemes.reduce((acc, s) => {
+    if (s.performance_score >= 80) acc.high++;
+    else if (s.performance_score >= 60) acc.medium++;
+    else acc.low++;
+    return acc;
+  }, { high: 0, medium: 0, low: 0 });
+
+  const performanceData = [
+    { name: "High (≥80%)", value: performanceCategories.high, fill: COLORS.high },
+    { name: "Medium (60-79%)", value: performanceCategories.medium, fill: COLORS.medium },
+    { name: "Low (<60%)", value: performanceCategories.low, fill: COLORS.low },
+  ];
+
+  const schemePerformance = schemes.map(s => ({
+    name: s.scheme_name.length > 20 ? s.scheme_name.substring(0, 20) + "…" : s.scheme_name,
+    coverage: s.current_coverage, target: s.target_beneficiaries, gap: s.coverage_gap, score: s.performance_score,
+  })).sort((a, b) => b.score - a.score);
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="page-header">
+        <div className="page-header-icon bg-gradient-to-br from-indigo-500 to-violet-600">
+          <FileText className="w-6 h-6 text-white" />
+        </div>
+        <div>
+          <h1 className="text-3xl font-display font-bold tracking-tight">Scheme Monitoring</h1>
+          <p className="text-muted-foreground text-sm">Government health scheme tracking & beneficiary coverage</p>
+        </div>
+      </motion.div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: "Active Schemes", value: totalSchemes, icon: FileText, color: "text-primary", sub: "Government programs" },
+          { label: "Beneficiaries", value: totalBeneficiaries.toLocaleString(), icon: Users, color: "text-success", sub: "Currently enrolled" },
+          { label: "Avg Coverage", value: `${avgCoverage}%`, icon: Target, color: "text-info", sub: "Across all schemes" },
+          { label: "Coverage Gap", value: totalGaps.toLocaleString(), icon: AlertCircle, color: "text-warning", sub: "Eligible not enrolled" },
+        ].map((s, i) => (
+          <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card">
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{s.label}</p>
+              <s.icon className={`h-4 w-4 ${s.color}`} />
+            </div>
+            <p className="mt-2 text-2xl font-display font-bold">{s.value}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">{s.sub}</p>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="chart-card">
+          <div className="chart-card-header"><div className="chart-card-title"><TrendingUp className="icon" /><h3>Performance Distribution</h3></div></div>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={performanceData}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+              <Tooltip />
+              <Bar dataKey="value" radius={[6, 6, 0, 0]}>
+                {performanceData.map((entry, i) => (<Cell key={i} fill={entry.fill} />))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="chart-card">
+          <div className="chart-card-header"><div className="chart-card-title"><Target className="icon" /><h3>Coverage vs Gap</h3></div></div>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={schemePerformance.slice(0, 6)}>
+              <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+              <XAxis dataKey="name" tick={{ fontSize: 10 }} angle={-25} textAnchor="end" height={80} />
+              <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+              <Tooltip />
+              <Legend />
+              <Bar dataKey="coverage" fill={COLORS.high} name="Coverage" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="gap" fill={COLORS.low} name="Gap" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </motion.div>
+      </div>
+
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="chart-card">
+        <div className="chart-card-header"><div className="chart-card-title"><FileText className="icon" /><h3>Scheme Details</h3></div></div>
+        <div className="overflow-x-auto">
+          <table className="premium-table">
+            <thead><tr><th className="text-left">Scheme</th><th className="text-right">Target</th><th className="text-right">Coverage</th><th className="text-right">Gap</th><th className="text-right">Score</th><th className="text-center">Status</th></tr></thead>
+            <tbody>
+              {schemes.map((s, i) => {
+                const coveragePct = s.target_beneficiaries > 0 ? ((s.current_coverage / s.target_beneficiaries) * 100).toFixed(1) : "0";
+                return (
+                  <tr key={i}>
+                    <td className="font-medium">{s.scheme_name}</td>
+                    <td className="text-right tabular-nums">{s.target_beneficiaries.toLocaleString()}</td>
+                    <td className="text-right tabular-nums text-success font-semibold">{s.current_coverage.toLocaleString()} ({coveragePct}%)</td>
+                    <td className="text-right tabular-nums text-warning">{s.coverage_gap.toLocaleString()}</td>
+                    <td className="text-right tabular-nums font-bold">{s.performance_score.toFixed(1)}</td>
+                    <td className="text-center">
+                      <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${s.performance_score >= 80 ? "bg-emerald-500/15 text-emerald-400" : s.performance_score >= 60 ? "bg-orange-500/15 text-orange-400" : "bg-red-500/15 text-red-400"}`}>
+                        {s.performance_score >= 80 ? "Excellent" : s.performance_score >= 60 ? "Good" : "Needs Attention"}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </motion.div>
+
+      {schemes.some(s => s.anomalies?.length > 0) && (
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="chart-card">
+          <div className="chart-card-header"><div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>Detected Anomalies</h3></div></div>
+          <div className="space-y-3">
+            {schemes.filter(s => s.anomalies?.length > 0).map((s, i) => (
+              <div key={i} className="p-4 rounded-xl border border-destructive/20 bg-destructive/5">
+                <h4 className="font-semibold text-sm mb-2">{s.scheme_name}</h4>
+                <ul className="space-y-1">
+                  {s.anomalies.map((a, j) => (
+                    <li key={j} className="text-xs text-muted-foreground flex items-start gap-2"><AlertCircle className="w-3.5 h-3.5 mt-0.5 text-destructive shrink-0" />{a}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+      )}
+
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="chart-card">
+        <div className="chart-card-header"><div className="chart-card-title"><CheckCircle2 className="icon text-success" /><h3>AI Recommendations</h3></div></div>
+        <div className="space-y-3">
+          {schemes.slice(0, 5).map((s, i) => {
+            const coveragePct = s.target_beneficiaries > 0 ? ((s.current_coverage / s.target_beneficiaries) * 100) : 0;
+            const recommendation = coveragePct < 50 ? `Critical: Deploy ASHA workers to identify ${s.coverage_gap} eligible beneficiaries.` : coveragePct < 75 ? `Moderate: Awareness campaigns needed to bridge gap of ${s.coverage_gap} beneficiaries.` : `Good progress: Maintain current efforts, focus on service quality.`;
+            return (
+              <div key={i} className="p-4 rounded-xl border border-border/30 bg-card/50">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="font-semibold text-sm">{s.scheme_name}</h4>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${coveragePct >= 75 ? "bg-emerald-500/15 text-emerald-400" : coveragePct >= 50 ? "bg-orange-500/15 text-orange-400" : "bg-red-500/15 text-red-400"}`}>{coveragePct.toFixed(1)}%</span>
+                </div>
+                <p className="text-xs text-muted-foreground">{recommendation}</p>
+              </div>
+            );
+          })}
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+export default SchemeMonitoring;

@@ -35,21 +35,23 @@ const FacilitiesPage = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="flex items-center gap-2 mb-1">
-          <Building2 className="w-5 h-5 text-primary" />
-          <h1 className="text-2xl font-display font-bold text-foreground">Health Facilities</h1>
+      <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="page-header">
+        <div className="page-header-icon bg-gradient-to-br from-blue-500 to-indigo-600">
+          <Building2 className="w-6 h-6 text-white" />
         </div>
-        <p className="text-sm text-muted-foreground">
-          Sub-District Hospitals (SDH), Community Health Centers (CHC), Primary Health Centers (PHC), and Sub-Centers across Solapur District.
-        </p>
+        <div>
+          <h1 className="text-3xl font-display font-bold tracking-tight">Health Facilities</h1>
+          <p className="text-muted-foreground text-sm">
+            SDH, CHC, PHC, and Sub-Centers across Solapur District
+          </p>
+        </div>
       </motion.div>
 
       {/* Map */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="h-[300px]"
+        className="h-[320px] glass-card rounded-2xl overflow-hidden"
       >
         <HealthMap 
           subDistricts={subDistricts}

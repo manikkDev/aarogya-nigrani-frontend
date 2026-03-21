@@ -39,13 +39,15 @@ const ComplaintsPage = () => {
   const subDistricts = subDistrictsData ?? SUB_DISTRICTS;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="flex items-center gap-2 mb-1">
-          <MessageSquare className="w-5 h-5 text-primary" />
-          <h1 className="text-2xl font-display font-bold text-foreground">Complaints & Feedback</h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="page-header">
+        <div className="page-header-icon bg-gradient-to-br from-cyan-500 to-teal-600">
+          <MessageSquare className="w-6 h-6 text-white" />
         </div>
-        <p className="text-sm text-muted-foreground">Citizen-submitted health infrastructure complaints.</p>
+        <div>
+          <h1 className="text-3xl font-display font-bold tracking-tight">Complaints & Feedback</h1>
+          <p className="text-muted-foreground text-sm">Citizen-submitted health infrastructure complaints</p>
+        </div>
       </motion.div>
 
       <div className="space-y-4">

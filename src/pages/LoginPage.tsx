@@ -4,193 +4,255 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
-import type { User as HealthUser } from "@/types/health";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, LogIn, Shield, UserPlus } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import {
+    Activity,
+    Eye,
+    EyeOff,
+    Loader2,
+    Lock,
+    Mail,
+    MapPin,
+    Shield,
+    Stethoscope,
+    Users,
+} from "lucide-react";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
+
+const roleIcons: Record<string, React.ElementType> = {
+  citizen: MapPin,
+  staff: Stethoscope,
+  admin: Shield,
+};
 
 const LoginPage = () => {
-  const { signIn, signUp, loading, profile, user } = useAuth();
+  const { signIn, signUp } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const [showPassword, setShowPassword] = useState(false);
+  const [searchParams] = useSearchParams();
+  const initialRole = searchParams.get("role") || "citizen";
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [role, setRole] = useState<HealthUser["role"]>("citizen");
-  const [activeTab, setActiveTab] = useState("signin");
+  const [role, setRole] = useState<string>(initialRole);
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-  const redirectPath = (roleValue: HealthUser["role"]) => (roleValue === "citizen" ? "/citizen" : "/dashboard");
-
-  useEffect(() => {
-    if (!loading && user && profile) {
-      const state = location.state as { from?: string } | null;
-      const target = state?.from ?? redirectPath(profile.role);
-      navigate(target, { replace: true });
+  const handleAuth = async (type: "signin" | "signup") => {
+    if (!email || !password) {
+      toast.error("Please fill in all fields.");
+      return;
     }
-  }, [loading, user, profile, navigate, location.state]);
-
-  useEffect(() => {
-    const roleParam = new URLSearchParams(location.search).get("role");
-    if (roleParam === "citizen" || roleParam === "staff" || roleParam === "admin") {
-      setRole(roleParam);
-      setActiveTab("signup");
-    }
-  }, [location.search]);
-
-  const handleSignIn = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
+    setLoading(true);
     try {
-      const profileData = await signIn(email, password);
-      const state = location.state as { from?: string } | null;
-      const target = state?.from ?? redirectPath(profileData.role);
-      navigate(target);
-    } catch (error) {
-      // Error handled in useAuth
+      if (type === "signin") {
+        await signIn(email, password);
+      } else {
+        await signUp(email, password, role as "citizen" | "staff" | "admin");
+      }
+      toast.success(type === "signin" ? "Welcome back!" : "Account created!");
+      navigate(role === "citizen" ? "/citizen" : "/dashboard");
+    } catch (err: unknown) {
+      toast.error(
+        err instanceof Error ? err.message : "Authentication failed. Please check your credentials."
+      );
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
-  const handleSignUp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    try {
-      const profileData = await signUp(email, password, role);
-      const state = location.state as { from?: string } | null;
-      const target = state?.from ?? redirectPath(profileData.role);
-      navigate(target);
-    } catch (error) {
-      // Error handled in useAuth
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const RoleIcon = roleIcons[role] || Users;
 
   return (
-    <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="w-full max-w-md glass-card rounded-2xl p-8 shadow-lg"
-      >
-        <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center mx-auto mb-4 shadow-glow">
-            <Shield className="w-7 h-7 text-primary-foreground" />
-          </div>
-          <h1 className="text-2xl font-display font-bold text-foreground">SAMVED Login</h1>
-          <p className="text-sm text-muted-foreground mt-1">Smart Public Health Management - Solapur</p>
+    <div className="min-h-screen flex bg-background">
+      {/* ── LEFT PANEL (Desktop) ── */}
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 items-center justify-center">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full bg-primary/15 blur-[120px]" />
+          <div className="absolute -bottom-40 -right-40 w-[500px] h-[500px] rounded-full bg-info/15 blur-[140px]" />
         </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="relative text-center text-white max-w-md px-8"
+        >
+          <div className="w-20 h-20 rounded-3xl gradient-primary flex items-center justify-center shadow-glow-primary mx-auto">
+            <Shield className="w-10 h-10 text-white" />
+          </div>
+          <h2 className="mt-8 text-3xl font-display font-bold">
+            <span className="text-gradient-hero">Aarogya Nigrani</span>
+          </h2>
+          <p className="mt-3 text-white/50 text-sm leading-relaxed">
+            Smart Public Health Management System for Solapur Municipal Corporation — disease surveillance,
+            citizen engagement, and infrastructure optimization.
+          </p>
+          <div className="mt-10 space-y-3 text-left">
+            {[
+              { icon: Activity, label: "Real‑time disease trend monitoring" },
+              { icon: MapPin, label: "Ward‑level facility and bed tracking" },
+              { icon: Users, label: "Role-based access for citizens, staff & admins" },
+            ].map(({ icon: Icon, label }, i) => (
+              <motion.div
+                key={label}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.4 + i * 0.1 }}
+                className="flex items-center gap-3 rounded-xl border border-white/6 bg-white/[0.03] px-4 py-3"
+              >
+                <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center">
+                  <Icon className="w-4 h-4 text-white/60" />
+                </div>
+                <span className="text-sm text-white/70">{label}</span>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
-            <TabsTrigger value="signin" className="gap-1.5">
-              <LogIn className="w-3.5 h-3.5" /> Sign In
-            </TabsTrigger>
-            <TabsTrigger value="signup" className="gap-1.5">
-              <UserPlus className="w-3.5 h-3.5" /> Sign Up
-            </TabsTrigger>
-          </TabsList>
+      {/* ── RIGHT PANEL (Form) ── */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md space-y-6"
+        >
+          {/* Mobile header */}
+          <div className="text-center lg:hidden">
+            <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center shadow-glow mx-auto">
+              <Shield className="w-7 h-7 text-white" />
+            </div>
+            <h2 className="mt-4 text-xl font-display font-bold">Aarogya Nigrani</h2>
+            <p className="text-sm text-muted-foreground mt-1">Sign in or create an account</p>
+          </div>
 
-          <TabsContent value="signin">
-            <form onSubmit={handleSignIn} className="space-y-4">
+          <div className="hidden lg:block">
+            <h2 className="text-2xl font-display font-bold text-foreground">Welcome back</h2>
+            <p className="text-sm text-muted-foreground mt-1">Sign in to access your workspace</p>
+          </div>
+
+          <Tabs defaultValue="signin" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 h-11 rounded-xl bg-muted/60">
+              <TabsTrigger value="signin" className="rounded-lg text-sm font-medium">Sign In</TabsTrigger>
+              <TabsTrigger value="signup" className="rounded-lg text-sm font-medium">Sign Up</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="signin" className="mt-6 space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="signin-email">Email</Label>
-                <Input 
-                  id="signin-email"
-                  placeholder="your@email.com" 
-                  type="email" 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required 
-                />
+                <Label htmlFor="signin-email" className="text-sm font-medium">Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="signin-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10 h-11 rounded-xl"
+                  />
+                </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="signin-password">Password</Label>
+                <Label htmlFor="signin-password" className="text-sm font-medium">Password</Label>
                 <div className="relative">
-                  <Input 
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
                     id="signin-password"
-                    placeholder="Enter your password" 
-                    type={showPassword ? "text" : "password"} 
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    required 
+                    className="pl-10 pr-10 h-11 rounded-xl"
+                    onKeyDown={(e) => e.key === "Enter" && handleAuth("signin")}
                   />
                   <button
                     type="button"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
-              <Button type="submit" className="w-full gap-2" disabled={isLoading}>
-                <LogIn className="w-4 h-4" /> {isLoading ? "Signing in..." : "Sign In"}
+              <Button
+                className="w-full h-11 rounded-xl gradient-primary text-white hover:opacity-90 transition-opacity font-medium"
+                onClick={() => handleAuth("signin")}
+                disabled={loading}
+              >
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign In"}
               </Button>
-            </form>
-          </TabsContent>
+            </TabsContent>
 
-          <TabsContent value="signup">
-            <form onSubmit={handleSignUp} className="space-y-4">
+            <TabsContent value="signup" className="mt-6 space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="signup-email">Email</Label>
-                <Input 
-                  id="signup-email"
-                  placeholder="your@email.com" 
-                  type="email" 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required 
-                />
+                <Label htmlFor="signup-email" className="text-sm font-medium">Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="signup-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10 h-11 rounded-xl"
+                  />
+                </div>
               </div>
               <div className="space-y-2">
-                <Label>Account Type</Label>
-                <Select value={role} onValueChange={(value) => setRole(value as HealthUser["role"])}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select account type" />
+                <Label htmlFor="signup-password" className="text-sm font-medium">Password</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="signup-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Create a strong password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 pr-10 h-11 rounded-xl"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Role</Label>
+                <Select value={role} onValueChange={setRole}>
+                  <SelectTrigger className="h-11 rounded-xl">
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="citizen">Citizen</SelectItem>
-                    <SelectItem value="staff">Hospital Staff</SelectItem>
-                    <SelectItem value="admin">SMC Admin</SelectItem>
+                    {[
+                      { value: "citizen", label: "Citizen", desc: "Access facilities and health info" },
+                      { value: "staff", label: "Hospital Staff", desc: "Manage facility operations" },
+                      { value: "admin", label: "SMC Admin", desc: "District-level oversight" },
+                    ].map((r) => (
+                      <SelectItem key={r.value} value={r.value}>
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">{r.label}</span>
+                          <span className="text-xs text-muted-foreground">— {r.desc}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="signup-password">Password</Label>
-                <div className="relative">
-                  <Input 
-                    id="signup-password"
-                    placeholder="Create a password (min 6 chars)" 
-                    type={showPassword ? "text" : "password"} 
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    minLength={6}
-                    required 
-                  />
-                  <button
-                    type="button"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-              <Button type="submit" className="w-full gap-2" disabled={isLoading}>
-                <UserPlus className="w-4 h-4" /> {isLoading ? "Creating account..." : "Create Account"}
+              <Button
+                className="w-full h-11 rounded-xl gradient-primary text-white hover:opacity-90 transition-opacity font-medium"
+                onClick={() => handleAuth("signup")}
+                disabled={loading}
+              >
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Account"}
               </Button>
-            </form>
-          </TabsContent>
-        </Tabs>
-
-        <p className="text-xs text-muted-foreground text-center mt-6">
-          By signing in, you agree to the terms of service and privacy policy.
-        </p>
-      </motion.div>
+            </TabsContent>
+          </Tabs>
+        </motion.div>
+      </div>
     </div>
   );
 };

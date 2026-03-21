@@ -769,3 +769,113 @@ export const HMIS_INDICATORS: HMISIndicator[] = [
     trend: "down"
   }
 ];
+
+// ── Fallback data for pages that depend on backend/ML APIs ──
+
+export const FALLBACK_MATERNAL_DATA = SUB_DISTRICTS.map(sd => ({
+  sub_district: sd.name,
+  month: "2026-01",
+  anc_registered: sd.healthMetrics.ancRegistrations,
+  institutional_deliveries: sd.healthMetrics.deliveriesAtFacility,
+  high_risk_pregnancies: Math.round(sd.healthMetrics.ancRegistrations * 0.12),
+  home_deliveries: Math.round(sd.healthMetrics.deliveriesAtFacility * 0.08),
+}));
+
+export const FALLBACK_NUTRITION_DATA = SUB_DISTRICTS.map((sd, i) => {
+  const base = Math.round(sd.population * 0.018);
+  return Array.from({ length: 3 }, (_, j) => ({
+    sub_district: sd.name,
+    age_months: 6 + j * 10,
+    nutrition_status: j === 0 ? "normal" : j === 1 ? "moderate" : (i % 3 === 0 ? "severe" : "normal"),
+    weight: 6 + j * 3,
+    height: 60 + j * 12,
+  }));
+}).flat();
+
+export const FALLBACK_IMMUNIZATION_DATA = SUB_DISTRICTS.map(sd => {
+  const total = Math.round(sd.population * 0.015);
+  const fully = Math.round(total * sd.healthMetrics.immunizationCoverage / 100);
+  return Array.from({ length: 3 }, (_, j) => ({
+    sub_district: sd.name,
+    age_months: 3 + j * 8,
+    fully_immunized: j < 2,
+    partially_immunized: j === 2,
+    vaccines_administered: j < 2 ? "BCG, OPV, DPT, Measles, Hepatitis B" : "BCG, OPV",
+  }));
+}).flat();
+
+export const FALLBACK_RESOURCE_DATA = {
+  allocation: {
+    doctors: Object.fromEntries(SUB_DISTRICTS.map(sd => [sd.name, Math.round(sd.population / 20000) + 2])),
+    vaccines: Object.fromEntries(SUB_DISTRICTS.map(sd => [sd.name, Math.round(sd.population * 0.02)])),
+    medicines: Object.fromEntries(SUB_DISTRICTS.map(sd => [sd.name, Math.round(sd.population * 0.03)])),
+    field_workers: Object.fromEntries(SUB_DISTRICTS.map(sd => [sd.name, Math.round(sd.population / 15000) + 3])),
+  },
+  recommendations: SUB_DISTRICTS.filter(sd => sd.riskLevel === "high").map(sd => ({
+    sub_district: sd.name,
+    action: `Increase health worker deployment in ${sd.name} due to ${sd.riskLevel} risk level`,
+    priority: "high",
+    resource_type: "field_workers",
+    quantity: Math.round(sd.population / 25000) + 2,
+  })),
+};
+
+export const FALLBACK_SCHEME_DATA = {
+  schemes: [
+    {
+      scheme_name: "Janani Suraksha Yojana",
+      target_beneficiaries: 12000,
+      current_coverage: 9600,
+      coverage_gap: 2400,
+      performance_score: 80,
+      kpis: {},
+      anomalies: [],
+    },
+    {
+      scheme_name: "Pradhan Mantri Matru Vandana",
+      target_beneficiaries: 8500,
+      current_coverage: 5950,
+      coverage_gap: 2550,
+      performance_score: 70,
+      kpis: {},
+      anomalies: [],
+    },
+    {
+      scheme_name: "Rashtriya Bal Swasthya Karyakram",
+      target_beneficiaries: 15000,
+      current_coverage: 10500,
+      coverage_gap: 4500,
+      performance_score: 70,
+      kpis: {},
+      anomalies: [],
+    },
+    {
+      scheme_name: "Mission Indradhanush",
+      target_beneficiaries: 20000,
+      current_coverage: 17000,
+      coverage_gap: 3000,
+      performance_score: 85,
+      kpis: {},
+      anomalies: [],
+    },
+    {
+      scheme_name: "National Health Mission",
+      target_beneficiaries: 50000,
+      current_coverage: 35000,
+      coverage_gap: 15000,
+      performance_score: 70,
+      kpis: {},
+      anomalies: ["Coverage below target in rural sub-districts"],
+    },
+  ],
+};
+
+export const FALLBACK_BENEFICIARY_DATA = {
+  beneficiaries: SUB_DISTRICTS.filter(sd => sd.riskLevel !== "low").map((sd, i) => ({
+    household_id: `HH-${sd.id}-${i + 1}`,
+    sub_district: sd.name,
+    vulnerability_score: sd.riskLevel === "high" ? 78 + (i % 15) : 55 + (i % 20),
+    recommended_schemes: ["Janani Suraksha Yojana", "Mission Indradhanush", "RBSK"].slice(0, 2 + (i % 2)),
+    priority: sd.riskLevel === "high" ? "high" : "medium",
+  })),
+};

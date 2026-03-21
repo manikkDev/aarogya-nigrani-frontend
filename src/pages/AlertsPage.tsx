@@ -1,19 +1,22 @@
-import { motion } from "framer-motion";
-import { Bell, Filter } from "lucide-react";
-import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import AlertCard from "@/components/dashboard/AlertCard";
 import { ALERTS } from "@/data/realData";
-import { useQuery } from "@tanstack/react-query";
 import { api } from "@/services/api";
+import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
+import { AlertTriangle, Bell, Calendar, Filter, MapPin } from "lucide-react";
+import { useState } from "react";
+
+const SEVERITY_MAP: Record<string, { bg: string; border: string; dot: string; badge: string }> = {
+  critical: { bg: "bg-red-500/8", border: "border-red-500/20", dot: "bg-red-500", badge: "bg-red-500/15 text-red-400 border border-red-500/25" },
+  high: { bg: "bg-orange-500/8", border: "border-orange-500/20", dot: "bg-orange-500", badge: "bg-orange-500/15 text-orange-400 border border-orange-500/25" },
+  medium: { bg: "bg-amber-500/8", border: "border-amber-500/20", dot: "bg-amber-500", badge: "bg-amber-500/15 text-amber-400 border border-amber-500/25" },
+  low: { bg: "bg-emerald-500/8", border: "border-emerald-500/20", dot: "bg-emerald-500", badge: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/25" },
+};
 
 const AlertsPage = () => {
   const [severity, setSeverity] = useState<string>("all");
   const [type, setType] = useState<string>("all");
-  const { data } = useQuery({
-    queryKey: ["alerts"],
-    queryFn: api.alerts,
-  });
+  const { data } = useQuery({ queryKey: ["alerts"], queryFn: api.alerts });
   const alerts = data ?? ALERTS;
 
   const filtered = alerts.filter(a => {
@@ -23,21 +26,24 @@ const AlertsPage = () => {
   });
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <div className="flex items-center gap-2 mb-1">
-          <Bell className="w-5 h-5 text-primary" />
-          <h1 className="text-2xl font-display font-bold text-foreground">Health Alerts</h1>
-          <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive font-semibold">{filtered.length}</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="page-header">
+        <div className="page-header-icon bg-gradient-to-br from-red-500 to-rose-600">
+          <Bell className="w-6 h-6 text-white" />
         </div>
-        <p className="text-sm text-muted-foreground">Real-time alerts for disease outbreaks, stock shortages, and bed capacity issues across Solapur District.</p>
+        <div>
+          <h1 className="text-3xl font-display font-bold tracking-tight">
+            Health Alerts
+            <span className="ml-3 text-sm px-2.5 py-1 rounded-full bg-destructive/10 text-destructive font-semibold align-middle">{filtered.length}</span>
+          </h1>
+          <p className="text-muted-foreground text-sm">Real-time alerts for outbreaks, stock shortages, and bed capacity</p>
+        </div>
       </motion.div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="flex flex-wrap items-center gap-3">
         <Filter className="w-4 h-4 text-muted-foreground" />
         <Select value={severity} onValueChange={setSeverity}>
-          <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-40 h-10 rounded-xl"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Severities</SelectItem>
             <SelectItem value="critical">Critical</SelectItem>
@@ -47,7 +53,7 @@ const AlertsPage = () => {
           </SelectContent>
         </Select>
         <Select value={type} onValueChange={setType}>
-          <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-40 h-10 rounded-xl"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Types</SelectItem>
             <SelectItem value="outbreak">Outbreak</SelectItem>
@@ -57,13 +63,48 @@ const AlertsPage = () => {
             <SelectItem value="general">General</SelectItem>
           </SelectContent>
         </Select>
+      </motion.div>
+
+      <div className="space-y-3">
+        {filtered.map((alert, i) => {
+          const sev = SEVERITY_MAP[alert.severity] || SEVERITY_MAP.low;
+          return (
+            <motion.div
+              key={alert.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.03 }}
+              className={`glass-card rounded-2xl p-5 border-l-4 ${sev.border}`}
+            >
+              <div className="flex items-start gap-3">
+                <div className={`w-10 h-10 rounded-xl ${sev.bg} flex items-center justify-center shrink-0`}>
+                  <AlertTriangle className={`w-5 h-5 ${sev.dot.replace("bg-", "text-")}`} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-medium text-foreground leading-snug">{alert.message}</p>
+                    <span className={`rounded-full px-2.5 py-1 text-[10px] uppercase tracking-wide font-semibold shrink-0 ${sev.badge}`}>
+                      {alert.severity}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{alert.subDistrictName}</span>
+                    {alert.facilityName && <span>{alert.facilityName}</span>}
+                    <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{new Date(alert.timestamp).toLocaleDateString()}</span>
+                    <span className="px-1.5 py-0.5 rounded bg-muted/60">{alert.type}</span>
+                  </div>
+                  {alert.disease && (
+                    <span className="inline-block mt-2 text-[10px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive border border-destructive/20">{alert.disease}</span>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-4">
-        {filtered.map((a, i) => <AlertCard key={a.id} alert={a} index={i} />)}
-      </div>
       {filtered.length === 0 && (
-        <div className="text-center py-16 text-muted-foreground">No alerts match your filters.</div>
+        <div className="text-center py-16 text-muted-foreground glass-card rounded-2xl">No alerts match your filters.</div>
       )}
     </div>
   );

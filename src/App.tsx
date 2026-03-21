@@ -10,12 +10,19 @@ import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import AdminDashboard from "./pages/AdminDashboard";
 import AlertsPage from "./pages/AlertsPage";
+import ASHADashboard from "./pages/ASHADashboard";
+import ChildHealth from "./pages/ChildHealth";
 import CitizenPortal from "./pages/CitizenPortal";
 import ComplaintsPage from "./pages/ComplaintsPage";
 import FacilitiesPage from "./pages/FacilitiesPage";
+import ImmunizationTracking from "./pages/ImmunizationTracking";
 import Index from "./pages/Index";
 import LoginPage from "./pages/LoginPage";
+import MaternalHealth from "./pages/MaternalHealth";
+import MLAnalytics from "./pages/MLAnalytics";
 import NotFound from "./pages/NotFound";
+import ResourceAllocation from "./pages/ResourceAllocation";
+import SchemeMonitoring from "./pages/SchemeMonitoring";
 import WardDetail from "./pages/WardDetail";
 
 const queryClient = new QueryClient();
@@ -109,10 +116,66 @@ const App = () => (
                 }
               />
               <Route
+                path="/ml-analytics"
+                element={
+                  <RequireAuth allowRoles={["admin", "staff"]}>
+                    <MLAnalytics />
+                  </RequireAuth>
+                }
+              />
+              <Route
                 path="/complaints"
                 element={
                   <RequireAuth allowRoles={["admin", "staff"]}>
                     <ComplaintsPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/maternal-health"
+                element={
+                  <RequireAuth allowRoles={["admin", "staff"]}>
+                    <MaternalHealth />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/child-health"
+                element={
+                  <RequireAuth allowRoles={["admin", "staff"]}>
+                    <ChildHealth />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/immunization"
+                element={
+                  <RequireAuth allowRoles={["admin", "staff"]}>
+                    <ImmunizationTracking />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/schemes"
+                element={
+                  <RequireAuth allowRoles={["admin", "staff"]}>
+                    <SchemeMonitoring />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/resources"
+                element={
+                  <RequireAuth allowRoles={["admin", "staff"]}>
+                    <ResourceAllocation />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/asha"
+                element={
+                  <RequireAuth allowRoles={["staff"]}>
+                    <ASHADashboard />
                   </RequireAuth>
                 }
               />
