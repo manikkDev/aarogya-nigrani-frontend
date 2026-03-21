@@ -772,14 +772,29 @@ export const HMIS_INDICATORS: HMISIndicator[] = [
 
 // ── Fallback data for pages that depend on backend/ML APIs ──
 
-export const FALLBACK_MATERNAL_DATA = SUB_DISTRICTS.map(sd => ({
-  sub_district: sd.name,
-  month: "2026-01",
-  anc_registered: sd.healthMetrics.ancRegistrations,
-  institutional_deliveries: sd.healthMetrics.deliveriesAtFacility,
-  high_risk_pregnancies: Math.round(sd.healthMetrics.ancRegistrations * 0.12),
-  home_deliveries: Math.round(sd.healthMetrics.deliveriesAtFacility * 0.08),
-}));
+export const FALLBACK_MATERNAL_DATA = (() => {
+  const months = [
+    "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07",
+    "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01"
+  ];
+  return SUB_DISTRICTS.flatMap(sd => {
+    return months.map((month, idx) => {
+      // Create a slight upward trend over the year with some noise
+      const trendFactor = 0.85 + (idx * 0.03) + (Math.random() * 0.1);
+      const baseAnc = (sd.healthMetrics.ancRegistrations / 12) * trendFactor;
+      const baseDel = (sd.healthMetrics.deliveriesAtFacility / 12) * trendFactor;
+
+      return {
+        sub_district: sd.name,
+        month: month,
+        anc_registered: Math.round(baseAnc),
+        institutional_deliveries: Math.round(baseDel),
+        high_risk_pregnancies: Math.round(baseAnc * 0.12),
+        home_deliveries: Math.round(baseDel * 0.08),
+      };
+    });
+  });
+})();
 
 export const FALLBACK_NUTRITION_DATA = SUB_DISTRICTS.map((sd, i) => {
   const base = Math.round(sd.population * 0.018);

@@ -50,7 +50,8 @@ const MaternalHealth = () => {
 
   type MonthlyData = { anc: number; deliveries: number; highRisk: number };
   const monthlyTrend = records.reduce((acc: Record<string, MonthlyData>, r) => {
-    const month = String(r.month || "Unknown");
+    const rawMonth = String(r.month || "Unknown");
+    const month = rawMonth !== "Unknown" ? rawMonth.substring(0, 7) : "Unknown"; // groups by YYYY-MM
     if (!acc[month]) acc[month] = { anc: 0, deliveries: 0, highRisk: 0 };
     acc[month].anc += Number(r.anc_registered || 0);
     acc[month].deliveries += Number(r.institutional_deliveries || 0);
@@ -59,7 +60,7 @@ const MaternalHealth = () => {
   }, {});
 
   const trendData = Object.entries(monthlyTrend)
-    .map(([month, data]: [string, MonthlyData]) => ({ month: month.substring(0, 7), ...data }))
+    .map(([month, data]: [string, MonthlyData]) => ({ month, ...data }))
     .sort((a, b) => a.month.localeCompare(b.month))
     .slice(-12);
 
