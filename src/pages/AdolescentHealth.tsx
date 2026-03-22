@@ -1,6 +1,6 @@
 import { ADOLESCENT_MONTHLY_TRENDS, FALLBACK_ADOLESCENT_DATA } from "@/data/realData";
 import { motion } from "framer-motion";
-import { Activity, AlertCircle, AlertTriangle, Apple, BookOpen, Heart, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { Activity, AlertCircle, AlertTriangle, Apple, BookOpen, Heart, MapPin, TrendingDown, TrendingUp, Users } from "lucide-react";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
@@ -36,6 +36,7 @@ const RISK_BADGE: Record<string, string> = {
 
 const AdolescentHealth = () => {
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  const [selectedDistrict, setSelectedDistrict] = useState<any | null>(null);
 
   const data = FALLBACK_ADOLESCENT_DATA;
 
@@ -297,41 +298,33 @@ const AdolescentHealth = () => {
             <colgroup>
               <col style={{ width: "22%" }} />
               <col style={{ width: "12%" }} />
-              <col style={{ width: "13%" }} />
+              <col style={{ width: "12%" }} />
               <col style={{ width: "12%" }} />
               <col style={{ width: "14%" }} />
               <col style={{ width: "14%" }} />
-              <col style={{ width: "13%" }} />
+              <col style={{ width: "14%" }} />
             </colgroup>
             <thead>
               <tr>
-                <th className="text-left">Sub-district</th>
-                <th className="text-right">Adolescents</th>
-                <th className="text-right">Anemia Cases</th>
-                <th className="text-right">Anemia %</th>
-                <th className="text-right">Nutrition Risk</th>
-                <th className="text-right">Health Ed %</th>
-                <th className="text-center">Risk</th>
+                <th>SUB-DISTRICT</th>
+                <th>ADOLESCENTS</th>
+                <th>ANEMIA CASES</th>
+                <th>ANEMIA %</th>
+                <th>NUTRITION RISK</th>
+                <th>HEALTH ED %</th>
+                <th>RISK</th>
               </tr>
             </thead>
             <tbody>
-              {data.map((row, i) => (
-                <tr key={i}>
-                  <td className="text-left font-medium text-foreground">{row.sub_district}</td>
-                  <td className="text-right tabular-nums text-muted-foreground">{row.total_adolescents.toLocaleString()}</td>
-                  <td className="text-right tabular-nums text-destructive font-semibold">{row.anemia_cases.toLocaleString()}</td>
-                  <td className="text-right tabular-nums font-semibold"
-                    style={{ color: row.anemia_rate > 35 ? "hsl(0,84%,60%)" : row.anemia_rate > 28 ? "hsl(38,92%,50%)" : "hsl(142,71%,45%)" }}
-                  >
-                    {row.anemia_rate}%
-                  </td>
-                  <td className="text-right tabular-nums text-warning font-semibold">{row.nutrition_risk.toLocaleString()}</td>
-                  <td className="text-right tabular-nums text-muted-foreground">{row.health_ed_coverage}%</td>
-                  <td className="text-center">
-                    <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wide font-semibold ${RISK_BADGE[row.risk_level]}`}>
-                      {row.risk_level}
-                    </span>
-                  </td>
+              {data.map((d, i) => (
+                <tr key={i} className="cursor-pointer hover:bg-primary/5 transition-colors" onClick={() => setSelectedDistrict(d)}>
+                  <td className="font-medium">{d.sub_district}</td>
+                  <td>{d.total_adolescents.toLocaleString()}</td>
+                  <td className="text-destructive font-semibold">{d.anemia_cases.toLocaleString()}</td>
+                  <td><span className="text-destructive font-semibold">{d.anemia_rate}%</span></td>
+                  <td className="text-warning font-semibold">{d.nutrition_risk.toLocaleString()}</td>
+                  <td><span className="text-success font-semibold">{d.health_ed_coverage}%</span></td>
+                  <td><span className={`text-xs font-semibold uppercase px-2 py-1 rounded-full ${RISK_BADGE[d.risk_level]}`}>{d.risk_level}</span></td>
                 </tr>
               ))}
             </tbody>
@@ -523,6 +516,88 @@ const AdolescentHealth = () => {
               </div>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* District Detail Dialog */}
+      <Dialog open={selectedDistrict !== null} onOpenChange={() => setSelectedDistrict(null)}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MapPin className="w-5 h-5" />
+              {selectedDistrict?.sub_district} - Adolescent Health Details
+            </DialogTitle>
+            <DialogDescription>Complete health metrics for adolescents in this sub-district</DialogDescription>
+          </DialogHeader>
+          {selectedDistrict && (
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Total Adolescents</p>
+                  <p className="text-3xl font-bold">{selectedDistrict.total_adolescents.toLocaleString()}</p>
+                  <div className="mt-2 text-xs space-y-1">
+                    <div className="flex justify-between"><span className="text-muted-foreground">Girls:</span><span className="font-semibold text-pink-600">{selectedDistrict.girls.toLocaleString()}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">Boys:</span><span className="font-semibold text-blue-600">{(selectedDistrict.total_adolescents - selectedDistrict.girls).toLocaleString()}</span></div>
+                  </div>
+                </div>
+                <div className={`p-4 rounded-xl border ${selectedDistrict.risk_level === 'high' ? 'bg-destructive/5 border-destructive/20' : selectedDistrict.risk_level === 'medium' ? 'bg-warning/5 border-warning/20' : 'bg-success/5 border-success/20'}`}>
+                  <p className="text-sm text-muted-foreground">Risk Level</p>
+                  <p className={`text-3xl font-bold uppercase ${selectedDistrict.risk_level === 'high' ? 'text-destructive' : selectedDistrict.risk_level === 'medium' ? 'text-warning' : 'text-success'}`}>{selectedDistrict.risk_level}</p>
+                  <p className="text-xs text-muted-foreground mt-2">Based on anemia rate and nutrition risk</p>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                  <p className="text-sm text-muted-foreground">Anemia Cases</p>
+                  <p className="text-2xl font-bold text-destructive">{selectedDistrict.anemia_cases.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Rate: {selectedDistrict.anemia_rate}%</p>
+                </div>
+                <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                  <p className="text-sm text-muted-foreground">IFA Coverage</p>
+                  <p className="text-2xl font-bold text-success">{selectedDistrict.iron_folic_covered.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Iron & Folic Acid supplementation</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                  <p className="text-sm text-muted-foreground">Nutrition Risk</p>
+                  <p className="text-2xl font-bold text-warning">{selectedDistrict.nutrition_risk.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Underweight: {selectedDistrict.underweight.toLocaleString()}</p>
+                </div>
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Health Education</p>
+                  <p className="text-2xl font-bold text-primary">{selectedDistrict.health_ed_coverage}%</p>
+                  <p className="text-xs text-muted-foreground mt-1">Coverage rate</p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-pink-500/5 border border-pink-500/20">
+                <p className="text-sm text-muted-foreground mb-2">Girls' Health Programs</p>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Menstrual Hygiene:</span>
+                    <span className="font-semibold">{selectedDistrict.menstrual_hygiene_covered.toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Out of School:</span>
+                    <span className="font-semibold text-warning">{selectedDistrict.out_of_school.toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Recommended Actions</h4>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  {selectedDistrict.anemia_rate > 30 && <li className="flex items-start gap-2"><span className="text-destructive">•</span> Intensify IFA supplementation camps</li>}
+                  {selectedDistrict.nutrition_risk > 5000 && <li className="flex items-start gap-2"><span className="text-warning">•</span> Conduct nutrition awareness programs</li>}
+                  {selectedDistrict.health_ed_coverage < 70 && <li className="flex items-start gap-2"><span className="text-primary">•</span> Expand health education reach in schools</li>}
+                  {selectedDistrict.out_of_school > 1000 && <li className="flex items-start gap-2"><span className="text-warning">•</span> Target out-of-school adolescents for health programs</li>}
+                </ul>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

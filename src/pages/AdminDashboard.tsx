@@ -76,7 +76,8 @@ const PIE_COLORS = ["hsl(230,70%,52%)", "hsl(210,100%,52%)", "hsl(38,92%,50%)", 
 
 const AdminDashboard = () => {
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
-  
+  const [selectedAlert, setSelectedAlert] = useState<any | null>(null);
+
   const { data, isLoading } = useQuery({
     queryKey: ["admin-dashboard"],
     queryFn: api.dashboard,

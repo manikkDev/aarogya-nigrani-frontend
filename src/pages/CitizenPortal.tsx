@@ -4,6 +4,7 @@ import VisualAlert from "@/components/shared/VisualAlert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/services/api";
 import { ALERTS, HEALTH_FACILITIES, SUB_DISTRICTS } from "@/data/realData";
@@ -32,6 +33,8 @@ const CitizenPortal = () => {
   const [complaintCategory, setComplaintCategory] = useState("general");
   const [complaintDesc, setComplaintDesc] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [selectedFacility, setSelectedFacility] = useState<any | null>(null);
+  const [selectedAlert, setSelectedAlert] = useState<any | null>(null);
 
   const [schemeForm, setSchemeForm] = useState({ age: "", gender: "female", pregnant: "no", children_under5: "0", bpl: "no", category: "general", disability: "no" });
   const [schemeResults, setSchemeResults] = useState<null | Array<{ name: string; description: string; benefit: string; eligible: boolean; reason?: string }>>(null);
@@ -187,7 +190,8 @@ const CitizenPortal = () => {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.04 }}
-                  className="glass-card rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
+                  className="glass-card rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+                  onClick={() => setSelectedFacility(facility)}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -265,16 +269,17 @@ const CitizenPortal = () => {
         <TabsContent value="alerts" className="mt-5">
           <div className="space-y-3">
             {alerts.filter(a => !a.isResolved).map((alert, i) => (
-              <VisualAlert
-                key={alert.id}
-                level={alert.severity as "critical" | "high" | "medium" | "low"}
-                messageMr={alert.message}
-                messageEn={alert.message}
-                location={alert.subDistrictName + (alert.facilityName ? ` > ${alert.facilityName}` : "")}
-                tag={alert.disease || undefined}
-                date={new Date(alert.timestamp).toLocaleDateString()}
-                delay={i * 0.04}
-              />
+              <div key={alert.id} onClick={() => setSelectedAlert(alert)} className="cursor-pointer">
+                <VisualAlert
+                  level={alert.severity as "critical" | "high" | "medium" | "low"}
+                  messageMr={alert.message}
+                  messageEn={alert.message}
+                  location={alert.subDistrictName + (alert.facilityName ? ` > ${alert.facilityName}` : "")}
+                  tag={alert.disease || undefined}
+                  date={new Date(alert.timestamp).toLocaleDateString()}
+                  delay={i * 0.04}
+                />
+              </div>
             ))}
           </div>
         </TabsContent>
@@ -451,6 +456,179 @@ const CitizenPortal = () => {
           </motion.div>
         </TabsContent>
       </Tabs>
+
+      {/* Facility Detail Dialog */}
+      <Dialog open={selectedFacility !== null} onOpenChange={() => setSelectedFacility(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Hospital className="w-5 h-5" />
+              {selectedFacility?.name}
+            </DialogTitle>
+            <DialogDescription>Complete facility information and services</DialogDescription>
+          </DialogHeader>
+          {selectedFacility && (
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Facility Type</p>
+                  <p className="text-2xl font-bold">{selectedFacility.type}</p>
+                </div>
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Location</p>
+                  <p className="text-lg font-semibold">{selectedFacility.subDistrictName}</p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Bed Availability</h4>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Total Beds:</span>
+                    <span className="font-semibold">{selectedFacility.totalBeds}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Occupied:</span>
+                    <span className="font-semibold text-warning">{selectedFacility.occupiedBeds}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Available:</span>
+                    <span className="font-semibold text-success">{selectedFacility.totalBeds - selectedFacility.occupiedBeds}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Occupancy:</span>
+                    <span className="font-semibold">{selectedFacility.totalBeds > 0 ? Math.round((selectedFacility.occupiedBeds / selectedFacility.totalBeds) * 100) : 0}%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Services Available</h4>
+                <div className="flex flex-wrap gap-2">
+                  {selectedFacility.services.map((service: string) => (
+                    <span key={service} className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+                      {service}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Medicine Stock Status</h4>
+                <div className="space-y-2">
+                  {selectedFacility.medicineStock.map((med: any) => (
+                    <div key={med.name} className="flex items-center justify-between">
+                      <span className="text-sm">{med.name}</span>
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${
+                        med.status === 'OK' ? 'bg-success/15 text-success' :
+                        med.status === 'Low' ? 'bg-warning/15 text-warning' :
+                        'bg-destructive/15 text-destructive'
+                      }`}>
+                        {med.status === 'OK' ? 'Available' : med.status === 'Low' ? 'Low Stock' : 'Out of Stock'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <h4 className="font-semibold text-sm mb-2">Contact Information</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-primary" />
+                    <span>{selectedFacility.contact.phone}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-primary" />
+                    <span>{selectedFacility.contact.timings}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-primary" />
+                    <span>{selectedFacility.address}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Alert Detail Dialog */}
+      <Dialog open={selectedAlert !== null} onOpenChange={() => setSelectedAlert(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MessageSquare className="w-5 h-5" />
+              Alert Details
+            </DialogTitle>
+            <DialogDescription>Complete information about this health alert</DialogDescription>
+          </DialogHeader>
+          {selectedAlert && (
+            <div className="space-y-4 mt-4">
+              <div className={`p-4 rounded-xl border ${
+                selectedAlert.severity === 'critical' ? 'bg-destructive/5 border-destructive/20' :
+                selectedAlert.severity === 'high' ? 'bg-warning/5 border-warning/20' :
+                selectedAlert.severity === 'medium' ? 'bg-primary/5 border-primary/20' :
+                'bg-success/5 border-success/20'
+              }`}>
+                <p className="text-sm text-muted-foreground">Severity Level</p>
+                <p className={`text-2xl font-bold uppercase ${
+                  selectedAlert.severity === 'critical' ? 'text-destructive' :
+                  selectedAlert.severity === 'high' ? 'text-warning' :
+                  selectedAlert.severity === 'medium' ? 'text-primary' :
+                  'text-success'
+                }`}>{selectedAlert.severity}</p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Alert Message</h4>
+                <p className="text-sm">{selectedAlert.message}</p>
+              </div>
+
+              {selectedAlert.disease && (
+                <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                  <p className="text-sm text-muted-foreground">Disease/Condition</p>
+                  <p className="text-xl font-bold text-warning">{selectedAlert.disease}</p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Location</p>
+                  <p className="text-sm font-semibold">{selectedAlert.subDistrictName}</p>
+                  {selectedAlert.facilityName && <p className="text-xs text-muted-foreground mt-1">{selectedAlert.facilityName}</p>}
+                </div>
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Date</p>
+                  <p className="text-sm font-semibold">{new Date(selectedAlert.timestamp).toLocaleDateString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{new Date(selectedAlert.timestamp).toLocaleTimeString()}</p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Recommended Actions</h4>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  {selectedAlert.severity === 'critical' && (
+                    <>
+                      <li className="flex items-start gap-2"><span className="text-destructive">•</span> Seek immediate medical attention</li>
+                      <li className="flex items-start gap-2"><span className="text-destructive">•</span> Follow all safety protocols</li>
+                      <li className="flex items-start gap-2"><span className="text-destructive">•</span> Contact emergency services if needed</li>
+                    </>
+                  )}
+                  {selectedAlert.severity === 'high' && (
+                    <>
+                      <li className="flex items-start gap-2"><span className="text-warning">•</span> Visit nearest health facility for checkup</li>
+                      <li className="flex items-start gap-2"><span className="text-warning">•</span> Take preventive measures</li>
+                    </>
+                  )}
+                  <li className="flex items-start gap-2"><span className="text-primary">•</span> Stay informed about updates</li>
+                  <li className="flex items-start gap-2"><span className="text-primary">•</span> Contact ASHA worker for guidance</li>
+                </ul>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

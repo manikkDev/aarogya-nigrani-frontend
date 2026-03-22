@@ -1,6 +1,6 @@
 import { FALLBACK_ELDERLY_DATA, NCD_MONTHLY_TRENDS } from "@/data/realData";
 import { motion } from "framer-motion";
-import { Activity, AlertCircle, AlertTriangle, CheckCircle2, Heart, Pill, TrendingDown, TrendingUp, UserCheck, Users } from "lucide-react";
+import { Activity, AlertCircle, AlertTriangle, CheckCircle2, Heart, MapPin, Pill, TrendingDown, TrendingUp, UserCheck, Users } from "lucide-react";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
@@ -35,7 +35,7 @@ const RISK_BADGE: Record<string, string> = {
 
 const ElderlyHealth = () => {
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
+  const [selectedDistrict, setSelectedDistrict] = useState<any | null>(null);
   const data = FALLBACK_ELDERLY_DATA;
 
   const totalElderly = data.reduce((s, d) => s + d.total_elderly, 0);
@@ -66,11 +66,6 @@ const ElderlyHealth = () => {
     hypertension: d.hypertension_cases,
     comorbid: d.comorbid_cases,
   }));
-
-  const handleCardClick = (key: string) => {
-    setSelectedCard(key);
-    setIsOpen(true);
-  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -133,7 +128,7 @@ const ElderlyHealth = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06 }}
             className="stat-card cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
-            onClick={() => handleCardClick(s.key)}
+            onClick={() => setSelectedCard(s.key)}
           >
             <div className="flex items-center justify-between">
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{s.label}</p>
@@ -317,7 +312,7 @@ const ElderlyHealth = () => {
             </thead>
             <tbody>
               {data.map((row, i) => (
-                <tr key={i}>
+                <tr key={i} className="cursor-pointer hover:bg-primary/5 transition-colors" onClick={() => setSelectedDistrict(row)}>
                   <td className="text-left font-medium text-foreground">{row.sub_district}</td>
                   <td className="text-right tabular-nums text-muted-foreground">{row.total_elderly.toLocaleString()}</td>
                   <td className="text-right tabular-nums text-warning font-semibold">{row.diabetes_cases.toLocaleString()}</td>
@@ -518,6 +513,90 @@ const ElderlyHealth = () => {
               <p className="text-sm text-muted-foreground">Comorbidity increases risk of cardiovascular events, stroke, kidney disease, and other complications. Requires comprehensive care and regular monitoring.</p>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* District Detail Dialog */}
+      <Dialog open={selectedDistrict !== null} onOpenChange={() => setSelectedDistrict(null)}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MapPin className="w-5 h-5" />
+              {selectedDistrict?.sub_district} - Elderly Health & NCD Details
+            </DialogTitle>
+            <DialogDescription>Complete NCD metrics for elderly population in this sub-district</DialogDescription>
+          </DialogHeader>
+          {selectedDistrict && (
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Total Elderly (60+)</p>
+                  <p className="text-3xl font-bold">{selectedDistrict.total_elderly.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Population aged 60 years and above</p>
+                </div>
+                <div className={`p-4 rounded-xl border ${selectedDistrict.risk_level === 'high' ? 'bg-destructive/5 border-destructive/20' : selectedDistrict.risk_level === 'medium' ? 'bg-warning/5 border-warning/20' : 'bg-success/5 border-success/20'}`}>
+                  <p className="text-sm text-muted-foreground">Risk Level</p>
+                  <p className={`text-3xl font-bold uppercase ${selectedDistrict.risk_level === 'high' ? 'text-destructive' : selectedDistrict.risk_level === 'medium' ? 'text-warning' : 'text-success'}`}>{selectedDistrict.risk_level}</p>
+                  <p className="text-xs text-muted-foreground mt-2">Based on NCD prevalence rates</p>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                  <p className="text-sm text-muted-foreground">Diabetes Cases</p>
+                  <p className="text-2xl font-bold text-warning">{selectedDistrict.diabetes_cases.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Rate: {selectedDistrict.diabetes_rate}%</p>
+                </div>
+                <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                  <p className="text-sm text-muted-foreground">Hypertension</p>
+                  <p className="text-2xl font-bold text-destructive">{selectedDistrict.hypertension_cases.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Rate: {selectedDistrict.hypertension_rate}%</p>
+                </div>
+                <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                  <p className="text-sm text-muted-foreground">Comorbid</p>
+                  <p className="text-2xl font-bold text-destructive">{selectedDistrict.comorbid_cases.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Both conditions</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                  <p className="text-sm text-muted-foreground">On Medication</p>
+                  <p className="text-2xl font-bold text-success">{selectedDistrict.on_medication.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Receiving regular treatment</p>
+                </div>
+                <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                  <p className="text-sm text-muted-foreground">Follow-up Pending</p>
+                  <p className="text-2xl font-bold text-warning">{selectedDistrict.follow_up_pending.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Missed scheduled reviews</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Screening Coverage</p>
+                  <p className="text-2xl font-bold text-primary">{selectedDistrict.screening_coverage}%</p>
+                  <p className="text-xs text-muted-foreground mt-1">NCD screening completion rate</p>
+                </div>
+                <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                  <p className="text-sm text-muted-foreground">Home Visits Needed</p>
+                  <p className="text-2xl font-bold text-destructive">{selectedDistrict.home_visit_needed.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Immobile/bedridden patients</p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Recommended Actions</h4>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  {selectedDistrict.diabetes_rate > 25 && <li className="flex items-start gap-2"><span className="text-warning">•</span> Intensify diabetes screening and management programs</li>}
+                  {selectedDistrict.hypertension_rate > 30 && <li className="flex items-start gap-2"><span className="text-destructive">•</span> Conduct blood pressure monitoring camps</li>}
+                  {selectedDistrict.follow_up_pending > 500 && <li className="flex items-start gap-2"><span className="text-warning">•</span> Schedule follow-up visits for pending patients</li>}
+                  {selectedDistrict.home_visit_needed > 100 && <li className="flex items-start gap-2"><span className="text-destructive">•</span> Deploy ASHA workers for home visits</li>}
+                  {selectedDistrict.screening_coverage < 70 && <li className="flex items-start gap-2"><span className="text-primary">•</span> Expand NCD screening coverage</li>}
+                </ul>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

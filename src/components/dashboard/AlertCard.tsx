@@ -7,6 +7,7 @@ import { formatDistanceToNow } from "date-fns";
 interface AlertCardProps {
   alert: Alert;
   index: number;
+  onClick?: () => void;
 }
 
 const severityConfig = {
@@ -40,7 +41,7 @@ const typeConfig = {
   general: { label: "General", icon: Info }
 };
 
-const AlertCard = ({ alert, index }: AlertCardProps) => {
+const AlertCard = ({ alert, index, onClick }: AlertCardProps) => {
   const config = severityConfig[alert.severity];
   const typeInfo = typeConfig[alert.type];
   const Icon = config.icon;
@@ -48,10 +49,11 @@ const AlertCard = ({ alert, index }: AlertCardProps) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      onClick={onClick}
+      initial={{ opacity: 0, x: -20 }}
+      animate={{ opacity: 1, x: 0 }}
       transition={{ delay: index * 0.05 }}
-      className={`rounded-xl p-4 border ${config.bgColor} border-border/50 hover:shadow-md transition-all`}
+      className={`rounded-xl border p-4 ${config.bgColor} ${config.color} hover:shadow-md transition-all duration-200 ${onClick ? 'cursor-pointer hover:-translate-y-0.5' : ''}`}
     >
       <div className="flex items-start gap-3">
         <div className={`p-2 rounded-lg ${config.color}`}>
