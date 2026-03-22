@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 type AlertLevel = "critical" | "high" | "medium" | "low";
 
 interface AlertAction {
-  labelMr: string;
   labelEn: string;
   icon?: LucideIcon;
   onClick?: () => void;
@@ -16,9 +15,7 @@ interface AlertAction {
 interface VisualAlertProps {
   /** Alert severity */
   level: AlertLevel;
-  /** Plain-language message in Marathi (primary) */
-  messageMr: string;
-  /** Plain-language message in English */
+  /** Plain-language message in English (primary) */
   messageEn: string;
   /** Location info */
   location?: string;
@@ -35,7 +32,7 @@ interface VisualAlertProps {
 
 const LEVEL_STYLES: Record<AlertLevel, {
   bg: string; border: string; iconBg: string; iconColor: string;
-  stripe: string; badge: string; badgeMr: string; badgeEn: string;
+  stripe: string; badge: string; badgeEn: string;
 }> = {
   critical: {
     bg: "bg-red-50 dark:bg-red-500/8",
@@ -44,7 +41,6 @@ const LEVEL_STYLES: Record<AlertLevel, {
     iconColor: "text-red-600 dark:text-red-400",
     stripe: "bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,rgba(239,68,68,0.08)_10px,rgba(239,68,68,0.08)_20px)]",
     badge: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400 border border-red-200 dark:border-red-500/25",
-    badgeMr: "🚨 गंभीर",
     badgeEn: "Critical",
   },
   high: {
@@ -54,7 +50,6 @@ const LEVEL_STYLES: Record<AlertLevel, {
     iconColor: "text-orange-600 dark:text-orange-400",
     stripe: "",
     badge: "bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-400 border border-orange-200 dark:border-orange-500/25",
-    badgeMr: "⚠ उच्च",
     badgeEn: "High",
   },
   medium: {
@@ -64,7 +59,6 @@ const LEVEL_STYLES: Record<AlertLevel, {
     iconColor: "text-amber-600 dark:text-amber-400",
     stripe: "",
     badge: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400 border border-amber-200 dark:border-amber-500/25",
-    badgeMr: "मध्यम",
     badgeEn: "Medium",
   },
   low: {
@@ -74,14 +68,12 @@ const LEVEL_STYLES: Record<AlertLevel, {
     iconColor: "text-emerald-600 dark:text-emerald-400",
     stripe: "",
     badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/25",
-    badgeMr: "सामान्य",
     badgeEn: "Low",
   },
 };
 
 const VisualAlert = ({
   level,
-  messageMr,
   messageEn,
   location,
   tag,
@@ -113,12 +105,11 @@ const VisualAlert = ({
           {/* Content */}
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2 mb-1">
-              <p className="text-lg font-bold text-foreground leading-snug">{messageMr}</p>
+              <p className="text-lg font-bold text-foreground leading-snug">{messageEn}</p>
               <span className={cn("shrink-0 px-2.5 py-1 rounded-full text-xs font-bold", s.badge)}>
-                {s.badgeMr} / {s.badgeEn}
+                {s.badgeEn}
               </span>
             </div>
-            <p className="text-sm text-muted-foreground">{messageEn}</p>
 
             {/* Meta info */}
             <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-muted-foreground">
@@ -149,7 +140,7 @@ const VisualAlert = ({
               const inner = (
                 <>
                   <ActionIcon className="w-4 h-4" />
-                  <span>{action.labelMr} / {action.labelEn}</span>
+                  <span>{action.labelEn}</span>
                 </>
               );
               if (action.href) {

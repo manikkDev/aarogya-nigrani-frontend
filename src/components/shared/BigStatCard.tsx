@@ -9,9 +9,7 @@ type StatusLevel = "good" | "warning" | "critical";
 interface BigStatCardProps {
   /** Large display value (number or formatted string) */
   value: string | number;
-  /** Marathi label */
-  labelMr: string;
-  /** English label */
+  /** Label (English only for admin/asha portals) */
   labelEn: string;
   /** Lucide icon */
   icon: LucideIcon;
@@ -22,7 +20,6 @@ interface BigStatCardProps {
   /** Trend direction */
   trendDirection?: "up" | "down";
   /** Plain-language interpretation shown below */
-  interpretationMr?: string;
   interpretationEn?: string;
   /** Animation delay */
   delay?: number;
@@ -31,14 +28,13 @@ interface BigStatCardProps {
   onClick?: () => void;
 }
 
-const STATUS_STYLES: Record<StatusLevel, { bg: string; border: string; iconBg: string; iconColor: string; badge: string; badgeTextMr: string; badgeTextEn: string }> = {
+const STATUS_STYLES: Record<StatusLevel, { bg: string; border: string; iconBg: string; iconColor: string; badge: string; badgeTextEn: string }> = {
   good: {
     bg: "bg-emerald-50 dark:bg-emerald-500/8",
     border: "border-emerald-200 dark:border-emerald-500/25",
     iconBg: "bg-emerald-100 dark:bg-emerald-500/15",
     iconColor: "text-emerald-600 dark:text-emerald-400",
     badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
-    badgeTextMr: "✓ चांगले",
     badgeTextEn: "Good",
   },
   warning: {
@@ -47,7 +43,6 @@ const STATUS_STYLES: Record<StatusLevel, { bg: string; border: string; iconBg: s
     iconBg: "bg-amber-100 dark:bg-amber-500/15",
     iconColor: "text-amber-600 dark:text-amber-400",
     badge: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400",
-    badgeTextMr: "⚠ लक्ष द्या",
     badgeTextEn: "Needs Attention",
   },
   critical: {
@@ -56,20 +51,17 @@ const STATUS_STYLES: Record<StatusLevel, { bg: string; border: string; iconBg: s
     iconBg: "bg-red-100 dark:bg-red-500/15",
     iconColor: "text-red-600 dark:text-red-400",
     badge: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400",
-    badgeTextMr: "🚨 तातडीचे",
     badgeTextEn: "Urgent",
   },
 };
 
 const BigStatCard = ({
   value,
-  labelMr,
   labelEn,
   icon: Icon,
   status,
   trend,
   trendDirection,
-  interpretationMr,
   interpretationEn,
   delay = 0,
   className,
@@ -95,13 +87,13 @@ const BigStatCard = ({
           <Icon className={cn("w-8 h-8", s.iconColor)} />
         </div>
         <span className={cn("px-2.5 py-1 rounded-full text-xs font-bold", s.badge)}>
-          {s.badgeTextMr} / {s.badgeTextEn}
+          {s.badgeTextEn}
         </span>
       </div>
 
       <p className="mt-3 text-5xl font-display font-black tabular-nums leading-none">{value}</p>
 
-      <BilingualText mr={labelMr} en={labelEn} size="md" className="mt-2" />
+      <p className="mt-2 text-sm font-semibold text-muted-foreground">{labelEn}</p>
 
       {trend && (
         <div className={cn(
@@ -113,9 +105,9 @@ const BigStatCard = ({
         </div>
       )}
 
-      {interpretationMr && (
+      {interpretationEn && (
         <div className="mt-3 pt-3 border-t border-current/10">
-          <BilingualText mr={interpretationMr} en={interpretationEn || ""} size="sm" />
+          <p className="text-xs text-muted-foreground">{interpretationEn}</p>
         </div>
       )}
     </motion.div>

@@ -62,29 +62,28 @@ const ASHADashboard = () => {
           <Users className="w-7 h-7 text-white" />
         </div>
         <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight">आशा कार्यकर्ती डॅशबोर्ड</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight">ASHA Worker Dashboard</h1>
           <p className="text-lg text-muted-foreground font-medium">ASHA Worker Dashboard</p>
-          <p className="text-sm text-muted-foreground">घरभेटी, नोंदणी आणि डेटा एन्ट्री / Home visits, registration & data entry</p>
+          <p className="text-sm text-muted-foreground">Home visits, registration & data entry</p>
         </div>
       </motion.div>
 
       {/* Stat Cards — Large, Touch-Friendly */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { labelMr: "आजच्या भेटी", labelEn: "Today's Visits", value: todayTasks.length, icon: ClipboardList, color: "text-primary", bg: "bg-primary/10" },
-          { labelMr: "पूर्ण झाले", labelEn: "Completed", value: visitedIds.size + 12, icon: CheckCircle2, color: "text-success", bg: "bg-success/10" },
-          { labelMr: "उच्च प्राधान्य", labelEn: "High Priority", value: highPriority.length, icon: AlertCircle, color: "text-destructive", bg: "bg-destructive/10" },
-          { labelMr: "पाठपुरावा बाकी", labelEn: "Follow-ups", value: Math.max(0, 5 - visitedIds.size), icon: Calendar, color: "text-warning", bg: "bg-warning/10" },
+          { label: "Today's Visits", value: todayTasks.length, icon: ClipboardList, color: "text-primary", bg: "bg-primary/10" },
+          { label: "Completed", value: visitedIds.size + 12, icon: CheckCircle2, color: "text-success", bg: "bg-success/10" },
+          { label: "High Priority", value: highPriority.length, icon: AlertCircle, color: "text-destructive", bg: "bg-destructive/10" },
+          { label: "Follow-ups", value: Math.max(0, 5 - visitedIds.size), icon: Calendar, color: "text-warning", bg: "bg-warning/10" },
         ].map((s, i) => (
-          <motion.div key={s.labelEn} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card">
+          <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card">
             <div className="flex items-center gap-3">
               <div className={`w-12 h-12 rounded-xl ${s.bg} flex items-center justify-center`}>
                 <s.icon className={`w-6 h-6 ${s.color}`} />
               </div>
               <div>
                 <p className="text-3xl font-display font-bold">{s.value}</p>
-                <p className="text-sm font-semibold">{s.labelMr}</p>
-                <p className="text-[11px] text-muted-foreground">{s.labelEn}</p>
+                <p className="text-sm font-semibold">{s.label}</p>
               </div>
             </div>
           </motion.div>
@@ -94,8 +93,8 @@ const ASHADashboard = () => {
       {/* Quick Data Entry — Big Buttons */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="chart-card">
         <div className="chart-card-header">
-          <div className="chart-card-title"><Plus className="icon" /><h3>डेटा एन्ट्री / Quick Data Entry</h3></div>
-          <p className="text-sm text-muted-foreground">फॉर्म उघडण्यासाठी बटणावर टॅप करा / Tap button to open form</p>
+          <div className="chart-card-title"><Plus className="icon" /><h3>Quick Data Entry</h3></div>
+          <p className="text-sm text-muted-foreground">Tap button to open form</p>
         </div>
         <div className="space-y-3">
 
@@ -110,7 +109,7 @@ const ASHADashboard = () => {
                   <User className="w-7 h-7 text-primary" />
                 </div>
                 <div>
-                  <p className="font-bold text-base">नवीन लाभार्थी नोंदणी</p>
+                  <p className="font-bold text-base">Register New Beneficiary</p>
                   <p className="text-sm text-muted-foreground">Register New Beneficiary</p>
                 </div>
               </div>
@@ -121,24 +120,24 @@ const ASHADashboard = () => {
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}>
                   <form onSubmit={handleSubmitBeneficiary} className="p-4 pt-0 border-t border-border/30 space-y-3 bg-muted/20">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3">
-                      <div><label className={labelCls}>पूर्ण नाव / Full Name *</label><input required className={inputCls} placeholder="उदा. सुनिता पाटील" value={benefForm.name} onChange={e => setBenefForm(p => ({...p, name: e.target.value}))} /></div>
-                      <div><label className={labelCls}>वय / Age *</label><input required type="number" min="0" max="120" className={inputCls} placeholder="वय वर्षात / Age in years" value={benefForm.age} onChange={e => setBenefForm(p => ({...p, age: e.target.value}))} /></div>
-                      <div><label className={labelCls}>उपजिल्हा / Sub-district *</label>
+                      <div><label className={labelCls}>Full Name *</label><input required className={inputCls} placeholder="e.g. Sunita Patil" value={benefForm.name} onChange={e => setBenefForm(p => ({...p, name: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Age *</label><input required type="number" min="0" max="120" className={inputCls} placeholder="Age in years" value={benefForm.age} onChange={e => setBenefForm(p => ({...p, age: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Sub-district *</label>
                         <select required className={selectCls} value={benefForm.sub_district} onChange={e => setBenefForm(p => ({...p, sub_district: e.target.value}))}>
                           <option value="">Select sub-district</option>
                           {SUB_DISTRICT_NAMES.map(n => <option key={n} value={n}>{n}</option>)}
                         </select>
                       </div>
-                      <div><label className={labelCls}>मोबाईल नंबर / Mobile Number</label><input className={inputCls} placeholder="+91 XXXXX XXXXX" value={benefForm.phone} onChange={e => setBenefForm(p => ({...p, phone: e.target.value}))} /></div>
-                      <div className="md:col-span-2"><label className={labelCls}>पत्ता / Address / Locality</label><input className={inputCls} placeholder="वॉर्ड / झोपडपट्टी / कॉलनी नाव" value={benefForm.address} onChange={e => setBenefForm(p => ({...p, address: e.target.value}))} /></div>
-                      <div><label className={labelCls}>5 वर्षांखालील मुले / Children under 5</label><input type="number" min="0" className={inputCls} value={benefForm.children_under5} onChange={e => setBenefForm(p => ({...p, children_under5: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Mobile Number</label><input className={inputCls} placeholder="+91 XXXXX XXXXX" value={benefForm.phone} onChange={e => setBenefForm(p => ({...p, phone: e.target.value}))} /></div>
+                      <div className="md:col-span-2"><label className={labelCls}>Address / Locality</label><input className={inputCls} placeholder="Ward / Slum / Colony name" value={benefForm.address} onChange={e => setBenefForm(p => ({...p, address: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Children under 5</label><input type="number" min="0" className={inputCls} value={benefForm.children_under5} onChange={e => setBenefForm(p => ({...p, children_under5: e.target.value}))} /></div>
                       <div className="flex items-center gap-3 pt-5">
                         <input type="checkbox" id="pregnant" checked={benefForm.pregnant} onChange={e => setBenefForm(p => ({...p, pregnant: e.target.checked}))} className="w-4 h-4 rounded" />
-                        <label htmlFor="pregnant" className="text-sm cursor-pointer">गरोदर महिला / Pregnant woman / expecting mother</label>
+                        <label htmlFor="pregnant" className="text-sm cursor-pointer">Pregnant woman / expecting mother</label>
                       </div>
                     </div>
                     <div>
-                      <label className={labelCls}>पात्र योजना निवडा / Eligible Schemes (select all that apply)</label>
+                      <label className={labelCls}>Eligible Schemes (select all that apply)</label>
                       <div className="flex flex-wrap gap-2 mt-1">
                         {SCHEMES.map(s => (
                           <button type="button" key={s}
@@ -151,8 +150,8 @@ const ASHADashboard = () => {
                       </div>
                     </div>
                     <div className="flex gap-2 pt-1">
-                      <button type="submit" className="px-6 py-3 rounded-xl gradient-primary text-white text-sm font-bold min-h-[48px]">✓ नोंदणी करा / Register Beneficiary</button>
-                      <button type="button" onClick={() => setActiveForm(null)} className="px-5 py-3 rounded-xl border border-border text-sm min-h-[48px]">रद्द / Cancel</button>
+                      <button type="submit" className="px-6 py-3 rounded-xl gradient-primary text-white text-sm font-bold min-h-[48px]">Register Beneficiary</button>
+                      <button type="button" onClick={() => setActiveForm(null)} className="px-5 py-3 rounded-xl border border-border text-sm min-h-[48px]">Cancel</button>
                     </div>
                   </form>
                 </motion.div>
@@ -171,7 +170,7 @@ const ASHADashboard = () => {
                   <Syringe className="w-7 h-7 text-success" />
                 </div>
                 <div>
-                  <p className="font-bold text-base">लसीकरण नोंद</p>
+                  <p className="font-bold text-base">Record Vaccination</p>
                   <p className="text-sm text-muted-foreground">Record Vaccination</p>
                 </div>
               </div>
@@ -182,27 +181,27 @@ const ASHADashboard = () => {
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}>
                   <form onSubmit={handleSubmitVaccination} className="p-4 pt-0 border-t border-border/30 space-y-3 bg-muted/20">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3">
-                      <div><label className={labelCls}>मुलाचे नाव / Child's Name *</label><input required className={inputCls} placeholder="पूर्ण नाव" value={vacForm.child_name} onChange={e => setVacForm(p => ({...p, child_name: e.target.value}))} /></div>
-                      <div><label className={labelCls}>वय (महिने) / Age (months) *</label><input required type="number" min="0" max="216" className={inputCls} placeholder="उदा. 9" value={vacForm.age_months} onChange={e => setVacForm(p => ({...p, age_months: e.target.value}))} /></div>
-                      <div><label className={labelCls}>पालक / आई-वडिलांचे नाव / Parent Name *</label><input required className={inputCls} placeholder="आई / वडिलांचे नाव" value={vacForm.parent_name} onChange={e => setVacForm(p => ({...p, parent_name: e.target.value}))} /></div>
-                      <div><label className={labelCls}>उपजिल्हा / Sub-district *</label>
+                      <div><label className={labelCls}>Child's Name *</label><input required className={inputCls} placeholder="Full name" value={vacForm.child_name} onChange={e => setVacForm(p => ({...p, child_name: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Age (months) *</label><input required type="number" min="0" max="216" className={inputCls} placeholder="e.g. 9" value={vacForm.age_months} onChange={e => setVacForm(p => ({...p, age_months: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Parent Name *</label><input required className={inputCls} placeholder="Mother / Father name" value={vacForm.parent_name} onChange={e => setVacForm(p => ({...p, parent_name: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Sub-district *</label>
                         <select required className={selectCls} value={vacForm.sub_district} onChange={e => setVacForm(p => ({...p, sub_district: e.target.value}))}>
                           <option value="">Select sub-district</option>
                           {SUB_DISTRICT_NAMES.map(n => <option key={n} value={n}>{n}</option>)}
                         </select>
                       </div>
-                      <div><label className={labelCls}>लस / Vaccine Administered *</label>
+                      <div><label className={labelCls}>Vaccine Administered *</label>
                         <select required className={selectCls} value={vacForm.vaccine} onChange={e => setVacForm(p => ({...p, vaccine: e.target.value}))}>
                           <option value="">Select vaccine</option>
                           {VACCINES.map(v => <option key={v} value={v}>{v}</option>)}
                         </select>
                       </div>
-                      <div><label className={labelCls}>लसीकरण तारीख / Date of Vaccination *</label><input required type="date" className={inputCls} value={vacForm.date} onChange={e => setVacForm(p => ({...p, date: e.target.value}))} /></div>
-                      <div className="md:col-span-2"><label className={labelCls}>सुविधा / AWC नाव / Facility Name</label><input className={inputCls} placeholder="उदा. PHC Akkalkot" value={vacForm.facility} onChange={e => setVacForm(p => ({...p, facility: e.target.value}))} /></div>
+                      <div><label className={labelCls}>Date of Vaccination *</label><input required type="date" className={inputCls} value={vacForm.date} onChange={e => setVacForm(p => ({...p, date: e.target.value}))} /></div>
+                      <div className="md:col-span-2"><label className={labelCls}>Facility Name</label><input className={inputCls} placeholder="e.g. PHC Akkalkot" value={vacForm.facility} onChange={e => setVacForm(p => ({...p, facility: e.target.value}))} /></div>
                     </div>
                     <div className="flex gap-2 pt-1">
-                      <button type="submit" className="px-6 py-3 rounded-xl gradient-primary text-white text-sm font-bold min-h-[48px]">✓ लसीकरण जतन करा / Save Vaccination</button>
-                      <button type="button" onClick={() => setActiveForm(null)} className="px-5 py-3 rounded-xl border border-border text-sm min-h-[48px]">रद्द / Cancel</button>
+                      <button type="submit" className="px-6 py-3 rounded-xl gradient-primary text-white text-sm font-bold min-h-[48px]">Save Vaccination</button>
+                      <button type="button" onClick={() => setActiveForm(null)} className="px-5 py-3 rounded-xl border border-border text-sm min-h-[48px]">Cancel</button>
                     </div>
                   </form>
                 </motion.div>
@@ -221,7 +220,7 @@ const ASHADashboard = () => {
                   <AlertCircle className="w-7 h-7 text-warning" />
                 </div>
                 <div>
-                  <p className="font-bold text-base">आरोग्य / स्वच्छता तक्रार</p>
+                  <p className="font-bold text-base">Report Health / Sanitation Issue</p>
                   <p className="text-sm text-muted-foreground">Report Health / Sanitation Issue</p>
                 </div>
               </div>
@@ -270,8 +269,8 @@ const ASHADashboard = () => {
       {/* Priority Visit List */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="chart-card">
         <div className="chart-card-header">
-          <div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>आजच्या प्राधान्य भेटी / Today's Priority Visits</h3></div>
-          <span className="text-sm font-semibold text-muted-foreground">{visitedIds.size}/{todayTasks.length} पूर्ण</span>
+          <div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>Today's Priority Visits</h3></div>
+          <span className="text-sm font-semibold text-muted-foreground">{visitedIds.size}/{todayTasks.length} completed</span>
         </div>
         <div className="space-y-3">
           {todayTasks.map((task, i) => {
@@ -290,10 +289,10 @@ const ASHADashboard = () => {
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <User className="w-5 h-5 text-muted-foreground" />
-                      <span className={`font-bold text-base ${done ? "line-through text-muted-foreground" : ""}`}>कुटुंब / Household #{task.household_id}</span>
+                      <span className={`font-bold text-base ${done ? "line-through text-muted-foreground" : ""}`}>Household #{task.household_id}</span>
                       <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                         task.vulnerability_score > 80 ? "bg-red-500/15 text-red-400" : "bg-orange-500/15 text-orange-400"
-                      }`}>{task.vulnerability_score > 80 ? "उच्च धोका" : "मध्यम"} ({task.vulnerability_score.toFixed(0)})</span>
+                      }`}>{task.vulnerability_score > 80 ? "High Risk" : "Medium"} ({task.vulnerability_score.toFixed(0)})</span>
                     </div>
                     <div className="flex items-center gap-1.5 text-sm text-muted-foreground mb-2">
                       <MapPin className="w-4 h-4" />{task.sub_district}
@@ -312,7 +311,7 @@ const ASHADashboard = () => {
                         : "gradient-primary text-white shadow-glow"
                     }`}
                   >
-                    {done ? "✓ पूर्ण / Done" : "पूर्ण करा / Complete"}
+                    {done ? "Done" : "Complete"}
                   </button>
                 </div>
               </motion.div>
@@ -324,7 +323,7 @@ const ASHADashboard = () => {
       {/* Bottom Row: Contacts + Performance */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><Phone className="icon" /><h3>आपत्कालीन संपर्क / Emergency Contacts</h3></div></div>
+          <div className="chart-card-header"><div className="chart-card-title"><Phone className="icon" /><h3>Emergency Contacts</h3></div></div>
           <div className="space-y-2.5">
             {[
               { role: "Health Officer (SMC)", name: "Dr. Arunati Harakar", phone: "+91 98765 43210", type: "officer" },
@@ -346,7 +345,7 @@ const ASHADashboard = () => {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><CheckCircle2 className="icon text-success" /><h3>मासिक कामगिरी / Monthly Performance</h3></div></div>
+          <div className="chart-card-header"><div className="chart-card-title"><CheckCircle2 className="icon text-success" /><h3>Monthly Performance</h3></div></div>
           <div className="space-y-4">
             {[
               { label: "Households Visited", value: 156 + visitedIds.size, target: 200, gradient: "from-emerald-500 to-emerald-600" },

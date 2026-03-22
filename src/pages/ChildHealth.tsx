@@ -88,18 +88,18 @@ const ChildHealth = () => {
           <Baby className="w-6 h-6 text-white" />
         </div>
         <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight">बाल आरोग्य</h1>
+          <h1 className="text-3xl font-display font-bold tracking-tight">Child Health</h1>
           <p className="text-lg text-muted-foreground font-medium">Child Health</p>
-          <p className="text-muted-foreground text-sm">वाढ ट्रॅकिंग • पोषण निरीक्षण • लसीकरण नोंदी / Growth tracking • Nutrition monitoring • Vaccination records</p>
+          <p className="text-muted-foreground text-sm">Growth tracking • Nutrition monitoring • Vaccination records</p>
         </div>
       </motion.div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "मुले निरीक्षणात / Monitored", value: totalChildren.toLocaleString(), icon: Users, color: "text-primary", sub: "5 वर्षाखालील / Under 5 years", key: 'monitored' },
-          { label: "कुपोषित / Malnourished", value: (severelyMalnourished + moderatelyMalnourished).toLocaleString(), icon: AlertCircle, color: "text-destructive", sub: totalChildren > 0 ? `एकूणच्या ${((severelyMalnourished + moderatelyMalnourished) / totalChildren * 100).toFixed(1)}%` : "0%", key: 'malnourished' },
-          { label: "पूर्ण लसीकरण / Fully Immunized", value: fullyImmunized.toLocaleString(), icon: Shield, color: "text-success", sub: `${immunizationRate}% कव्हरेज`, key: 'immunized' },
-          { label: "गंभीर प्रकरणे / Severe Cases", value: severelyMalnourished.toLocaleString(), icon: Activity, color: "text-warning", sub: "हस्तक्षेप आवश्यक / Require intervention", key: 'severe' },
+          { label: "Monitored", value: totalChildren.toLocaleString(), icon: Users, color: "text-primary", sub: "Under 5 years", key: 'monitored' },
+          { label: "Malnourished", value: (severelyMalnourished + moderatelyMalnourished).toLocaleString(), icon: AlertCircle, color: "text-destructive", sub: totalChildren > 0 ? `${((severelyMalnourished + moderatelyMalnourished) / totalChildren * 100).toFixed(1)}%` : "0%", key: 'malnourished' },
+          { label: "Fully Immunized", value: fullyImmunized.toLocaleString(), icon: Shield, color: "text-success", sub: `${immunizationRate}% Coverage`, key: 'immunized' },
+          { label: "Severe Cases", value: severelyMalnourished.toLocaleString(), icon: Activity, color: "text-warning", sub: "Require intervention", key: 'severe' },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-200" onClick={() => setSelectedCard(s.key)}>
             <div className="flex items-center justify-between">
@@ -114,7 +114,7 @@ const ChildHealth = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><Heart className="icon text-destructive" /><h3>पोषण स्थिती / Nutrition Status</h3></div></div>
+          <div className="chart-card-header"><div className="chart-card-title"><Heart className="icon text-destructive" /><h3>Nutrition Status</h3></div></div>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie 
@@ -133,11 +133,11 @@ const ChildHealth = () => {
               <Tooltip />
             </PieChart>
           </ResponsiveContainer>
-          <p className="text-xs text-muted-foreground mt-2 text-center">🔴 लाल = गंभीर कुपोषण | 🟡 पिवळा = मध्यम | 🟢 हिरवा = सामान्य / Red = severe | Yellow = moderate | Green = normal</p>
+          <p className="text-xs text-muted-foreground mt-2 text-center">Red = severe | Yellow = moderate | Green = normal</p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="chart-card">
-          <div className="chart-card-header"><div className="chart-card-title"><TrendingUp className="icon" /><h3>वयोगट विश्लेषण / Age Group Analysis</h3></div></div>
+          <div className="chart-card-header"><div className="chart-card-title"><TrendingUp className="icon" /><h3>Age Group Analysis</h3></div></div>
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={ageGroupData}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
@@ -154,7 +154,7 @@ const ChildHealth = () => {
       </div>
 
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="chart-card">
-        <div className="chart-card-header"><div className="chart-card-title"><Users className="icon" /><h3>उपजिल्हा कामगिरी / Sub-district Performance</h3></div></div>
+        <div className="chart-card-header"><div className="chart-card-title"><Users className="icon" /><h3>Sub-district Performance</h3></div></div>
         <ResponsiveContainer width="100%" height={380}>
           <BarChart data={performanceData}>
             <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
@@ -170,7 +170,7 @@ const ChildHealth = () => {
       </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="chart-card">
-        <div className="chart-card-header"><div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>उपजिल्हा आरोग्य मापदंड / Sub-district Health Metrics</h3></div></div>
+        <div className="chart-card-header"><div className="chart-card-title"><AlertCircle className="icon text-destructive" /><h3>Sub-district Health Metrics</h3></div></div>
         <div className="overflow-x-auto">
           <table className="premium-table w-full table-fixed">
             <colgroup>
@@ -219,7 +219,7 @@ const ChildHealth = () => {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Users className="w-5 h-5" />Children Monitored Details</DialogTitle>
-            <DialogDescription>मुले निरीक्षणात तपशील / Children under 5 years monitoring</DialogDescription>
+            <DialogDescription>Children under 5 years monitoring</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
@@ -249,7 +249,7 @@ const ChildHealth = () => {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><AlertCircle className="w-5 h-5" />Malnutrition Details</DialogTitle>
-            <DialogDescription>कुपोषण तपशील / Malnutrition breakdown and intervention needs</DialogDescription>
+            <DialogDescription>Malnutrition breakdown and intervention needs</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="grid grid-cols-3 gap-4">
@@ -288,7 +288,7 @@ const ChildHealth = () => {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Shield className="w-5 h-5" />Immunization Coverage</DialogTitle>
-            <DialogDescription>लसीकरण कव्हरेज / Vaccination coverage details</DialogDescription>
+            <DialogDescription>Vaccination coverage details</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="grid grid-cols-2 gap-4">
@@ -321,7 +321,7 @@ const ChildHealth = () => {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Activity className="w-5 h-5" />Severe Malnutrition Cases</DialogTitle>
-            <DialogDescription>गंभीर कुपोषण / Severe cases requiring immediate intervention</DialogDescription>
+            <DialogDescription>Severe cases requiring immediate intervention</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
