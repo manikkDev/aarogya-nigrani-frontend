@@ -1,4 +1,5 @@
 // Real data from HMIS datasets for Solapur District
+// Last updated: 2026-03-22 16:41 - Fixed nutrition and immunization data generation with seeded random
 import type { SubDistrict, HealthFacility, DiseaseData, Alert, FacilityPerformance, DashboardStats, HMISIndicator } from "../types/health";
 
 // Sub-Districts of Solapur with real coordinates and data
