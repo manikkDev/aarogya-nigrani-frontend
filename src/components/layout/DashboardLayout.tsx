@@ -7,7 +7,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
-import LanguageDropdown from "@/components/citizen/LanguageDropdown";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Baby,
@@ -208,13 +207,6 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
         ))}
       </nav>
 
-      {/* ── Language selector (admin/staff only) ── */}
-      {(role === "admin" || role === "staff") && (
-        <div className="px-3 pb-3 shrink-0">
-          <LanguageDropdown />
-        </div>
-      )}
-
       {/* ── User profile ── */}
       <div className="border-t border-white/[0.08] p-3 shrink-0">
         <DropdownMenu>
@@ -340,7 +332,6 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
             <span className="font-display font-bold text-sm">Aarogya Nigrani</span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            {(role === "admin" || role === "staff") && <LanguageDropdown />}
             <span className="text-[10px] px-2 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/20 font-medium">
               {roleLabels[role] || role}
             </span>
