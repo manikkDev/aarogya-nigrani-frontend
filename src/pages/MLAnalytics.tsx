@@ -68,13 +68,11 @@ const Card = ({
 const SectionTitle = ({
   icon: Icon,
   title,
-  titleMr,
   subtitle,
   summary,
 }: {
   icon: React.ElementType;
   title: string;
-  titleMr?: string;
   subtitle?: string;
   summary?: string;
 }) => (
@@ -84,8 +82,7 @@ const SectionTitle = ({
         <Icon className="w-6 h-6 text-white" />
       </div>
       <div>
-        {titleMr && <h2 className="text-lg font-bold">{titleMr}</h2>}
-        <h2 className={`${titleMr ? 'text-sm text-muted-foreground' : 'text-lg font-semibold'}`}>{title}</h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         {subtitle && (
           <p className="text-xs text-muted-foreground">{subtitle}</p>
         )}
@@ -93,7 +90,7 @@ const SectionTitle = ({
     </div>
     {summary && (
       <div className="rounded-xl bg-primary/5 border border-primary/15 p-3 text-sm">
-        <span className="font-semibold text-primary">सारांश / Summary:</span> {summary}
+        <span className="font-semibold text-primary">Summary:</span> {summary}
       </div>
     )}
   </div>
@@ -149,16 +146,15 @@ const OutbreakSection = () => {
       <SectionTitle
         icon={Bug}
         title="Outbreak Prediction"
-        titleMr="रोग उद्रेक अंदाज"
         subtitle="AI-powered disease prediction"
         summary={`${chartData.filter(d => d.probability > 50).length} diseases have HIGH outbreak risk. ${chartData.length > 0 ? `Most at-risk: ${chartData.sort((a,b) => b.probability - a.probability)[0]?.name}` : ''}`}
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <p className="text-sm font-semibold mb-2">
-            रोग उद्रेक शक्यता / Disease Risk Level
+            Disease Risk Level
           </p>
-          <p className="text-xs text-muted-foreground mb-2">उंच बार = जास्त धोका / Taller bar = Higher risk</p>
+          <p className="text-xs text-muted-foreground mb-2">Taller bar = Higher risk</p>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
@@ -175,9 +171,9 @@ const OutbreakSection = () => {
         </div>
         <div>
           <p className="text-sm font-semibold mb-2">
-            उपजिल्हा धोका पातळी / Area-wise Risk
+            Area-wise Risk
           </p>
-          <p className="text-xs text-muted-foreground mb-2">लाल = तात्काळ कार्यवाही / Red = Urgent action needed</p>
+          <p className="text-xs text-muted-foreground mb-2">Red = Urgent action needed</p>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={riskChart} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
@@ -232,16 +228,15 @@ const RiskSection = () => {
       <SectionTitle
         icon={ShieldAlert}
         title="Ward Risk Scores"
-        titleMr="वार्ड धोका स्कोअर"
         subtitle="AI risk analysis by area"
         summary={`${chartData.filter(d => d.risk > 70).length} areas are HIGH RISK (red). ${chartData.filter(d => d.risk <= 40).length} areas are SAFE (green). Focus resources on red areas.`}
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <p className="text-sm font-semibold mb-2">
-            क्षेत्रनिहाय धोका / Area Risk Level
+            Area Risk Level
           </p>
-          <p className="text-xs text-muted-foreground mb-2">🔴 लाल = उच्च धोका | 🟡 पिवळा = मध्यम | 🟢 हिरवा = सुरक्षित</p>
+          <p className="text-xs text-muted-foreground mb-2">Red = High risk | Yellow = Medium | Green = Safe</p>
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
@@ -273,9 +268,9 @@ const RiskSection = () => {
         </div>
         <div>
           <p className="text-sm font-semibold mb-2">
-            हॉटस्पॉट क्लस्टर / Disease Hotspots
+            Disease Hotspots
           </p>
-          <p className="text-xs text-muted-foreground mb-2">मोठा भाग = अधिक प्रभावित / Larger section = More affected</p>
+          <p className="text-xs text-muted-foreground mb-2">Larger section = More affected</p>
           {clusterPie.length > 0 ? (
             <ResponsiveContainer width="100%" height={260}>
               <PieChart>
@@ -332,7 +327,6 @@ const MalnutritionSection = () => {
       <SectionTitle
         icon={Baby}
         title="Malnutrition Risk"
-        titleMr="कुपोषण धोका"
         subtitle="AI child nutrition analysis"
         summary={`${chartData.filter(d => d.risk > 60).length} areas have SEVERE malnutrition risk. ${chartData.filter(d => d.risk <= 35).length} areas are in good condition. Send nutrition kits to high-risk areas.`}
       />
@@ -399,16 +393,15 @@ const AnomalySection = () => {
       <SectionTitle
         icon={AlertTriangle}
         title="Anomaly Detection"
-        titleMr="असामान्य घटना शोध"
         subtitle="AI finds unusual health patterns"
         summary={`Found ${Number(summary.critical ?? 0)} CRITICAL and ${Number(summary.high ?? 0)} HIGH priority unusual events. These need immediate investigation.`}
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <p className="text-sm font-semibold mb-2">
-            गंभीरता वितरण / Severity Breakdown
+            Severity Breakdown
           </p>
-          <p className="text-xs text-muted-foreground mb-2">🔴 गंभीर | 🟠 उच्च | 🔵 मध्यम | 🟢 कमी</p>
+          <p className="text-xs text-muted-foreground mb-2">Red = Critical | Orange = High | Blue = Medium | Green = Low</p>
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>
               <Pie
@@ -429,7 +422,7 @@ const AnomalySection = () => {
         </div>
         <div>
           <p className="text-sm font-semibold mb-2">
-            मुख्य असामान्य घटना / Key Issues ({anomalies.length} total)
+            Key Issues ({anomalies.length} total)
           </p>
           <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
             {anomalies.slice(0, 8).map((a, i) => (
@@ -494,7 +487,6 @@ const SchemeSection = () => {
       <SectionTitle
         icon={Shield}
         title="Scheme Monitoring"
-        titleMr="योजना निरीक्षण"
         subtitle="Government scheme progress tracking"
         summary={`${chartData.filter(d => d.status === 'on_track').length} schemes ON TRACK (green). ${chartData.filter(d => d.status !== 'on_track').length} schemes NEED ATTENTION (yellow/red). Review underperforming schemes.`}
       />
@@ -560,8 +552,7 @@ const AIAdvisorSection = () => {
       <SectionTitle
         icon={Brain}
         title="AI Health Advisor"
-        titleMr="AI आरोग्य सल्लागार"
-        subtitle="Ask any health question in English or Marathi"
+        subtitle="Ask any health question in English"
       />
       <form onSubmit={handleSubmit} className="flex gap-2 mb-4">
         <input
@@ -609,21 +600,21 @@ const MLAnalytics = () => (
       </div>
       <div>
         <h1 className="text-3xl font-display font-bold tracking-tight">
-          AI आरोग्य विश्लेषण
+          ML Analytics
         </h1>
         <p className="text-lg text-muted-foreground font-medium">
-          ML Analytics — AI Health Intelligence
+          AI Health Intelligence
         </p>
         <p className="text-sm text-muted-foreground">
-          सोलापूर जिल्ह्यासाठी AI-आधारित आरोग्य अंदाज / AI-powered health predictions for Solapur
+          AI-powered health predictions for Solapur
         </p>
       </div>
     </motion.div>
 
     {/* Quick Summary Strip */}
     <div className="rounded-2xl border-2 border-primary/20 bg-primary/5 p-4">
-      <p className="text-sm font-semibold text-center">📊 हे पृष्ठ AI वापरून रोग, धोका आणि योजना यांचे विश्लेषण दर्शवते / This page shows AI analysis of diseases, risks & schemes</p>
-      <p className="text-xs text-muted-foreground text-center mt-1">🔴 लाल = धोका | 🟡 पिवळा = सावध | 🟢 हिरवा = सुरक्षित — प्रत्येक चार्टखाली सारांश वाचा / Read summary below each chart</p>
+      <p className="text-sm font-semibold text-center">This page shows AI analysis of diseases, risks & schemes</p>
+      <p className="text-xs text-muted-foreground text-center mt-1">Red = Danger | Yellow = Caution | Green = Safe — Read summary below each chart</p>
     </div>
 
     <OutbreakSection />
