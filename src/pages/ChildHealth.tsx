@@ -5,10 +5,14 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Activity, AlertCircle, Baby, Heart, Shield, TrendingUp, Users } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const COLORS = { severe: "hsl(0, 84%, 60%)", moderate: "hsl(38, 92%, 50%)", normal: "hsl(152, 60%, 36%)", primary: "hsl(230, 70%, 52%)" };
 
 const ChildHealth = () => {
+  const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  
   const { data: nutritionData, isLoading: nutritionLoading, isError: nutritionError, refetch: refetchNutrition } = useQuery({ queryKey: ["nutrition-data"], queryFn: () => api.nutritionData() });
   const { data: immunizationData, isLoading: immunizationLoading, isError: immunizationError, refetch: refetchImmunization } = useQuery({ queryKey: ["immunization-records"], queryFn: () => api.immunizationRecords() });
 
@@ -91,12 +95,12 @@ const ChildHealth = () => {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "मुले निरीक्षणात / Monitored", value: totalChildren.toLocaleString(), icon: Users, color: "text-primary", sub: "5 वर्षाखालील / Under 5 years" },
-          { label: "कुपोषित / Malnourished", value: (severelyMalnourished + moderatelyMalnourished).toLocaleString(), icon: AlertCircle, color: "text-destructive", sub: totalChildren > 0 ? `एकूणच्या ${((severelyMalnourished + moderatelyMalnourished) / totalChildren * 100).toFixed(1)}%` : "0%" },
-          { label: "पूर्ण लसीकरण / Fully Immunized", value: fullyImmunized.toLocaleString(), icon: Shield, color: "text-success", sub: `${immunizationRate}% कव्हरेज` },
-          { label: "गंभीर प्रकरणे / Severe Cases", value: severelyMalnourished.toLocaleString(), icon: Activity, color: "text-warning", sub: "हस्तक्षेप आवश्यक / Require intervention" },
+          { label: "मुले निरीक्षणात / Monitored", value: totalChildren.toLocaleString(), icon: Users, color: "text-primary", sub: "5 वर्षाखालील / Under 5 years", key: 'monitored' },
+          { label: "कुपोषित / Malnourished", value: (severelyMalnourished + moderatelyMalnourished).toLocaleString(), icon: AlertCircle, color: "text-destructive", sub: totalChildren > 0 ? `एकूणच्या ${((severelyMalnourished + moderatelyMalnourished) / totalChildren * 100).toFixed(1)}%` : "0%", key: 'malnourished' },
+          { label: "पूर्ण लसीकरण / Fully Immunized", value: fullyImmunized.toLocaleString(), icon: Shield, color: "text-success", sub: `${immunizationRate}% कव्हरेज`, key: 'immunized' },
+          { label: "गंभीर प्रकरणे / Severe Cases", value: severelyMalnourished.toLocaleString(), icon: Activity, color: "text-warning", sub: "हस्तक्षेप आवश्यक / Require intervention", key: 'severe' },
         ].map((s, i) => (
-          <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card">
+          <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-200" onClick={() => setSelectedCard(s.key)}>
             <div className="flex items-center justify-between">
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{s.label}</p>
               <s.icon className={`h-4 w-4 ${s.color}`} />
@@ -208,6 +212,134 @@ const ChildHealth = () => {
           </table>
         </div>
       </motion.div>
+
+      {/* Detail Dialogs */}
+      <Dialog open={selectedCard === 'monitored'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Users className="w-5 h-5" />Children Monitored Details</DialogTitle>
+            <DialogDescription>मुले निरीक्षणात तपशील / Children under 5 years monitoring</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+              <p className="text-sm text-muted-foreground">Total Children Monitored</p>
+              <p className="text-3xl font-bold">{totalChildren.toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground mt-1">Age 0-5 years across all sub-districts</p>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-semibold text-sm">Age Group Distribution</h4>
+              {ageGroupData.map((ag, i) => (
+                <div key={i} className="p-3 rounded-lg bg-muted/50">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-medium">{ag.name}</span>
+                    <span className="text-sm font-bold">{ag.total} children</span>
+                  </div>
+                  <div className="h-2 bg-muted rounded-full overflow-hidden">
+                    <div className="h-full bg-primary" style={{ width: `${(ag.total / totalChildren) * 100}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'malnourished'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><AlertCircle className="w-5 h-5" />Malnutrition Details</DialogTitle>
+            <DialogDescription>कुपोषण तपशील / Malnutrition breakdown and intervention needs</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-3 gap-4">
+              <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                <p className="text-sm text-muted-foreground">Severe</p>
+                <p className="text-2xl font-bold text-destructive">{severelyMalnourished}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                <p className="text-sm text-muted-foreground">Moderate</p>
+                <p className="text-2xl font-bold text-warning">{moderatelyMalnourished}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                <p className="text-sm text-muted-foreground">Normal</p>
+                <p className="text-2xl font-bold text-success">{normalNutrition}</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-semibold text-sm">Sub-district Malnutrition Rates</h4>
+              {performanceData.slice(0, 6).map((row, i) => (
+                <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                  <span className="font-medium">{row.fullName}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm text-destructive font-bold">{row.malnourished} cases</span>
+                    <span className={`text-xs px-2 py-1 rounded-full ${Number(row.malnutritionRate) > 30 ? 'bg-destructive/15 text-destructive' : 'bg-warning/15 text-warning'}`}>
+                      {row.malnutritionRate}%
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'immunized'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Shield className="w-5 h-5" />Immunization Coverage</DialogTitle>
+            <DialogDescription>लसीकरण कव्हरेज / Vaccination coverage details</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                <p className="text-sm text-muted-foreground">Fully Immunized</p>
+                <p className="text-2xl font-bold text-success">{fullyImmunized}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Coverage Rate</p>
+                <p className="text-2xl font-bold">{immunizationRate}%</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-muted/30">
+              <h4 className="font-semibold text-sm mb-2">Age Group Coverage</h4>
+              <ResponsiveContainer width="100%" height={200}>
+                <BarChart data={ageGroupData}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="immunized" fill={COLORS.normal} name="Immunized" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'severe'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Activity className="w-5 h-5" />Severe Malnutrition Cases</DialogTitle>
+            <DialogDescription>गंभीर कुपोषण / Severe cases requiring immediate intervention</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+              <p className="text-sm text-muted-foreground">Severe Malnutrition Cases</p>
+              <p className="text-3xl font-bold text-destructive">{severelyMalnourished}</p>
+              <p className="text-xs text-muted-foreground mt-1">Require immediate medical intervention</p>
+            </div>
+            <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+              <h4 className="font-semibold text-sm mb-2">Intervention Required</h4>
+              <ul className="space-y-1 text-sm">
+                <li className="flex items-start gap-2"><span className="text-warning">•</span> Therapeutic feeding programs</li>
+                <li className="flex items-start gap-2"><span className="text-warning">•</span> Medical supervision and monitoring</li>
+                <li className="flex items-start gap-2"><span className="text-warning">•</span> Nutritional supplements</li>
+                <li className="flex items-start gap-2"><span className="text-warning">•</span> Family counseling and education</li>
+              </ul>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

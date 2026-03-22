@@ -1,14 +1,8 @@
 import { FALLBACK_ELDERLY_DATA, NCD_MONTHLY_TRENDS } from "@/data/realData";
 import { motion } from "framer-motion";
-import {
-  Activity,
-  AlertCircle,
-  CheckCircle2,
-  Heart,
-  TrendingDown,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+import { Activity, AlertCircle, AlertTriangle, CheckCircle2, Heart, Pill, TrendingDown, TrendingUp, UserCheck, Users } from "lucide-react";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   Bar,
   BarChart,
@@ -40,6 +34,8 @@ const RISK_BADGE: Record<string, string> = {
 };
 
 const ElderlyHealth = () => {
+  const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const data = FALLBACK_ELDERLY_DATA;
 
   const totalElderly = data.reduce((s, d) => s + d.total_elderly, 0);
@@ -71,9 +67,13 @@ const ElderlyHealth = () => {
     comorbid: d.comorbid_cases,
   }));
 
+  const handleCardClick = (key: string) => {
+    setSelectedCard(key);
+    setIsOpen(true);
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-
       {/* Page Header */}
       <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="page-header">
         <div className="page-header-icon bg-gradient-to-br from-violet-500 to-indigo-600">
@@ -91,36 +91,40 @@ const ElderlyHealth = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           {
-            label: "Elderly Population",
-            value: (totalElderly / 1000).toFixed(1) + "K",
+            label: "वयोवृद्ध (60+) / Elderly",
+            value: totalElderly.toLocaleString(),
             icon: Users,
             color: "text-primary",
-            trend: "9% of total population",
+            trend: "+4% या वर्षी",
             up: true,
+            key: 'total'
           },
           {
-            label: "Diabetes Cases",
-            value: totalDiabetes.toLocaleString(),
+            label: "मधुमेह / Diabetes",
+            value: `${(totalDiabetes / totalElderly * 100).toFixed(1)}%`,
             icon: Activity,
-            color: "text-warning",
-            trend: `${((totalDiabetes / totalElderly) * 100).toFixed(1)}% prevalence`,
-            up: false,
-          },
-          {
-            label: "Hypertension Cases",
-            value: totalHypertension.toLocaleString(),
-            icon: Heart,
             color: "text-destructive",
-            trend: `${((totalHypertension / totalElderly) * 100).toFixed(1)}% prevalence`,
+            trend: `${totalDiabetes.toLocaleString()} प्रकरणे`,
             up: false,
+            key: 'diabetes'
           },
           {
-            label: "Screening Coverage",
-            value: avgScreening + "%",
-            icon: CheckCircle2,
+            label: "उच्च रक्तदाब / Hypertension",
+            value: `${(totalHypertension / totalElderly * 100).toFixed(1)}%`,
+            icon: Heart,
+            color: "text-warning",
+            trend: `${totalHypertension.toLocaleString()} प्रकरणे`,
+            up: false,
+            key: 'hypertension'
+          },
+          {
+            label: "सह-रुग्णता / Comorbidity",
+            value: `${(totalComorbid / totalElderly * 100).toFixed(1)}%`,
+            icon: Pill,
             color: "text-success",
-            trend: "Target: 80%",
-            up: avgScreening >= 70,
+            trend: "दोन्ही स्थिती / Both conditions",
+            up: false,
+            key: 'comorbidity'
           },
         ].map((s, i) => (
           <motion.div
@@ -128,14 +132,15 @@ const ElderlyHealth = () => {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06 }}
-            className="stat-card"
+            className="stat-card cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
+            onClick={() => handleCardClick(s.key)}
           >
             <div className="flex items-center justify-between">
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{s.label}</p>
               <s.icon className={`h-4 w-4 ${s.color}`} />
             </div>
             <p className="mt-2 text-2xl font-display font-bold">{s.value}</p>
-            <div className={`flex items-center gap-1 mt-1 text-xs font-medium ${s.up ? "text-success" : "text-destructive"}`}>
+            <div className={`flex items-center gap-1 mt-1 text-xs font-medium ${s.up ? 'text-success' : 'text-destructive'}`}>
               {s.up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
               {s.trend}
             </div>
@@ -395,6 +400,126 @@ const ElderlyHealth = () => {
           ))}
         </div>
       </motion.div>
+
+      {/* Detail Dialogs */}
+      <Dialog open={selectedCard === 'total'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Users className="w-5 h-5" />Elderly Population Details</DialogTitle>
+            <DialogDescription>वयोवृद्ध लोकसंख्या तपशील / Age 60+ population breakdown</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+              <p className="text-sm text-muted-foreground">Total Elderly Population</p>
+              <p className="text-3xl font-bold">{totalElderly.toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground mt-1">Age 60+ years across all sub-districts</p>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                <p className="text-sm text-muted-foreground">On Medication</p>
+                <p className="text-2xl font-bold text-success">{totalOnMedication.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                <p className="text-sm text-muted-foreground">Follow-up Pending</p>
+                <p className="text-2xl font-bold text-warning">{totalFollowUpPending.toLocaleString()}</p>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'diabetes'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Activity className="w-5 h-5" />Diabetes Cases Details</DialogTitle>
+            <DialogDescription>मधुमेह प्रकरणे / Diabetes prevalence and management</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                <p className="text-sm text-muted-foreground">Total Diabetes Cases</p>
+                <p className="text-2xl font-bold text-destructive">{totalDiabetes.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Prevalence Rate</p>
+                <p className="text-2xl font-bold">{(totalDiabetes / totalElderly * 100).toFixed(1)}%</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-semibold text-sm">High-Prevalence Sub-districts</h4>
+              {data.filter(d => d.diabetes_rate > 25).slice(0, 6).map((d, i) => (
+                <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                  <span className="font-medium">{d.sub_district}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm text-destructive font-bold">{d.diabetes_cases} cases</span>
+                    <span className="text-xs px-2 py-1 rounded-full bg-destructive/15 text-destructive">{d.diabetes_rate}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'hypertension'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Heart className="w-5 h-5" />Hypertension Cases Details</DialogTitle>
+            <DialogDescription>उच्च रक्तदाब प्रकरणे / High blood pressure prevalence</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                <p className="text-sm text-muted-foreground">Total Hypertension Cases</p>
+                <p className="text-2xl font-bold text-warning">{totalHypertension.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Prevalence Rate</p>
+                <p className="text-2xl font-bold">{(totalHypertension / totalElderly * 100).toFixed(1)}%</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-muted/30">
+              <h4 className="font-semibold text-sm mb-2">Management Guidelines</h4>
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                <li className="flex items-start gap-2"><span className="text-warning">•</span> Regular blood pressure monitoring</li>
+                <li className="flex items-start gap-2"><span className="text-warning">•</span> Medication adherence</li>
+                <li className="flex items-start gap-2"><span className="text-warning">•</span> Low-salt diet</li>
+                <li className="flex items-start gap-2"><span className="text-warning">•</span> Regular physical activity</li>
+              </ul>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'comorbidity'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Pill className="w-5 h-5" />Comorbidity Details</DialogTitle>
+            <DialogDescription>सह-रुग्णता / Patients with both diabetes and hypertension</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+              <p className="text-sm text-muted-foreground">Comorbid Cases</p>
+              <p className="text-3xl font-bold text-destructive">{totalComorbid.toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground mt-1">Patients with both conditions require intensive management</p>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Comorbidity Rate</p>
+                <p className="text-2xl font-bold">{(totalComorbid / totalElderly * 100).toFixed(1)}%</p>
+              </div>
+              <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                <p className="text-sm text-muted-foreground">Heart Disease</p>
+                <p className="text-2xl font-bold text-warning">{totalHeartDisease.toLocaleString()}</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+              <h4 className="font-semibold text-sm mb-2">Risk Factors</h4>
+              <p className="text-sm text-muted-foreground">Comorbidity increases risk of cardiovascular events, stroke, kidney disease, and other complications. Requires comprehensive care and regular monitoring.</p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

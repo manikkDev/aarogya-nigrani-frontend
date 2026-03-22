@@ -1,14 +1,8 @@
 import { ADOLESCENT_MONTHLY_TRENDS, FALLBACK_ADOLESCENT_DATA } from "@/data/realData";
 import { motion } from "framer-motion";
-import {
-  Activity,
-  AlertCircle,
-  BookOpen,
-  Heart,
-  TrendingDown,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+import { Activity, AlertCircle, AlertTriangle, Apple, BookOpen, Heart, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   Bar,
   BarChart,
@@ -41,6 +35,8 @@ const RISK_BADGE: Record<string, string> = {
 };
 
 const AdolescentHealth = () => {
+  const [selectedCard, setSelectedCard] = useState<string | null>(null);
+
   const data = FALLBACK_ADOLESCENT_DATA;
 
   const totalAdolescents = data.reduce((s, d) => s + d.total_adolescents, 0);
@@ -78,7 +74,6 @@ const AdolescentHealth = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-
       {/* Page Header */}
       <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="page-header">
         <div className="page-header-icon bg-gradient-to-br from-pink-500 to-rose-600">
@@ -102,6 +97,7 @@ const AdolescentHealth = () => {
             color: "text-primary",
             trend: "20% of total population",
             up: true,
+            key: 'total'
           },
           {
             label: "Anemia Cases",
@@ -110,6 +106,7 @@ const AdolescentHealth = () => {
             color: "text-destructive",
             trend: `${avgAnemiaRate}% avg. rate`,
             up: false,
+            key: 'anemia'
           },
           {
             label: "Nutrition Risk",
@@ -118,6 +115,7 @@ const AdolescentHealth = () => {
             color: "text-warning",
             trend: "18% of adolescents",
             up: false,
+            key: 'nutrition'
           },
           {
             label: "Health Ed. Coverage",
@@ -126,6 +124,7 @@ const AdolescentHealth = () => {
             color: "text-success",
             trend: "+6% vs last quarter",
             up: true,
+            key: 'health_ed'
           },
         ].map((s, i) => (
           <motion.div
@@ -133,7 +132,8 @@ const AdolescentHealth = () => {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06 }}
-            className="stat-card"
+            className="stat-card cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-200"
+            onClick={() => setSelectedCard(s.key)}
           >
             <div className="flex items-center justify-between">
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{s.label}</p>
@@ -401,6 +401,130 @@ const AdolescentHealth = () => {
           ))}
         </div>
       </motion.div>
+
+      {/* Detail Dialogs */}
+      <Dialog open={selectedCard === 'total'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Users className="w-5 h-5" />Adolescent Population Details</DialogTitle>
+            <DialogDescription>किशोर लोकसंख्या तपशील / Age 10-19 years population breakdown</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Total Adolescents</p>
+                <p className="text-3xl font-bold">{totalAdolescents.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">% of Population</p>
+                <p className="text-3xl font-bold">~20%</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-pink-500/5 border border-pink-500/20">
+                <p className="text-sm text-muted-foreground">Girls</p>
+                <p className="text-2xl font-bold text-pink-600">{totalGirls.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-blue-500/5 border border-blue-500/20">
+                <p className="text-sm text-muted-foreground">Boys</p>
+                <p className="text-2xl font-bold text-blue-600">{(totalAdolescents - totalGirls).toLocaleString()}</p>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'anemia'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Heart className="w-5 h-5" />Anemia Cases Details</DialogTitle>
+            <DialogDescription>रक्तक्षय प्रकरणे / Anemia prevalence and intervention</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                <p className="text-sm text-muted-foreground">Total Anemia Cases</p>
+                <p className="text-2xl font-bold text-destructive">{totalAnemiacases.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Average Rate</p>
+                <p className="text-2xl font-bold">{avgAnemiaRate}%</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-semibold text-sm">High-Risk Sub-districts</h4>
+              {data.filter(d => d.anemia_rate > 25).slice(0, 6).map((d, i) => (
+                <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                  <span className="font-medium">{d.sub_district}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm text-destructive font-bold">{d.anemia_cases} cases</span>
+                    <span className="text-xs px-2 py-1 rounded-full bg-destructive/15 text-destructive">{d.anemia_rate}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'ifa' || selectedCard === 'nutrition'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Apple className="w-5 h-5" />Nutrition & IFA Coverage</DialogTitle>
+            <DialogDescription>पोषण आणि IFA कव्हरेज / Iron-folic acid supplementation and nutrition risk</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                <p className="text-sm text-muted-foreground">IFA Coverage</p>
+                <p className="text-2xl font-bold text-success">{totalAdolescents > 0 ? ((totalIronFolic / totalAdolescents) * 100).toFixed(1) : 0}%</p>
+                <p className="text-xs text-muted-foreground mt-1">{totalIronFolic.toLocaleString()} adolescents</p>
+              </div>
+              <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                <p className="text-sm text-muted-foreground">Nutrition Risk</p>
+                <p className="text-2xl font-bold text-warning">{totalAdolescents > 0 ? ((totalNutritionRisk / totalAdolescents) * 100).toFixed(1) : 0}%</p>
+                <p className="text-xs text-muted-foreground mt-1">{totalNutritionRisk.toLocaleString()} at risk</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+              <h4 className="font-semibold text-sm mb-2">IFA Supplementation Benefits</h4>
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                <li className="flex items-start gap-2"><span className="text-primary">✓</span> Prevents anemia in adolescent girls</li>
+                <li className="flex items-start gap-2"><span className="text-primary">✓</span> Improves cognitive function</li>
+                <li className="flex items-start gap-2"><span className="text-primary">✓</span> Better pregnancy outcomes in future</li>
+                <li className="flex items-start gap-2"><span className="text-primary">✓</span> Enhances physical growth</li>
+              </ul>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'health_ed'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><BookOpen className="w-5 h-5" />Health Education Coverage</DialogTitle>
+            <DialogDescription>आरोग्य शिक्षण कव्हरेज / Health education program reach</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+              <p className="text-sm text-muted-foreground">Average Coverage</p>
+              <p className="text-3xl font-bold text-success">{avgHealthEd}%</p>
+              <p className="text-xs text-muted-foreground mt-1">+6% improvement vs last quarter</p>
+            </div>
+            <div className="p-4 rounded-xl bg-muted/30">
+              <h4 className="font-semibold text-sm mb-2">Health Education Topics</h4>
+              <div className="grid grid-cols-2 gap-2 text-sm">
+                <div className="p-2 rounded bg-background">• Menstrual hygiene</div>
+                <div className="p-2 rounded bg-background">• Nutrition awareness</div>
+                <div className="p-2 rounded bg-background">• Mental health</div>
+                <div className="p-2 rounded bg-background">• Substance abuse prevention</div>
+                <div className="p-2 rounded bg-background">• Reproductive health</div>
+                <div className="p-2 rounded bg-background">• Physical fitness</div>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

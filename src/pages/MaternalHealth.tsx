@@ -27,6 +27,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const COLORS = {
   high: "hsl(0, 84%, 60%)",
@@ -36,6 +38,8 @@ const COLORS = {
 };
 
 const MaternalHealth = () => {
+  const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  
   const { data: maternalData, isLoading, isError, refetch } = useQuery({
     queryKey: ["maternal-health"],
     queryFn: () => api.maternalHealth(),
@@ -102,12 +106,12 @@ const MaternalHealth = () => {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "ANC नोंदणी / Registrations", value: totalRegistrations.toLocaleString(), icon: Users, color: "text-primary", trend: "+12% या महिन्यात", up: true },
-          { label: "रुग्णालय प्रसूती / Inst. Deliveries", value: totalDeliveries.toLocaleString(), icon: Baby, color: "text-success", trend: `${institutionalRate}% दर`, up: true },
-          { label: "उच्च-धोका / High-Risk", value: highRiskPregnancies.toLocaleString(), icon: AlertTriangle, color: "text-destructive", trend: "−3% गेल्या महिन्यापेक्षा", up: false },
-          { label: "घरी प्रसूती / Home Deliveries", value: homeDeliveries.toLocaleString(), icon: Calendar, color: "text-warning", trend: "−8% सुधारणा", up: false },
+          { label: "ANC नोंदणी / Registrations", value: totalRegistrations.toLocaleString(), icon: Users, color: "text-primary", trend: "+12% या महिन्यात", up: true, key: 'anc' },
+          { label: "रुग्णालय प्रसूती / Inst. Deliveries", value: totalDeliveries.toLocaleString(), icon: Baby, color: "text-success", trend: `${institutionalRate}% दर`, up: true, key: 'deliveries' },
+          { label: "उच्च-धोका / High-Risk", value: highRiskPregnancies.toLocaleString(), icon: AlertTriangle, color: "text-destructive", trend: "−3% गेल्या महिन्यापेक्षा", up: false, key: 'highrisk' },
+          { label: "घरी प्रसूती / Home Deliveries", value: homeDeliveries.toLocaleString(), icon: Calendar, color: "text-warning", trend: "−8% सुधारणा", up: false, key: 'home' },
         ].map((s, i) => (
-          <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card">
+          <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-200" onClick={() => setSelectedCard(s.key)}>
             <div className="flex items-center justify-between">
               <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{s.label}</p>
               <s.icon className={`h-4 w-4 ${s.color}`} />
@@ -233,6 +237,183 @@ const MaternalHealth = () => {
           </table>
         </div>
       </motion.div>
+
+      {/* Detail Dialogs */}
+      <Dialog open={selectedCard === 'anc'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Users className="w-5 h-5" />
+              ANC Registration Details
+            </DialogTitle>
+            <DialogDescription>ANC नोंदणी तपशील / Antenatal care registration breakdown</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Total Registrations</p>
+                <p className="text-2xl font-bold">{totalRegistrations.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                <p className="text-sm text-muted-foreground">Monthly Growth</p>
+                <p className="text-2xl font-bold text-success">+12%</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-semibold text-sm">Top Sub-districts by ANC Registrations</h4>
+              {performanceData.slice(0, 8).map((row, i) => (
+                <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                  <span className="font-medium">{row.fullName}</span>
+                  <span className="text-sm font-bold text-primary">{row.anc} registrations</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'deliveries'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Baby className="w-5 h-5" />
+              Institutional Deliveries Details
+            </DialogTitle>
+            <DialogDescription>रुग्णालय प्रसूती तपशील / Hospital delivery statistics</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-3 gap-4">
+              <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                <p className="text-sm text-muted-foreground">Institutional</p>
+                <p className="text-2xl font-bold text-success">{totalDeliveries.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                <p className="text-sm text-muted-foreground">Home</p>
+                <p className="text-2xl font-bold text-warning">{homeDeliveries.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Inst. Rate</p>
+                <p className="text-2xl font-bold">{institutionalRate}%</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-muted/30">
+              <h4 className="font-semibold text-sm mb-3">Sub-district Performance</h4>
+              <div className="space-y-2">
+                {performanceData.slice(0, 6).map((row, i) => (
+                  <div key={i} className="space-y-1">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-medium">{row.fullName}</span>
+                      <span className="text-success font-bold">{row.deliveries}</span>
+                    </div>
+                    <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div className="h-full bg-success" style={{ width: `${(row.deliveries / Math.max(...performanceData.map(p => p.deliveries))) * 100}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'highrisk'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5" />
+              High-Risk Pregnancy Details
+            </DialogTitle>
+            <DialogDescription>उच्च-धोका गर्भवती तपशील / High-risk pregnancy cases requiring special care</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                <p className="text-sm text-muted-foreground">High-Risk Cases</p>
+                <p className="text-2xl font-bold text-destructive">{highRiskPregnancies.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Risk Rate</p>
+                <p className="text-2xl font-bold">{totalRegistrations > 0 ? ((highRiskPregnancies / totalRegistrations) * 100).toFixed(1) : 0}%</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+              <h4 className="font-semibold text-sm mb-2 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4" />
+                Risk Factors
+              </h4>
+              <ul className="space-y-1 text-sm">
+                <li className="flex items-start gap-2"><span className="text-destructive">•</span> Age &lt;18 or &gt;35 years</li>
+                <li className="flex items-start gap-2"><span className="text-destructive">•</span> Previous pregnancy complications</li>
+                <li className="flex items-start gap-2"><span className="text-destructive">•</span> Pre-existing medical conditions</li>
+                <li className="flex items-start gap-2"><span className="text-destructive">•</span> Multiple pregnancies</li>
+              </ul>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-semibold text-sm">High-Risk Cases by Sub-district</h4>
+              {performanceData.slice(0, 6).map((row, i) => {
+                const riskPct = row.anc > 0 ? ((row.highRisk / row.anc) * 100).toFixed(1) : "0";
+                return (
+                  <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                    <span className="font-medium">{row.fullName}</span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm text-destructive font-bold">{row.highRisk} cases</span>
+                      <span className={`text-xs px-2 py-1 rounded-full ${Number(riskPct) > 15 ? 'bg-destructive/15 text-destructive' : 'bg-warning/15 text-warning'}`}>
+                        {riskPct}%
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'home'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Calendar className="w-5 h-5" />
+              Home Deliveries Details
+            </DialogTitle>
+            <DialogDescription>घरी प्रसूती तपशील / Home delivery statistics and trends</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                <p className="text-sm text-muted-foreground">Home Deliveries</p>
+                <p className="text-2xl font-bold text-warning">{homeDeliveries.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                <p className="text-sm text-muted-foreground">Reduction</p>
+                <p className="text-2xl font-bold text-success">-8%</p>
+                <p className="text-xs text-muted-foreground mt-1">vs last month</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+              <h4 className="font-semibold text-sm mb-2">Why Institutional Delivery Matters</h4>
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                <li className="flex items-start gap-2"><span className="text-primary">✓</span> Reduces maternal mortality</li>
+                <li className="flex items-start gap-2"><span className="text-primary">✓</span> Emergency care available</li>
+                <li className="flex items-start gap-2"><span className="text-primary">✓</span> Trained medical staff present</li>
+                <li className="flex items-start gap-2"><span className="text-primary">✓</span> Better newborn care</li>
+              </ul>
+            </div>
+            <div className="p-4 rounded-xl bg-muted/30">
+              <h4 className="font-semibold text-sm mb-2">Institutional Delivery Rate Trend</h4>
+              <ResponsiveContainer width="100%" height={150}>
+                <LineChart data={trendData}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+                  <XAxis dataKey="month" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 10 }} />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="deliveries" stroke={COLORS.low} strokeWidth={2} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

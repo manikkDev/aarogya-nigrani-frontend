@@ -27,6 +27,8 @@ interface BigStatCardProps {
   /** Animation delay */
   delay?: number;
   className?: string;
+  /** Click handler for interactivity */
+  onClick?: () => void;
 }
 
 const STATUS_STYLES: Record<StatusLevel, { bg: string; border: string; iconBg: string; iconColor: string; badge: string; badgeTextMr: string; badgeTextEn: string }> = {
@@ -71,6 +73,7 @@ const BigStatCard = ({
   interpretationEn,
   delay = 0,
   className,
+  onClick,
 }: BigStatCardProps) => {
   const s = STATUS_STYLES[status];
 
@@ -79,9 +82,11 @@ const BigStatCard = ({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 0.4 }}
+      onClick={onClick}
       className={cn(
         "rounded-2xl border-2 p-5 transition-all duration-200",
         s.bg, s.border,
+        onClick && "cursor-pointer hover:shadow-lg hover:-translate-y-1 hover:border-opacity-100",
         className,
       )}
     >

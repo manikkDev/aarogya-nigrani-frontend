@@ -3,15 +3,9 @@ import { FALLBACK_IMMUNIZATION_DATA } from "@/data/realData";
 import { api } from "@/services/api";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import {
-  AlertTriangle,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Shield,
-  Syringe,
-  Users,
-} from "lucide-react";
+import { Activity, AlertCircle, AlertTriangle, Baby, Calendar, CheckCircle2, Clock, Shield, Syringe, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   Bar,
   BarChart,
@@ -35,11 +29,12 @@ const COLORS = {
   primary: "hsl(210, 100%, 52%)",
 };
 
-const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+const Card = ({ children, className = "", onClick }: { children: React.ReactNode; className?: string; onClick?: () => void }) => (
   <motion.div
     initial={{ opacity: 0, y: 16 }}
     animate={{ opacity: 1, y: 0 }}
-    className={`chart-card ${className}`}
+    className={`chart-card ${className} ${onClick ? 'cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-200' : ''}`}
+    onClick={onClick}
   >
     {children}
   </motion.div>
@@ -51,14 +46,16 @@ const StatCard = ({
   value,
   subtitle,
   color = "primary",
+  onClick,
 }: {
   icon: React.ElementType;
   label: string;
   value: string | number;
   subtitle?: string;
   color?: string;
+  onClick?: () => void;
 }) => (
-  <Card>
+  <Card onClick={onClick}>
     <div className="flex items-center justify-between">
       <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{label}</p>
       <Icon className={`h-4 w-4 text-${color}`} />
@@ -69,6 +66,18 @@ const StatCard = ({
 );
 
 const ImmunizationTracking = () => {
+  const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  const handleCardClick = (card: string) => {
+    setSelectedCard(card);
+    setIsOpen(true);
+  };
+
+  const handleClose = () => {
+    setIsOpen(false);
+  };
+
   const { data: immunizationData, isLoading, isError, refetch } = useQuery({
     queryKey: ["immunization-records"],
     queryFn: () => api.immunizationRecords(),
@@ -82,6 +91,13 @@ const ImmunizationTracking = () => {
   const partiallyImmunized = records.filter(r => r.partially_immunized === true || r.partially_immunized === "true").length;
   const notImmunized = totalRecords - fullyImmunized - partiallyImmunized;
   const coverageRate = totalRecords > 0 ? ((fullyImmunized / totalRecords) * 100).toFixed(1) : "0";
+
+  const stats = [
+    { label: "कुल नोंदी / Total Records", value: totalRecords.toLocaleString(), icon: Users, color: "primary", trend: "+15% या महिन्यात", up: true, key: 'total' },
+    { label: "पूर्ण लसीकरण / Fully Immunized", value: fullyImmunized.toLocaleString(), icon: CheckCircle2, color: "success", trend: `${coverageRate}% कव्हरेज`, up: true, key: 'fully' },
+    { label: "अर्धवट / Partially Immunized", value: partiallyImmunized.toLocaleString(), icon: Activity, color: "warning", trend: "फॉलो-अप आवश्यक", up: false, key: 'partial' },
+    { label: "लसीकरण नाही / Not Immunized", value: notImmunized.toLocaleString(), icon: AlertCircle, color: "destructive", trend: "तातडीची कारवाई", up: false, key: 'none' },
+  ];
 
   // Immunization status distribution
   const statusDistribution = [
@@ -343,6 +359,62 @@ const ImmunizationTracking = () => {
           ))}
         </div>
       </Card>
+
+      {/* Detail Dialog */}
+      <Dialog open={selectedCard !== null} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Syringe className="w-5 h-5" />
+              Immunization Details
+            </DialogTitle>
+            <DialogDescription>लसीकरण तपशील / Vaccination coverage and status</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            {selectedCard === 'total' && (
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Total Immunization Records</p>
+                <p className="text-3xl font-bold">{totalRecords.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground mt-1">Children tracked across all sub-districts</p>
+              </div>
+            )}
+            {selectedCard === 'fully' && (
+              <div className="space-y-4">
+                <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                  <p className="text-sm text-muted-foreground">Fully Immunized Children</p>
+                  <p className="text-3xl font-bold text-success">{fullyImmunized.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Coverage Rate: {coverageRate}%</p>
+                </div>
+                <div className="p-4 rounded-xl bg-muted/30">
+                  <h4 className="font-semibold text-sm mb-2">Vaccines Included</h4>
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <div>• BCG</div>
+                    <div>• DPT (3 doses)</div>
+                    <div>• Polio (4 doses)</div>
+                    <div>• Measles</div>
+                    <div>• Hepatitis B</div>
+                    <div>• MMR</div>
+                  </div>
+                </div>
+              </div>
+            )}
+            {selectedCard === 'partial' && (
+              <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                <p className="text-sm text-muted-foreground">Partially Immunized</p>
+                <p className="text-3xl font-bold text-warning">{partiallyImmunized.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground mt-1">Require follow-up for pending doses</p>
+              </div>
+            )}
+            {selectedCard === 'none' && (
+              <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                <p className="text-sm text-muted-foreground">Not Immunized</p>
+                <p className="text-3xl font-bold text-destructive">{notImmunized.toLocaleString()}</p>
+                <p className="text-xs text-muted-foreground mt-1">Urgent action required</p>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

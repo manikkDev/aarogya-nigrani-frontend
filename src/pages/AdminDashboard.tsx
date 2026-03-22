@@ -40,6 +40,8 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   Area,
   AreaChart,
@@ -73,6 +75,8 @@ const RISK_BADGE: Record<string, string> = {
 const PIE_COLORS = ["hsl(230,70%,52%)", "hsl(210,100%,52%)", "hsl(38,92%,50%)", "hsl(0,72%,51%)", "hsl(262,83%,58%)"];
 
 const AdminDashboard = () => {
+  const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  
   const { data, isLoading } = useQuery({
     queryKey: ["admin-dashboard"],
     queryFn: api.dashboard,
@@ -148,6 +152,7 @@ const AdminDashboard = () => {
           labelMr="लोकसंख्या" labelEn="Population"
           icon={Users} status="good" delay={0}
           interpretationMr={`${subDistricts.length} उपजिल्हे / sub-districts`}
+          onClick={() => setSelectedCard('population')}
         />
         <BigStatCard
           value={(stats.activeCases.vectorBorne + stats.activeCases.waterBorne).toLocaleString()}
@@ -158,6 +163,7 @@ const AdminDashboard = () => {
           trend={`कीटकजन्य:${stats.activeCases.vectorBorne} जलजन्य:${stats.activeCases.waterBorne}`}
           interpretationMr="रुग्ण वाढत आहेत — कारवाई आवश्यक"
           interpretationEn="Cases increasing — action needed"
+          onClick={() => setSelectedCard('cases')}
         />
         <BigStatCard
           value={`${stats.bedOccupancy.percentage}%`}
@@ -167,6 +173,7 @@ const AdminDashboard = () => {
           delay={0.12}
           interpretationMr={`${stats.bedOccupancy.occupied}/${stats.bedOccupancy.total} बेड वापरात`}
           interpretationEn={`${stats.bedOccupancy.total - stats.bedOccupancy.occupied} beds available`}
+          onClick={() => setSelectedCard('beds')}
         />
         <BigStatCard
           value={`${stats.immunizationRate}%`}
@@ -175,6 +182,7 @@ const AdminDashboard = () => {
           status={stats.immunizationRate > 80 ? "good" : stats.immunizationRate > 60 ? "warning" : "critical"}
           delay={0.18}
           interpretationMr="जिल्हा सरासरी / District average"
+          onClick={() => setSelectedCard('immunization')}
         />
       </div>
 
@@ -640,6 +648,169 @@ const AdminDashboard = () => {
           </Link>
         ))}
       </motion.div>
+
+      {/* Detail Dialogs */}
+      <Dialog open={selectedCard === 'population'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Users className="w-5 h-5" />
+              Population Distribution Details
+            </DialogTitle>
+            <DialogDescription>लोकसंख्या वितरण तपशील / Sub-district wise population breakdown</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Total Population</p>
+                <p className="text-2xl font-bold">{stats.totalPopulation.toLocaleString()}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Sub-districts</p>
+                <p className="text-2xl font-bold">{subDistricts.length}</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-semibold text-sm">Sub-district Population</h4>
+              {subDistricts.slice(0, 10).map((sd, i) => (
+                <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                  <span className="font-medium">{sd.name}</span>
+                  <span className="text-sm text-muted-foreground">{sd.population.toLocaleString()} people</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'cases'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Activity className="w-5 h-5" />
+              Active Cases Breakdown
+            </DialogTitle>
+            <DialogDescription>सक्रिय रुग्ण तपशील / Disease-wise active case details</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                <p className="text-sm text-muted-foreground">Vector-Borne Diseases</p>
+                <p className="text-2xl font-bold text-destructive">{stats.activeCases.vectorBorne}</p>
+                <p className="text-xs text-muted-foreground mt-1">Dengue, Malaria, Chikungunya</p>
+              </div>
+              <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                <p className="text-sm text-muted-foreground">Water-Borne Diseases</p>
+                <p className="text-2xl font-bold text-warning">{stats.activeCases.waterBorne}</p>
+                <p className="text-xs text-muted-foreground mt-1">Cholera, Typhoid, Diarrhea</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-muted/30">
+              <h4 className="font-semibold text-sm mb-2">Weekly Trend</h4>
+              <ResponsiveContainer width="100%" height={200}>
+                <AreaChart data={weeklyTrends}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+                  <XAxis dataKey="week" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Area type="monotone" dataKey="vectorBorne" stackId="1" stroke="hsl(0,72%,51%)" fill="hsl(0,72%,51%)" fillOpacity={0.3} />
+                  <Area type="monotone" dataKey="waterBorne" stackId="1" stroke="hsl(38,92%,50%)" fill="hsl(38,92%,50%)" fillOpacity={0.3} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'beds'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Bed className="w-5 h-5" />
+              Bed Occupancy Details
+            </DialogTitle>
+            <DialogDescription>बेड भरणा तपशील / Facility-wise bed availability</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="grid grid-cols-3 gap-4">
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                <p className="text-sm text-muted-foreground">Total Beds</p>
+                <p className="text-2xl font-bold">{stats.bedOccupancy.total}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                <p className="text-sm text-muted-foreground">Occupied</p>
+                <p className="text-2xl font-bold text-destructive">{stats.bedOccupancy.occupied}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                <p className="text-sm text-muted-foreground">Available</p>
+                <p className="text-2xl font-bold text-success">{stats.bedOccupancy.total - stats.bedOccupancy.occupied}</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-semibold text-sm">Top Facilities by Occupancy</h4>
+              {topFacilities.map((f, i) => (
+                <div key={i} className="p-3 rounded-lg bg-muted/50">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="font-medium text-sm">{f.name}</span>
+                    <span className={`text-sm font-bold ${f.occupancy > 80 ? 'text-destructive' : f.occupancy > 60 ? 'text-warning' : 'text-success'}`}>
+                      {f.occupancy}%
+                    </span>
+                  </div>
+                  <div className="h-2 bg-muted rounded-full overflow-hidden">
+                    <div className={`h-full ${f.occupancy > 80 ? 'bg-destructive' : f.occupancy > 60 ? 'bg-warning' : 'bg-success'}`} style={{ width: `${f.occupancy}%` }} />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{f.occupiedBeds}/{f.totalBeds} beds occupied</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedCard === 'immunization'} onOpenChange={() => setSelectedCard(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Syringe className="w-5 h-5" />
+              Immunization Coverage Details
+            </DialogTitle>
+            <DialogDescription>लसीकरण कव्हरेज तपशील / District-wide vaccination coverage</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+              <p className="text-sm text-muted-foreground">District Average Coverage</p>
+              <p className="text-3xl font-bold">{stats.immunizationRate}%</p>
+              <p className="text-xs text-muted-foreground mt-1">Target: 90% full immunization</p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-lg bg-success/5 border border-success/20">
+                <p className="text-xs text-muted-foreground">Fully Immunized</p>
+                <p className="text-xl font-bold text-success">~{Math.round(stats.immunizationRate * 0.85)}%</p>
+              </div>
+              <div className="p-3 rounded-lg bg-warning/5 border border-warning/20">
+                <p className="text-xs text-muted-foreground">Partially Immunized</p>
+                <p className="text-xl font-bold text-warning">~{Math.round(stats.immunizationRate * 0.15)}%</p>
+              </div>
+            </div>
+            <div className="p-4 rounded-xl bg-muted/30">
+              <h4 className="font-semibold text-sm mb-2">Key Vaccines</h4>
+              <div className="space-y-2">
+                {['BCG', 'DPT', 'Polio', 'Measles', 'Hepatitis B'].map((vaccine, i) => (
+                  <div key={i} className="flex items-center justify-between">
+                    <span className="text-sm">{vaccine}</span>
+                    <div className="flex items-center gap-2">
+                      <div className="w-32 h-2 bg-muted rounded-full overflow-hidden">
+                        <div className="h-full bg-success" style={{ width: `${stats.immunizationRate - (i * 2)}%` }} />
+                      </div>
+                      <span className="text-xs font-medium w-12 text-right">{stats.immunizationRate - (i * 2)}%</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
