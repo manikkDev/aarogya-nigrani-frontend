@@ -440,30 +440,35 @@ const ProfilePage = () => {
         )}
       </motion.div>
 
-      {/* ── Tabs ── */}
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 scrollbar-thin">
+      {/* ── Sidebar + Content Layout ── */}
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+        className="grid lg:grid-cols-[240px_1fr] gap-5">
+        
+        {/* Vertical Sidebar Navigation */}
+        <div className="space-y-1">
           {tabs.map(tab => {
             const isActive = activeTab === tab.key;
             return (
               <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-                className={`shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                  isActive ? "bg-primary text-primary-foreground shadow-md" : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all text-left ${
+                  isActive 
+                    ? "bg-primary text-primary-foreground shadow-md" 
+                    : "bg-muted/30 text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}>
-                <tab.icon className="w-4 h-4" />
-                {tab.label}
+                <tab.icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{tab.label}</span>
+                {isActive && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-primary-foreground" />}
               </button>
             );
           })}
         </div>
-      </motion.div>
 
-      {/* ── Tab Content ── */}
-      <AnimatePresence mode="wait">
-        <motion.div key={activeTab}
-          initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
-          transition={{ duration: 0.2 }}
-          className="rounded-2xl border border-border/50 bg-background/50 p-5 sm:p-6">
+        {/* Tab Content */}
+        <AnimatePresence mode="wait">
+          <motion.div key={activeTab}
+            initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.2 }}
+            className="rounded-2xl border border-border/50 bg-background/50 p-5 sm:p-6">
 
           {/* ═══════════════════════════════════════
              CITIZEN TABS
@@ -1056,6 +1061,7 @@ const ProfilePage = () => {
 
         </motion.div>
       </AnimatePresence>
+      </motion.div>
 
       {/* ═══ Family Member Dialog ═══ */}
       <FamilyMemberDialog

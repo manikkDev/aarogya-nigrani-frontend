@@ -796,28 +796,145 @@ export const FALLBACK_MATERNAL_DATA = (() => {
   });
 })();
 
-export const FALLBACK_NUTRITION_DATA = SUB_DISTRICTS.map((sd, i) => {
-  const base = Math.round(sd.population * 0.018);
-  return Array.from({ length: 3 }, (_, j) => ({
-    sub_district: sd.name,
-    age_months: 6 + j * 10,
-    nutrition_status: j === 0 ? "normal" : j === 1 ? "moderate" : (i % 3 === 0 ? "severe" : "normal"),
-    weight: 6 + j * 3,
-    height: 60 + j * 12,
-  }));
-}).flat();
+export const FALLBACK_NUTRITION_DATA = (() => {
+  // Seeded random for consistent data generation
+  let seed = 12345;
+  const seededRandom = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  
+  return SUB_DISTRICTS.flatMap((sd, sdIndex) => {
+    // Calculate realistic child population (0-5 years) - varies by sub-district
+    const childPopulationPct = 0.085 + (sdIndex * 0.003); // Varies 8.5-11.2%
+    const totalChildren = Math.round(sd.population * childPopulationPct);
+    
+    // Malnutrition rate varies significantly by risk level and immunization coverage
+    const basemalnutritionRate = sd.riskLevel === "critical" ? 0.35 
+      : sd.riskLevel === "high" ? 0.26 
+      : sd.riskLevel === "medium" ? 0.17 
+      : 0.09;
+    
+    // Lower immunization coverage correlates with higher malnutrition
+    const immunizationFactor = (100 - sd.healthMetrics.immunizationCoverage) / 180;
+    const malnutritionRate = Math.min(0.42, basemalnutritionRate + immunizationFactor + (seededRandom() * 0.03 - 0.015));
+    
+    const malnourishedCount = Math.round(totalChildren * malnutritionRate);
+    const severeCount = Math.round(malnourishedCount * (0.30 + seededRandom() * 0.15)); // 30-45% severe
+    const moderateCount = malnourishedCount - severeCount;
+    const normalCount = totalChildren - malnourishedCount;
+    
+    // Generate representative sample of records (not full population to keep data manageable)
+    const records = [];
+    const sampleSize = Math.min(totalChildren, 150 + Math.floor(seededRandom() * 100)); // 150-250 samples per district
+    const severeInSample = Math.round(sampleSize * (severeCount / totalChildren));
+    const moderateInSample = Math.round(sampleSize * (moderateCount / totalChildren));
+    const normalInSample = sampleSize - severeInSample - moderateInSample;
+    
+    // Severe cases
+    for (let i = 0; i < severeInSample; i++) {
+      records.push({
+        sub_district: sd.name,
+        age_months: 3 + Math.floor(seededRandom() * 57),
+        nutrition_status: "severe",
+        weight: 3.5 + seededRandom() * 3.5,
+        height: 48 + seededRandom() * 32,
+      });
+    }
+    
+    // Moderate cases
+    for (let i = 0; i < moderateInSample; i++) {
+      records.push({
+        sub_district: sd.name,
+        age_months: 3 + Math.floor(seededRandom() * 57),
+        nutrition_status: "moderate",
+        weight: 5 + seededRandom() * 4.5,
+        height: 54 + seededRandom() * 36,
+      });
+    }
+    
+    // Normal cases
+    for (let i = 0; i < normalInSample; i++) {
+      records.push({
+        sub_district: sd.name,
+        age_months: 3 + Math.floor(seededRandom() * 57),
+        nutrition_status: "normal",
+        weight: 6.5 + seededRandom() * 7,
+        height: 58 + seededRandom() * 42,
+      });
+    }
+    
+    return records;
+  });
+})();
 
-export const FALLBACK_IMMUNIZATION_DATA = SUB_DISTRICTS.map(sd => {
-  const total = Math.round(sd.population * 0.015);
-  const fully = Math.round(total * sd.healthMetrics.immunizationCoverage / 100);
-  return Array.from({ length: 3 }, (_, j) => ({
-    sub_district: sd.name,
-    age_months: 3 + j * 8,
-    fully_immunized: j < 2,
-    partially_immunized: j === 2,
-    vaccines_administered: j < 2 ? "BCG, OPV, DPT, Measles, Hepatitis B" : "BCG, OPV",
-  }));
-}).flat();
+export const FALLBACK_IMMUNIZATION_DATA = (() => {
+  // Seeded random for consistent data generation
+  let seed = 54321;
+  const seededRandom = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  
+  return SUB_DISTRICTS.flatMap((sd, sdIndex) => {
+    // Calculate child population for immunization tracking (0-2 years primarily)
+    const childPopulationPct = 0.042 + (sdIndex * 0.004); // Varies 4.2-7.8%
+    const totalChildren = Math.round(sd.population * childPopulationPct);
+    
+    // Use actual immunization coverage from health metrics with some variation
+    const coverageVariation = seededRandom() * 0.06 - 0.03; // ±3%
+    const actualCoverage = Math.max(0.5, Math.min(0.95, (sd.healthMetrics.immunizationCoverage / 100) + coverageVariation));
+    const fullyImmunizedCount = Math.round(totalChildren * actualCoverage);
+    const partiallyImmunizedCount = Math.round(totalChildren * (0.10 + seededRandom() * 0.08)); // 10-18% partially
+    const notImmunizedCount = Math.max(0, totalChildren - fullyImmunizedCount - partiallyImmunizedCount);
+    
+    const records = [];
+    const sampleSize = Math.min(totalChildren, 120 + Math.floor(seededRandom() * 80)); // 120-200 samples
+    const fullyInSample = Math.round(sampleSize * (fullyImmunizedCount / totalChildren));
+    const partialInSample = Math.round(sampleSize * (partiallyImmunizedCount / totalChildren));
+    const notInSample = sampleSize - fullyInSample - partialInSample;
+    
+    // Fully immunized children
+    for (let i = 0; i < fullyInSample; i++) {
+      records.push({
+        sub_district: sd.name,
+        age_months: 12 + Math.floor(seededRandom() * 12), // 12-23 months (completed schedule)
+        fully_immunized: true,
+        partially_immunized: false,
+        vaccines_administered: "BCG, OPV, DPT, Measles, Hepatitis B, Rotavirus, Pneumococcal",
+      });
+    }
+    
+    // Partially immunized children
+    for (let i = 0; i < partialInSample; i++) {
+      const ageMonths = 3 + Math.floor(seededRandom() * 18);
+      const vaccineList = ageMonths < 6 ? "BCG, OPV" 
+        : ageMonths < 12 ? "BCG, OPV, DPT, Hepatitis B" 
+        : "BCG, OPV, DPT, Hepatitis B, Measles";
+      
+      records.push({
+        sub_district: sd.name,
+        age_months: ageMonths,
+        fully_immunized: false,
+        partially_immunized: true,
+        vaccines_administered: vaccineList,
+      });
+    }
+    
+    // Not immunized
+    for (let i = 0; i < notInSample; i++) {
+      records.push({
+        sub_district: sd.name,
+        age_months: 2 + Math.floor(seededRandom() * 22),
+        fully_immunized: false,
+        partially_immunized: false,
+        vaccines_administered: "None",
+      });
+    }
+    
+    return records;
+  });
+})();
 
 export const FALLBACK_RESOURCE_DATA = {
   allocation: {
