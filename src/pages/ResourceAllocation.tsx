@@ -28,7 +28,10 @@ const ResourceAllocation = () => {
 
   const allocationData = Object.keys(doctors).map(sd => ({
     name: sd.length > 15 ? sd.substring(0, 15) + "…" : sd,
-    doctors: doctors[sd] || 0, vaccines: vaccines[sd] || 0, medicines: medicines[sd] || 0, fieldWorkers: fieldWorkers[sd] || 0,
+    doctors: doctors[sd] || 0, 
+    vaccines: Math.round((vaccines[sd] || 0) / 100), // Display in hundreds
+    medicines: Math.round((medicines[sd] || 0) / 100), // Display in hundreds for better scaling
+    fieldWorkers: fieldWorkers[sd] || 0,
   })).slice(0, 10);
 
   const highPriority = recommendations.filter(r => r.priority === "high" || r.priority === "critical");

@@ -937,21 +937,61 @@ export const FALLBACK_IMMUNIZATION_DATA = (() => {
   });
 })();
 
-export const FALLBACK_RESOURCE_DATA = {
-  allocation: {
-    doctors: Object.fromEntries(SUB_DISTRICTS.map(sd => [sd.name, Math.round(sd.population / 20000) + 2])),
-    vaccines: Object.fromEntries(SUB_DISTRICTS.map(sd => [sd.name, Math.round(sd.population * 0.02)])),
-    medicines: Object.fromEntries(SUB_DISTRICTS.map(sd => [sd.name, Math.round(sd.population * 0.03)])),
-    field_workers: Object.fromEntries(SUB_DISTRICTS.map(sd => [sd.name, Math.round(sd.population / 15000) + 3])),
-  },
-  recommendations: SUB_DISTRICTS.filter(sd => sd.riskLevel === "high").map(sd => ({
-    sub_district: sd.name,
-    action: `Increase health worker deployment in ${sd.name} due to ${sd.riskLevel} risk level`,
-    priority: "high",
-    resource_type: "field_workers",
-    quantity: Math.round(sd.population / 25000) + 2,
-  })),
-};
+export const FALLBACK_RESOURCE_DATA = (() => {
+  // Seeded random for consistent resource allocation variation
+  let seed = 98765;
+  const seededRandom = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  
+  const allocation = {
+    doctors: {} as Record<string, number>,
+    vaccines: {} as Record<string, number>,
+    medicines: {} as Record<string, number>,
+    field_workers: {} as Record<string, number>,
+  };
+  
+  SUB_DISTRICTS.forEach((sd, idx) => {
+    // Doctor allocation: Base ratio 1:10000-15000 population, adjusted by risk level
+    const baseDocRatio = 12000 + (seededRandom() * 4000 - 2000); // 10000-14000
+    const riskAdjustment = sd.riskLevel === "critical" ? 0.85 
+      : sd.riskLevel === "high" ? 0.90 
+      : sd.riskLevel === "medium" ? 1.0 
+      : 1.1;
+    allocation.doctors[sd.name] = Math.max(3, Math.round((sd.population / baseDocRatio) * riskAdjustment));
+    
+    // Vaccine allocation: Based on child population + buffer stock
+    const childPop = sd.population * (0.08 + seededRandom() * 0.03); // 8-11% children
+    const vaccinesPerChild = 8 + Math.floor(seededRandom() * 4); // 8-11 doses
+    const bufferStock = 1.15 + seededRandom() * 0.15; // 15-30% buffer
+    allocation.vaccines[sd.name] = Math.round(childPop * vaccinesPerChild * bufferStock);
+    
+    // Medicine units: Based on population + immunization coverage (lower coverage = more medicines needed)
+    const baseMedicineRatio = 0.025 + (seededRandom() * 0.015); // 2.5-4% of population
+    const coverageAdjustment = 1 + ((100 - sd.healthMetrics.immunizationCoverage) / 300); // Lower coverage = more medicines
+    allocation.medicines[sd.name] = Math.round(sd.population * baseMedicineRatio * coverageAdjustment);
+    
+    // Field workers (ASHA/ANM): Base ratio 1:1000-1500 population, adjusted by risk
+    const baseWorkerRatio = 1200 + (seededRandom() * 400 - 200); // 1000-1400
+    const workerRiskAdjustment = sd.riskLevel === "critical" ? 0.75 
+      : sd.riskLevel === "high" ? 0.85 
+      : sd.riskLevel === "medium" ? 1.0 
+      : 1.15;
+    allocation.field_workers[sd.name] = Math.max(5, Math.round((sd.population / baseWorkerRatio) * workerRiskAdjustment));
+  });
+  
+  return {
+    allocation,
+    recommendations: SUB_DISTRICTS.filter(sd => sd.riskLevel === "high" || sd.riskLevel === "critical").map(sd => ({
+      sub_district: sd.name,
+      action: `Increase health worker deployment in ${sd.name} due to ${sd.riskLevel} risk level`,
+      priority: sd.riskLevel === "critical" ? "critical" : "high",
+      resource_type: "field_workers",
+      quantity: Math.round(sd.population / 25000) + 2,
+    })),
+  };
+})();
 
 export const FALLBACK_SCHEME_DATA = {
   schemes: [
