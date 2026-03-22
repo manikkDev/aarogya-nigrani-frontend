@@ -3,12 +3,15 @@ import { FALLBACK_SCHEME_DATA } from "@/data/realData";
 import { api } from "@/services/api";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { AlertCircle, CheckCircle2, FileText, Target, TrendingUp, Users } from "lucide-react";
+import { AlertCircle, CheckCircle2, FileText, MapPin, Target, TrendingUp, Users } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const COLORS = { high: "hsl(152, 60%, 36%)", medium: "hsl(38, 92%, 50%)", low: "hsl(0, 84%, 60%)", primary: "hsl(230, 70%, 52%)" };
 
 const SchemeMonitoring = () => {
+  const [selectedScheme, setSelectedScheme] = useState<any | null>(null);
   const { data: mlPredictions, isLoading, isError, refetch } = useQuery({ queryKey: ["ml-scheme-monitoring"], queryFn: () => api.mlSchemeMonitoring() });
 
   const rawSchemes = (mlPredictions?.schemes || []) as Array<{ scheme_name: string; target_beneficiaries: number; current_coverage: number; coverage_gap: number; performance_score: number; kpis: Record<string, number>; anomalies: string[] }>;
@@ -125,7 +128,7 @@ const SchemeMonitoring = () => {
               {schemes.map((s, i) => {
                 const coveragePct = s.target_beneficiaries > 0 ? ((s.current_coverage / s.target_beneficiaries) * 100).toFixed(1) : "0";
                 return (
-                  <tr key={i}>
+                  <tr key={i} className="cursor-pointer hover:bg-primary/5 transition-colors" onClick={() => setSelectedScheme(s)}>
                     <td className="text-left font-medium text-foreground">{s.scheme_name}</td>
                     <td className="text-right tabular-nums text-muted-foreground">{s.target_beneficiaries.toLocaleString()}</td>
                     <td className="text-right tabular-nums text-success font-semibold">{s.current_coverage.toLocaleString()} <span className="text-xs text-muted-foreground">({coveragePct}%)</span></td>
@@ -180,6 +183,127 @@ const SchemeMonitoring = () => {
           })}
         </div>
       </motion.div>
+
+      {/* Scheme Detail Dialog */}
+      <Dialog open={selectedScheme !== null} onOpenChange={() => setSelectedScheme(null)}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="w-5 h-5" />
+              {selectedScheme?.scheme_name}
+            </DialogTitle>
+            <DialogDescription>Complete scheme performance and beneficiary details</DialogDescription>
+          </DialogHeader>
+          {selectedScheme && (
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Target Beneficiaries</p>
+                  <p className="text-3xl font-bold">{selectedScheme.target_beneficiaries.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Total eligible population</p>
+                </div>
+                <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                  <p className="text-sm text-muted-foreground">Current Coverage</p>
+                  <p className="text-3xl font-bold text-success">{selectedScheme.current_coverage.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Enrolled beneficiaries</p>
+                </div>
+                <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                  <p className="text-sm text-muted-foreground">Coverage Gap</p>
+                  <p className="text-3xl font-bold text-warning">{selectedScheme.coverage_gap.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Not yet enrolled</p>
+                </div>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${
+                selectedScheme.performance_score >= 80 
+                  ? 'bg-success/5 border-success/20' 
+                  : selectedScheme.performance_score >= 60 
+                  ? 'bg-primary/5 border-primary/20' 
+                  : 'bg-warning/5 border-warning/20'
+              }`}>
+                <p className="text-sm text-muted-foreground">Performance Score</p>
+                <p className={`text-4xl font-bold ${
+                  selectedScheme.performance_score >= 80 
+                    ? 'text-success' 
+                    : selectedScheme.performance_score >= 60 
+                    ? 'text-primary' 
+                    : 'text-warning'
+                }`}>
+                  {selectedScheme.performance_score}%
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Status: {selectedScheme.performance_score >= 80 ? 'Excellent' : selectedScheme.performance_score >= 60 ? 'Good' : 'Needs Improvement'}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-3">Key Metrics</h4>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Coverage Rate:</span>
+                    <span className="font-semibold">
+                      {selectedScheme.target_beneficiaries > 0 ? ((selectedScheme.current_coverage / selectedScheme.target_beneficiaries) * 100).toFixed(1) : 0}%
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Enrollment Rate:</span>
+                    <span className="font-semibold text-success">
+                      {selectedScheme.target_beneficiaries > 0 ? ((selectedScheme.current_coverage / selectedScheme.target_beneficiaries) * 100).toFixed(0) : 0}%
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Gap Percentage:</span>
+                    <span className="font-semibold text-warning">
+                      {selectedScheme.target_beneficiaries > 0 ? ((selectedScheme.coverage_gap / selectedScheme.target_beneficiaries) * 100).toFixed(1) : 0}%
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Performance Level:</span>
+                    <span className={`font-semibold ${
+                      selectedScheme.performance_score >= 80 ? 'text-success' : 
+                      selectedScheme.performance_score >= 60 ? 'text-primary' : 'text-warning'
+                    }`}>
+                      {selectedScheme.performance_score >= 80 ? 'High' : selectedScheme.performance_score >= 60 ? 'Medium' : 'Low'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Recommended Actions</h4>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  {selectedScheme.coverage_gap > 1000 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-warning">•</span>
+                      Large coverage gap of {selectedScheme.coverage_gap.toLocaleString()} - intensify outreach programs
+                    </li>
+                  )}
+                  {selectedScheme.performance_score < 60 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-destructive">•</span>
+                      Low performance score - review implementation strategy and barriers
+                    </li>
+                  )}
+                  {((selectedScheme.current_coverage / selectedScheme.target_beneficiaries) * 100) < 70 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary">•</span>
+                      Coverage below 70% - conduct awareness campaigns and door-to-door surveys
+                    </li>
+                  )}
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary">•</span>
+                    Coordinate with ASHA workers for beneficiary identification and enrollment
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary">•</span>
+                    Regular monitoring and follow-up with enrolled beneficiaries
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

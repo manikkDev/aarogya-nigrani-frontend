@@ -3,15 +3,7 @@ import { FALLBACK_MATERNAL_DATA } from "@/data/realData";
 import { api } from "@/services/api";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import {
-  AlertTriangle,
-  Baby,
-  Calendar,
-  Heart,
-  TrendingDown,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+import { Activity, AlertCircle, AlertTriangle, Apple, Baby, Calendar, Heart, MapPin, TrendingDown, TrendingUp, Users } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -39,6 +31,7 @@ const COLORS = {
 
 const MaternalHealth = () => {
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  const [selectedDistrict, setSelectedDistrict] = useState<any | null>(null);
   
   const { data: maternalData, isLoading, isError, refetch } = useQuery({
     queryKey: ["maternal-health"],
@@ -220,7 +213,7 @@ const MaternalHealth = () => {
               {performanceData.slice(0, 8).map((row, i) => {
                 const riskPct = row.anc > 0 ? ((row.highRisk / row.anc) * 100).toFixed(1) : "0";
                 return (
-                  <tr key={i}>
+                  <tr key={i} className="cursor-pointer hover:bg-primary/5 transition-colors" onClick={() => setSelectedDistrict(row)}>
                     <td className="text-left font-medium text-foreground">{row.fullName}</td>
                     <td className="text-right tabular-nums text-muted-foreground">{row.anc}</td>
                     <td className="text-right tabular-nums text-destructive font-semibold">{row.highRisk}</td>
@@ -412,6 +405,116 @@ const MaternalHealth = () => {
               </ResponsiveContainer>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* District Detail Dialog */}
+      <Dialog open={selectedDistrict !== null} onOpenChange={() => setSelectedDistrict(null)}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MapPin className="w-5 h-5" />
+              {selectedDistrict?.fullName} - Maternal Health Details
+            </DialogTitle>
+            <DialogDescription>Complete maternal health metrics for this sub-district</DialogDescription>
+          </DialogHeader>
+          {selectedDistrict && (
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">ANC Registered</p>
+                  <p className="text-3xl font-bold">{selectedDistrict.anc}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Pregnant women registered</p>
+                </div>
+                <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                  <p className="text-sm text-muted-foreground">High Risk Cases</p>
+                  <p className="text-3xl font-bold text-destructive">{selectedDistrict.highRisk}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Require special monitoring</p>
+                </div>
+                <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                  <p className="text-sm text-muted-foreground">Deliveries</p>
+                  <p className="text-3xl font-bold text-success">{selectedDistrict.deliveries}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Institutional deliveries</p>
+                </div>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${
+                (selectedDistrict.anc > 0 ? ((selectedDistrict.highRisk / selectedDistrict.anc) * 100) : 0) > 15 
+                  ? 'bg-destructive/5 border-destructive/20' 
+                  : (selectedDistrict.anc > 0 ? ((selectedDistrict.highRisk / selectedDistrict.anc) * 100) : 0) > 10 
+                  ? 'bg-warning/5 border-warning/20' 
+                  : 'bg-success/5 border-success/20'
+              }`}>
+                <p className="text-sm text-muted-foreground">Risk Percentage</p>
+                <p className={`text-4xl font-bold ${
+                  (selectedDistrict.anc > 0 ? ((selectedDistrict.highRisk / selectedDistrict.anc) * 100) : 0) > 15 
+                    ? 'text-destructive' 
+                    : (selectedDistrict.anc > 0 ? ((selectedDistrict.highRisk / selectedDistrict.anc) * 100) : 0) > 10 
+                    ? 'text-warning' 
+                    : 'text-success'
+                }`}>
+                  {selectedDistrict.anc > 0 ? ((selectedDistrict.highRisk / selectedDistrict.anc) * 100).toFixed(1) : 0}%
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">High-risk pregnancy rate</p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-3">Key Metrics</h4>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Delivery Rate:</span>
+                    <span className="font-semibold">{selectedDistrict.anc > 0 ? ((selectedDistrict.deliveries / selectedDistrict.anc) * 100).toFixed(1) : 0}%</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Normal Cases:</span>
+                    <span className="font-semibold text-success">{selectedDistrict.anc - selectedDistrict.highRisk}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Pending Deliveries:</span>
+                    <span className="font-semibold text-warning">{selectedDistrict.anc - selectedDistrict.deliveries}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Coverage:</span>
+                    <span className="font-semibold text-primary">
+                      {selectedDistrict.anc > 0 ? ((selectedDistrict.deliveries / selectedDistrict.anc) * 100).toFixed(0) : 0}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Recommended Actions</h4>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  {selectedDistrict.highRisk > 100 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-destructive">•</span>
+                      Increase monitoring frequency for {selectedDistrict.highRisk} high-risk pregnancies
+                    </li>
+                  )}
+                  {(selectedDistrict.anc > 0 ? ((selectedDistrict.highRisk / selectedDistrict.anc) * 100) : 0) > 15 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-warning">•</span>
+                      High-risk rate above 15% - deploy additional medical staff
+                    </li>
+                  )}
+                  {(selectedDistrict.anc - selectedDistrict.deliveries) > 200 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary">•</span>
+                      {selectedDistrict.anc - selectedDistrict.deliveries} pending deliveries - ensure facility readiness
+                    </li>
+                  )}
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary">•</span>
+                    Continue regular ANC checkups and health education programs
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary">•</span>
+                    Ensure availability of emergency obstetric care facilities
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

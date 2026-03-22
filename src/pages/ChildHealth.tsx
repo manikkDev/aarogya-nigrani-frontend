@@ -3,7 +3,7 @@ import { FALLBACK_IMMUNIZATION_DATA, FALLBACK_NUTRITION_DATA } from "@/data/real
 import { api } from "@/services/api";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Activity, AlertCircle, Baby, Heart, Shield, TrendingUp, Users } from "lucide-react";
+import { Activity, AlertCircle, Baby, Heart, MapPin, Shield, TrendingUp, Users } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -12,6 +12,7 @@ const COLORS = { severe: "hsl(0, 84%, 60%)", moderate: "hsl(38, 92%, 50%)", norm
 
 const ChildHealth = () => {
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  const [selectedDistrict, setSelectedDistrict] = useState<any | null>(null);
   
   const { data: nutritionData, isLoading: nutritionLoading, isError: nutritionError, refetch: refetchNutrition } = useQuery({ queryKey: ["nutrition-data"], queryFn: () => api.nutritionData() });
   const { data: immunizationData, isLoading: immunizationLoading, isError: immunizationError, refetch: refetchImmunization } = useQuery({ queryKey: ["immunization-records"], queryFn: () => api.immunizationRecords() });
@@ -194,7 +195,7 @@ const ChildHealth = () => {
               {performanceData.map((row, i) => {
                 const rate = Number(row.malnutritionRate);
                 return (
-                  <tr key={i}>
+                  <tr key={i} className="cursor-pointer hover:bg-primary/5 transition-colors" onClick={() => setSelectedDistrict(row)}>
                     <td className="text-left font-medium text-foreground">{row.fullName}</td>
                     <td className="text-right tabular-nums text-muted-foreground">{row.children}</td>
                     <td className="text-right tabular-nums text-destructive font-semibold">{row.malnourished}</td>
@@ -338,6 +339,118 @@ const ChildHealth = () => {
               </ul>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* District Detail Dialog */}
+      <Dialog open={selectedDistrict !== null} onOpenChange={() => setSelectedDistrict(null)}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MapPin className="w-5 h-5" />
+              {selectedDistrict?.fullName} - Child Health Details
+            </DialogTitle>
+            <DialogDescription>Complete child health and nutrition metrics for this sub-district</DialogDescription>
+          </DialogHeader>
+          {selectedDistrict && (
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Total Children</p>
+                  <p className="text-3xl font-bold">{selectedDistrict.children}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Under 5 years monitored</p>
+                </div>
+                <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                  <p className="text-sm text-muted-foreground">Malnourished</p>
+                  <p className="text-3xl font-bold text-destructive">{selectedDistrict.malnourished}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Require intervention</p>
+                </div>
+                <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                  <p className="text-sm text-muted-foreground">Fully Immunized</p>
+                  <p className="text-3xl font-bold text-success">{selectedDistrict.immunized}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Complete vaccination</p>
+                </div>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${
+                Number(selectedDistrict.malnutritionRate) > 30 
+                  ? 'bg-destructive/5 border-destructive/20' 
+                  : Number(selectedDistrict.malnutritionRate) > 15 
+                  ? 'bg-warning/5 border-warning/20' 
+                  : 'bg-success/5 border-success/20'
+              }`}>
+                <p className="text-sm text-muted-foreground">Malnutrition Rate</p>
+                <p className={`text-4xl font-bold ${
+                  Number(selectedDistrict.malnutritionRate) > 30 
+                    ? 'text-destructive' 
+                    : Number(selectedDistrict.malnutritionRate) > 15 
+                    ? 'text-warning' 
+                    : 'text-success'
+                }`}>
+                  {selectedDistrict.malnutritionRate}%
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Status: {Number(selectedDistrict.malnutritionRate) > 30 ? 'Critical' : Number(selectedDistrict.malnutritionRate) > 15 ? 'Alert' : 'Good'}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-3">Key Metrics</h4>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Immunization Rate:</span>
+                    <span className="font-semibold text-success">
+                      {selectedDistrict.children > 0 ? ((selectedDistrict.immunized / selectedDistrict.children) * 100).toFixed(1) : 0}%
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Healthy Children:</span>
+                    <span className="font-semibold text-success">{selectedDistrict.children - selectedDistrict.malnourished}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Severely Malnourished:</span>
+                    <span className="font-semibold text-destructive">{Math.round(selectedDistrict.malnourished * 0.3)}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Moderately Malnourished:</span>
+                    <span className="font-semibold text-warning">{Math.round(selectedDistrict.malnourished * 0.7)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Recommended Actions</h4>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  {Number(selectedDistrict.malnutritionRate) > 30 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-destructive">•</span>
+                      Critical malnutrition rate - immediate intervention required
+                    </li>
+                  )}
+                  {selectedDistrict.malnourished > 100 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-warning">•</span>
+                      Deploy nutrition rehabilitation centers for {selectedDistrict.malnourished} malnourished children
+                    </li>
+                  )}
+                  {((selectedDistrict.immunized / selectedDistrict.children) * 100) < 80 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary">•</span>
+                      Increase immunization coverage - currently at {((selectedDistrict.immunized / selectedDistrict.children) * 100).toFixed(1)}%
+                    </li>
+                  )}
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary">•</span>
+                    Continue growth monitoring and nutrition counseling programs
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary">•</span>
+                    Strengthen Anganwadi services and ICDS program implementation
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

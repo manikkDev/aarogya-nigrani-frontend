@@ -3,7 +3,7 @@ import { FALLBACK_IMMUNIZATION_DATA } from "@/data/realData";
 import { api } from "@/services/api";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Activity, AlertCircle, AlertTriangle, Baby, Calendar, CheckCircle2, Clock, Shield, Syringe, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { Activity, AlertCircle, AlertTriangle, Baby, Calendar, CheckCircle2, Clock, MapPin, Shield, Syringe, TrendingDown, TrendingUp, Users } from "lucide-react";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
@@ -67,6 +67,7 @@ const StatCard = ({
 
 const ImmunizationTracking = () => {
   const [selectedCard, setSelectedCard] = useState<string | null>(null);
+  const [selectedDistrict, setSelectedDistrict] = useState<any | null>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   const handleCardClick = (card: string) => {
@@ -307,7 +308,7 @@ const ImmunizationTracking = () => {
               {performanceData.map((row, i) => {
                 const coverage = Number(row.coverage);
                 return (
-                  <tr key={i}>
+                  <tr key={i} className="cursor-pointer hover:bg-primary/5 transition-colors" onClick={() => setSelectedDistrict(row)}>
                     <td className="text-left font-medium text-foreground">{row.name}</td>
                     <td className="text-right tabular-nums text-muted-foreground">{row.total}</td>
                     <td className="text-right tabular-nums text-success font-semibold">{row.fullyImmunized}</td>
@@ -413,6 +414,116 @@ const ImmunizationTracking = () => {
               </div>
             )}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* District Detail Dialog */}
+      <Dialog open={selectedDistrict !== null} onOpenChange={() => setSelectedDistrict(null)}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MapPin className="w-5 h-5" />
+              {selectedDistrict?.fullName} - Immunization Details
+            </DialogTitle>
+            <DialogDescription>Complete immunization coverage metrics for this sub-district</DialogDescription>
+          </DialogHeader>
+          {selectedDistrict && (
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Total Children</p>
+                  <p className="text-3xl font-bold">{selectedDistrict.total}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Registered for immunization</p>
+                </div>
+                <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                  <p className="text-sm text-muted-foreground">Fully Immunized</p>
+                  <p className="text-3xl font-bold text-success">{selectedDistrict.immunized}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Complete vaccination</p>
+                </div>
+                <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                  <p className="text-sm text-muted-foreground">Pending</p>
+                  <p className="text-3xl font-bold text-warning">{selectedDistrict.pending}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Incomplete vaccination</p>
+                </div>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${
+                Number(selectedDistrict.coverage) >= 90 
+                  ? 'bg-success/5 border-success/20' 
+                  : Number(selectedDistrict.coverage) >= 75 
+                  ? 'bg-primary/5 border-primary/20' 
+                  : 'bg-warning/5 border-warning/20'
+              }`}>
+                <p className="text-sm text-muted-foreground">Coverage Rate</p>
+                <p className={`text-4xl font-bold ${
+                  Number(selectedDistrict.coverage) >= 90 
+                    ? 'text-success' 
+                    : Number(selectedDistrict.coverage) >= 75 
+                    ? 'text-primary' 
+                    : 'text-warning'
+                }`}>
+                  {selectedDistrict.coverage}%
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Status: {Number(selectedDistrict.coverage) >= 90 ? 'Excellent' : Number(selectedDistrict.coverage) >= 75 ? 'Good' : 'Needs Improvement'}
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-3">Vaccination Breakdown</h4>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Completion Rate:</span>
+                    <span className="font-semibold text-success">{selectedDistrict.coverage}%</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Dropout Rate:</span>
+                    <span className="font-semibold text-warning">{(100 - Number(selectedDistrict.coverage)).toFixed(1)}%</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Target Achievement:</span>
+                    <span className="font-semibold">{Number(selectedDistrict.coverage) >= 90 ? '✓ Met' : '✗ Not Met'}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Missed Children:</span>
+                    <span className="font-semibold text-destructive">{selectedDistrict.total - selectedDistrict.immunized}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Recommended Actions</h4>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  {Number(selectedDistrict.coverage) < 75 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-destructive">•</span>
+                      Coverage below 75% - urgent intervention required
+                    </li>
+                  )}
+                  {selectedDistrict.pending > 50 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-warning">•</span>
+                      {selectedDistrict.pending} children with pending vaccinations - conduct catch-up campaigns
+                    </li>
+                  )}
+                  {Number(selectedDistrict.coverage) < 90 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-primary">•</span>
+                      Increase awareness campaigns and ASHA worker visits
+                    </li>
+                  )}
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary">•</span>
+                    Continue regular immunization sessions at Anganwadi centers
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary">•</span>
+                    Maintain cold chain and vaccine stock availability
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

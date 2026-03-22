@@ -2,6 +2,7 @@ import AppLayout from "@/components/layout/AppLayout";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/hooks/AuthProvider";
 import { useAuth } from "@/hooks/useAuth";
 import type { User as HealthUser } from "@/types/health";
@@ -14,6 +15,10 @@ import AlertsPage from "./pages/AlertsPage";
 import ASHADashboard from "./pages/ASHADashboard";
 import ChildHealth from "./pages/ChildHealth";
 import CitizenPortal from "./pages/CitizenPortal";
+import HealthInfo from "./pages/citizen/HealthInfo";
+import MyHealth from "./pages/citizen/MyHealth";
+import SchemeEligibility from "./pages/citizen/SchemeEligibility";
+import VaccinationSchedule from "./pages/citizen/VaccinationSchedule";
 import ComplaintsPage from "./pages/ComplaintsPage";
 import ElderlyHealth from "./pages/ElderlyHealth";
 import FacilitiesPage from "./pages/FacilitiesPage";
@@ -62,6 +67,7 @@ const RequireAuth = ({
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
+      <LanguageProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -98,6 +104,38 @@ const App = () => (
                 element={
                   <RequireAuth allowRoles={["citizen", "admin", "staff"]}>
                     <CitizenPortal />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/citizen/vaccination"
+                element={
+                  <RequireAuth allowRoles={["citizen", "admin", "staff"]}>
+                    <VaccinationSchedule />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/citizen/schemes"
+                element={
+                  <RequireAuth allowRoles={["citizen", "admin", "staff"]}>
+                    <SchemeEligibility />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/citizen/health-info"
+                element={
+                  <RequireAuth allowRoles={["citizen", "admin", "staff"]}>
+                    <HealthInfo />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/citizen/my-health"
+                element={
+                  <RequireAuth allowRoles={["citizen", "admin", "staff"]}>
+                    <MyHealth />
                   </RequireAuth>
                 }
               />
@@ -203,6 +241,7 @@ const App = () => (
           </AppLayout>
         </BrowserRouter>
       </TooltipProvider>
+      </LanguageProvider>
     </AuthProvider>
   </QueryClientProvider>
 );

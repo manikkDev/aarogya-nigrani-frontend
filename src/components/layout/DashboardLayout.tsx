@@ -77,6 +77,15 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    title: "Citizen Services",
+    items: [
+      { path: "/citizen/vaccination", label: "Vaccination Schedule", icon: Syringe, roles: ["citizen"] },
+      { path: "/citizen/schemes", label: "Scheme Eligibility", icon: FileText, roles: ["citizen"] },
+      { path: "/citizen/health-info", label: "Disease Prevention", icon: Shield, roles: ["citizen"] },
+      { path: "/citizen/my-health", label: "My Family Health", icon: Heart, roles: ["citizen"] },
+    ],
+  },
+  {
     title: "Analytics",
     items: [
       { path: "/ml-analytics", label: "ML Analytics", icon: Brain, roles: ["admin", "staff"] },

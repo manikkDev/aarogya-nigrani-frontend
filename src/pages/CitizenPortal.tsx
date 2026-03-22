@@ -1,16 +1,17 @@
-import HealthMap from "@/components/maps/HealthMap";
-import HealthTipsSection from "@/components/citizen/HealthTipsSection";
+import LanguageDropdown from "@/components/citizen/LanguageDropdown";
 import VisualAlert from "@/components/shared/VisualAlert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/services/api";
-import { ALERTS, HEALTH_FACILITIES, SUB_DISTRICTS } from "@/data/realData";
+import { ALERTS, HEALTH_FACILITIES } from "@/data/realData";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
+  AlertTriangle,
+  ArrowRight,
+  Bell,
   CheckCircle2,
   Clock,
   FileText,
@@ -20,74 +21,42 @@ import {
   MapPin,
   MessageSquare,
   Phone,
-  Search,
   Send,
+  Shield,
+  Syringe,
+  Users,
 } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
+const EMERGENCY_NUMBERS = [
+  { number: "108", label: "emergency.ambulance", color: "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400", icon: "🚑" },
+  { number: "1098", label: "emergency.child", color: "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400", icon: "👶" },
+  { number: "181", label: "emergency.women", color: "bg-pink-500/10 border-pink-500/30 text-pink-600 dark:text-pink-400", icon: "👩" },
+  { number: "100", label: "emergency.police", color: "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400", icon: "🚔" },
+];
 
 const CitizenPortal = () => {
-  const { user, profile } = useAuth();
-  const [search, setSearch] = useState("");
+  const { t } = useLanguage();
+  const { profile } = useAuth();
+  const [selectedFacility, setSelectedFacility] = useState<any | null>(null);
+  const [selectedAlert, setSelectedAlert] = useState<any | null>(null);
   const [complaintCategory, setComplaintCategory] = useState("general");
   const [complaintDesc, setComplaintDesc] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [selectedFacility, setSelectedFacility] = useState<any | null>(null);
-  const [selectedAlert, setSelectedAlert] = useState<any | null>(null);
+  const [showComplaint, setShowComplaint] = useState(false);
 
-  const [schemeForm, setSchemeForm] = useState({ age: "", gender: "female", pregnant: "no", children_under5: "0", bpl: "no", category: "general", disability: "no" });
-  const [schemeResults, setSchemeResults] = useState<null | Array<{ name: string; description: string; benefit: string; eligible: boolean; reason?: string }>>(null);
-
-  const checkEligibility = () => {
-    const age = Number(schemeForm.age);
-    const pregnant = schemeForm.pregnant === "yes";
-    const children = Number(schemeForm.children_under5);
-    const bpl = schemeForm.bpl === "yes";
-    const female = schemeForm.gender === "female";
-
-    const results = [
-      { name: "Janani Suraksha Yojana (JSY)", description: "Cash benefit for institutional delivery to reduce maternal mortality", benefit: "₹1,400 (urban) / ₹700 (rural) per delivery", eligible: female && (pregnant || age < 45), reason: !female ? "For pregnant women only" : undefined },
-      { name: "Pradhan Mantri Matru Vandana Yojana (PMMVY)", description: "Maternity benefit for first child to promote proper nutrition", benefit: "₹5,000 in 3 instalments", eligible: female && pregnant, reason: !pregnant ? "Only for pregnant women" : undefined },
-      { name: "JSSK (Janani Shishu Suraksha Karyakram)", description: "Free delivery, C-section and newborn care at govt. hospitals", benefit: "Free hospital delivery & newborn services", eligible: female && (pregnant || children > 0) },
-      { name: "Rashtriya Bal Swasthya Karyakram (RBSK)", description: "Free health screening & treatment for children 0–18 years", benefit: "Free screening & treatment up to ₹1 lakh", eligible: children > 0 || age < 18 },
-      { name: "Mission Indradhanush", description: "Free routine immunization for children and pregnant women", benefit: "Free vaccines for all 12 vaccine-preventable diseases", eligible: children > 0 || pregnant },
-      { name: "POSHAN Abhiyaan", description: "Nutrition support to reduce malnutrition in women & children", benefit: "Nutrition supplements, counseling, monitoring", eligible: female && (pregnant || children > 0 || age < 19) },
-      { name: "PM Ujjwala Yojana", description: "Free LPG connection for BPL households to reduce indoor pollution", benefit: "Free LPG connection + 1 refill", eligible: bpl && female },
-      { name: "Kishori Shakti Yojana", description: "Adolescent girls program — nutrition, health education, life skills", benefit: "Nutrition supplements, health education, vocational training", eligible: female && age >= 11 && age <= 18 },
-      { name: "Ayushman Bharat PM-JAY", description: "Health insurance coverage for hospitalization expenses", benefit: "₹5 lakh health cover per family per year", eligible: bpl },
-    ];
-    setSchemeResults(results);
-  };
-
-  const { data: facilityData } = useQuery({
-    queryKey: ["citizen-facilities"],
-    queryFn: api.facilities,
-  });
-
-  const { data: alertData } = useQuery({
-    queryKey: ["citizen-alerts"],
-    queryFn: api.activeAlerts,
-  });
+  const { data: facilityData } = useQuery({ queryKey: ["citizen-facilities"], queryFn: api.facilities });
+  const { data: alertData } = useQuery({ queryKey: ["citizen-alerts"], queryFn: api.activeAlerts });
 
   const facilities = facilityData || HEALTH_FACILITIES;
-  const alerts = alertData || ALERTS.filter((a) => !a.isResolved);
-  const subDistricts = SUB_DISTRICTS;
-
-  const filteredFacilities = search
-    ? facilities.filter(
-        (f) =>
-          f.name.toLowerCase().includes(search.toLowerCase()) ||
-          f.subDistrictName.toLowerCase().includes(search.toLowerCase()) ||
-          f.services.some((s) => s.toLowerCase().includes(search.toLowerCase()))
-      )
-    : facilities;
+  const alerts = (alertData || ALERTS.filter((a) => !a.isResolved)).slice(0, 5);
+  const topFacilities = facilities.slice(0, 4);
+  const criticalAlerts = alerts.filter(a => a.severity === "critical" || a.severity === "high");
 
   const handleComplaint = async () => {
-    if (!complaintDesc.trim()) {
-      toast.error("Please describe your concern.");
-      return;
-    }
+    if (!complaintDesc.trim()) { toast.error(t("complaint.empty")); return; }
     setSubmitting(true);
     try {
       await api.createComplaint({
@@ -98,178 +67,114 @@ const CitizenPortal = () => {
         description: complaintDesc,
         priority: "medium",
       });
-      toast.success("Complaint submitted successfully!");
+      toast.success(t("complaint.success"));
       setComplaintDesc("");
+      setShowComplaint(false);
     } catch {
-      toast.error("Submission failed. Please try again.");
+      toast.error(t("complaint.error"));
     } finally {
       setSubmitting(false);
     }
   };
 
+  /* ── Quick Action Cards Config ── */
+  const quickActions = [
+    { key: "findHospital", icon: Hospital, color: "from-blue-500 to-cyan-500", bgLight: "bg-blue-50 dark:bg-blue-500/8", borderColor: "border-blue-200 dark:border-blue-500/25", link: "/facilities" },
+    { key: "vaccination", icon: Syringe, color: "from-green-500 to-emerald-500", bgLight: "bg-green-50 dark:bg-green-500/8", borderColor: "border-green-200 dark:border-green-500/25", link: "/citizen/vaccination" },
+    { key: "schemes", icon: FileText, color: "from-teal-500 to-cyan-600", bgLight: "bg-teal-50 dark:bg-teal-500/8", borderColor: "border-teal-200 dark:border-teal-500/25", link: "/citizen/schemes" },
+    { key: "alerts", icon: Bell, color: "from-amber-500 to-orange-500", bgLight: "bg-amber-50 dark:bg-amber-500/8", borderColor: "border-amber-200 dark:border-amber-500/25", link: "/alerts" },
+    { key: "diseaseInfo", icon: Shield, color: "from-purple-500 to-violet-500", bgLight: "bg-purple-50 dark:bg-purple-500/8", borderColor: "border-purple-200 dark:border-purple-500/25", link: "/citizen/health-info" },
+    { key: "myHealth", icon: Users, color: "from-rose-500 to-pink-500", bgLight: "bg-rose-50 dark:bg-rose-500/8", borderColor: "border-rose-200 dark:border-rose-500/25", link: "/citizen/my-health" },
+    { key: "complaint", icon: MessageSquare, color: "from-indigo-500 to-blue-600", bgLight: "bg-indigo-50 dark:bg-indigo-500/8", borderColor: "border-indigo-200 dark:border-indigo-500/25", onClick: () => setShowComplaint(true) },
+    { key: "healthTips", icon: Heart, color: "from-emerald-500 to-green-600", bgLight: "bg-emerald-50 dark:bg-emerald-500/8", borderColor: "border-emerald-200 dark:border-emerald-500/25", link: "/citizen/health-info" },
+  ];
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Page Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -16 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="page-header"
-      >
-        <div className="page-header-icon bg-gradient-to-br from-emerald-500 to-teal-600">
-          <Heart className="w-6 h-6 text-white" />
-        </div>
-        <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight">नागरिक पोर्टल / Citizen Portal</h1>
-          <p className="text-muted-foreground text-sm">आरोग्य माहिती, आपत्कालीन क्रमांक आणि सेवा / Health tips, emergency numbers & services</p>
-        </div>
-      </motion.div>
-
-      {/* Search */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="relative"
-      >
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search facilities, services, or locations…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-11 h-12 rounded-2xl text-sm glass-card border-border/30"
-        />
-      </motion.div>
-
-      {/* Tabs */}
-      <Tabs defaultValue="health-tips" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 h-11 rounded-xl bg-muted/60">
-          <TabsTrigger value="health-tips" className="rounded-lg text-xs sm:text-sm font-semibold">🏥 आरोग्य टिप्स / Health</TabsTrigger>
-          <TabsTrigger value="map" className="rounded-lg text-xs sm:text-sm">🗺️ नकाशा / Map</TabsTrigger>
-          <TabsTrigger value="facilities" className="rounded-lg text-xs sm:text-sm">🏥 सुविधा / Facilities</TabsTrigger>
-          <TabsTrigger value="alerts" className="rounded-lg text-xs sm:text-sm">⚠️ सूचना / Alerts</TabsTrigger>
-          <TabsTrigger value="schemes" className="rounded-lg text-xs sm:text-sm">📋 योजना / Schemes</TabsTrigger>
-          <TabsTrigger value="feedback" className="rounded-lg text-xs sm:text-sm">💬 अभिप्राय / Feedback</TabsTrigger>
-        </TabsList>
-
-        {/* ── HEALTH TIPS TAB (First - Most Important for Low-Literacy Citizens) ── */}
-        <TabsContent value="health-tips" className="mt-5">
-          <HealthTipsSection />
-        </TabsContent>
-
-        {/* ── Map Tab ── */}
-        <TabsContent value="map" className="mt-5">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="glass-card rounded-2xl overflow-hidden"
-          >
-            <div className="p-4 border-b border-border/30 bg-gradient-to-r from-primary/5 to-info/5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-5 w-5 text-primary" />
-                  <h3 className="font-display font-semibold text-sm">जवळच्या आरोग्य सुविधा / Health Facilities Near You</h3>
-                </div>
-                <span className="text-xs text-muted-foreground">{facilities.length} सुविधा / facilities</span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">🗺️ नकाशावर बसा व सुविधा पाहा / Tap on map to see facilities</p>
-            </div>
-            <div className="h-[420px]">
-              <HealthMap subDistricts={subDistricts} facilities={filteredFacilities} />
-            </div>
-          </motion.div>
-        </TabsContent>
-
-        {/* ── Facilities Tab ── */}
-        <TabsContent value="facilities" className="mt-5">
-          <div className="grid gap-3 md:grid-cols-2">
-            {filteredFacilities.map((facility, i) => {
-              const occ = facility.totalBeds > 0 ? Math.round((facility.occupiedBeds / facility.totalBeds) * 100) : 0;
-              return (
-                <motion.div
-                  key={facility.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.04 }}
-                  className="glass-card rounded-2xl p-5 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
-                  onClick={() => setSelectedFacility(facility)}
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <Hospital className="w-4 h-4 text-primary" />
-                        <h3 className="font-display font-semibold text-sm">{facility.name}</h3>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                        <MapPin className="w-3 h-3" /> {facility.subDistrictName}
-                      </p>
-                    </div>
-                    <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary font-medium">{facility.type}</span>
-                  </div>
-
-                  <div className="mt-4">
-                    <div className="flex items-center justify-between text-xs mb-1.5">
-                      <span className="text-muted-foreground font-medium">🛏️ बेड उपलब्धता / Bed availability</span>
-                      <span className={`font-semibold ${occ > 80 ? 'text-destructive' : occ > 60 ? 'text-warning' : 'text-success'}`}>{occ}%</span>
-                    </div>
-                    <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${occ > 80 ? 'bg-destructive' : occ > 60 ? 'bg-warning' : 'bg-success'}`}
-                        style={{ width: `${occ}%` }}
-                      />
-                    </div>
-                    <p className="text-[11px] text-muted-foreground mt-1">
-                      {facility.totalBeds - facility.occupiedBeds} रिक्त / {facility.totalBeds} एकूण beds available
-                    </p>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {facility.services.slice(0, 4).map((s) => (
-                      <span key={s} className="text-[10px] px-2 py-0.5 rounded-full bg-muted/60 text-muted-foreground">{s}</span>
-                    ))}
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-border/30 flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <Phone className="w-3 h-3" />
-                      {facility.contact.phone}
-                    </div>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <Clock className="w-3 h-3" />
-                      {facility.contact.timings}
-                    </div>
-                  </div>
-
-                  {/* Medicine stock */}
-                  <div className="mt-3 flex items-center gap-2">
-                    {facility.medicineStock.map((med) => (
-                      <div
-                        key={med.name}
-                        className={`flex items-center gap-1.5 text-[10px] px-2 py-1 rounded-full border ${
-                          med.status === "OK" ? "bg-success/15 text-success border-success/25" :
-                          med.status === "Low" ? "bg-warning/15 text-warning border-warning/25" :
-                          "bg-destructive/15 text-destructive border-destructive/25"
-                        }`}
-                      >
-                        <div className={`w-2 h-2 rounded-full ${
-                          med.status === "OK" ? "bg-success" :
-                          med.status === "Low" ? "bg-warning" :
-                          "bg-destructive"
-                        }`} />
-                        {med.name} — {med.status === "OK" ? "उपलब्ध" : med.status === "Low" ? "कमी / Low" : "संपले / Out"}
-                      </div>
-                    ))}
-                  </div>
-                </motion.div>
-              );
-            })}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {/* ── Header with Language Dropdown ── */}
+      <motion.div initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between flex-wrap gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg">
+            <Heart className="w-7 h-7 text-white" />
           </div>
-        </TabsContent>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight">{t("portal.title")}</h1>
+            <p className="text-muted-foreground text-sm">{t("portal.subtitle")}</p>
+          </div>
+        </div>
+        <LanguageDropdown />
+      </motion.div>
 
-        {/* ── Alerts Tab — Visual Full-Width Banners ── */}
-        <TabsContent value="alerts" className="mt-5">
-          <div className="space-y-3">
-            {alerts.filter(a => !a.isResolved).map((alert, i) => (
-              <div key={alert.id} onClick={() => setSelectedAlert(alert)} className="cursor-pointer">
+      {/* ── Emergency Numbers Banner ── */}
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
+        className="rounded-2xl p-5 border-2 border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-500/5">
+        <div className="flex items-center gap-2 mb-3">
+          <Phone className="w-5 h-5 text-red-600 dark:text-red-400" />
+          <h2 className="font-bold text-lg text-red-700 dark:text-red-400">{t("emergency.title")}</h2>
+          <span className="text-xs text-red-500 dark:text-red-400/60 ml-auto">{t("emergency.subtitle")}</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {EMERGENCY_NUMBERS.map((num) => (
+            <a key={num.number} href={`tel:${num.number}`}
+              className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all hover:scale-[1.02] active:scale-95 touch-target ${num.color}`}>
+              <span className="text-2xl">{num.icon}</span>
+              <div>
+                <p className="text-2xl font-black leading-none">{num.number}</p>
+                <p className="text-xs font-semibold mt-0.5">{t(num.label)}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* ── Quick Action Cards Grid ── */}
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {quickActions.map((action, i) => {
+            const Icon = action.icon;
+            const content = (
+              <motion.div
+                key={action.key}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.12 + i * 0.04 }}
+                className={`${action.bgLight} border-2 ${action.borderColor} rounded-2xl p-4 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group touch-target`}
+                onClick={action.onClick}
+              >
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${action.color} flex items-center justify-center mb-3 shadow-md group-hover:scale-110 transition-transform`}>
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+                <p className="font-bold text-sm text-foreground leading-tight">{t(`action.${action.key}`)}</p>
+                <p className="text-xs text-muted-foreground mt-1">{t(`action.${action.key}.desc`)}</p>
+              </motion.div>
+            );
+            if (action.link) {
+              return <Link key={action.key} to={action.link} className="no-underline">{content}</Link>;
+            }
+            return content;
+          })}
+        </div>
+      </motion.div>
+
+      {/* ── Active Alerts Section ── */}
+      {criticalAlerts.length > 0 && (
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+          className="glass-card rounded-2xl p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-warning" />
+              <h2 className="font-bold text-lg">{t("alert.title")}</h2>
+              <span className="px-2 py-0.5 rounded-full bg-warning/15 text-warning text-xs font-bold border border-warning/25">
+                {criticalAlerts.length}
+              </span>
+            </div>
+            <Link to="/alerts" className="text-xs text-primary hover:underline flex items-center gap-1">
+              {t("alert.viewAll")} <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+          <div className="space-y-2.5">
+            {criticalAlerts.slice(0, 3).map((alert, i) => (
+              <div key={alert.id} onClick={() => setSelectedAlert(alert)} className="cursor-pointer hover:-translate-y-0.5 transition-transform">
                 <VisualAlert
                   level={alert.severity as "critical" | "high" | "medium" | "low"}
                   messageMr={alert.message}
@@ -282,270 +187,189 @@ const CitizenPortal = () => {
               </div>
             ))}
           </div>
-        </TabsContent>
+        </motion.div>
+      )}
 
-        {/* ── Schemes Eligibility Tab ── */}
-        <TabsContent value="schemes" className="mt-5">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
-            <div className="glass-card rounded-2xl p-6 border border-emerald-500/20 bg-gradient-to-br from-emerald-500/5 to-teal-500/5">
-              <div className="flex items-center gap-3 mb-5">
-                <div className="w-12 h-12 rounded-xl bg-emerald-500/15 flex items-center justify-center border border-emerald-500/25">
-                  <FileText className="w-6 h-6 text-emerald-500" />
-                </div>
-                <div>
-                  <h3 className="font-display font-semibold text-lg">सरकारी योजना पात्रता तपासा</h3>
-                  <p className="text-sm text-muted-foreground">Government Scheme Eligibility Checker — आपण कोणत्या योजनांसाठी पात्र आहात ते तपासा</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground mb-2 block">वय / Age *</label>
-                  <input type="number" min="0" max="120" placeholder="उदा. 24 / e.g. 24" className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" value={schemeForm.age} onChange={e => setSchemeForm(p => ({...p, age: e.target.value}))} />
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground mb-2 block">लिंग / Gender</label>
-                  <select className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.gender} onChange={e => setSchemeForm(p => ({...p, gender: e.target.value}))}>
-                    <option value="female">स्त्री / Female</option>
-                    <option value="male">पुरुष / Male</option>
-                    <option value="other">इतर / Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground mb-2 block">गरोदर आहात? / Pregnant?</label>
-                  <select className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.pregnant} onChange={e => setSchemeForm(p => ({...p, pregnant: e.target.value}))}>
-                    <option value="no">नाही / No</option>
-                    <option value="yes">होय / Yes</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground mb-2 block">5 वर्षांखालील मुले / Children under 5</label>
-                  <select className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.children_under5} onChange={e => setSchemeForm(p => ({...p, children_under5: e.target.value}))}>
-                    {["0","1","2","3+"].map(n => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground mb-2 block">BPL कार्ड आहे? / BPL card?</label>
-                  <select className="w-full h-11 rounded-xl border border-border bg-background px-3 text-sm" value={schemeForm.bpl} onChange={e => setSchemeForm(p => ({...p, bpl: e.target.value}))}>
-                    <option value="no">नाही / No</option>
-                    <option value="yes">होय / Have BPL card</option>
-                  </select>
-                </div>
-                <div className="flex items-end">
-                  <button onClick={checkEligibility} disabled={!schemeForm.age} className="w-full h-11 rounded-xl gradient-primary text-white text-sm font-medium disabled:opacity-50">
-                    ✅ पात्रता तपासा / Check Eligibility
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {schemeResults && (
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 p-3 rounded-xl bg-success/10 border border-success/20">
-                  <h3 className="font-semibold text-lg">पात्रता निकाल / Eligibility Results</h3>
-                  <span className="px-3 py-1 rounded-full bg-success/15 text-success text-sm font-bold border border-success/25">
-                    {schemeResults.filter(s => s.eligible).length} योजना / schemes
-                  </span>
-                </div>
-                {schemeResults.map((scheme, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.04 }}
-                    className={`glass-card rounded-2xl p-4 border-2 ${
-                      scheme.eligible ? "border-success/30 bg-success/5" : "border-border/30 opacity-60"
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                        scheme.eligible ? "bg-success/20" : "bg-muted"
-                      }`}>
-                        {scheme.eligible ? (
-                          <CheckCircle2 className="w-6 h-6 text-success" />
-                        ) : (
-                          <span className="text-muted-foreground text-lg">✗</span>
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="font-bold text-base">{scheme.name}</p>
-                          <span className={`shrink-0 text-xs px-3 py-1.5 rounded-full font-bold ${
-                            scheme.eligible ? "bg-success/15 text-success border border-success/25" : "bg-muted text-muted-foreground"
-                          }`}>
-                            {scheme.eligible ? "✓ पात्र / Eligible" : "पात्र नाही / Not Eligible"}
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground mt-1">{scheme.description}</p>
-                        {scheme.eligible && (
-                          <p className="text-sm font-semibold text-success mt-2">🎁 लाभ / Benefit: {scheme.benefit}</p>
-                        )}
-                        {!scheme.eligible && scheme.reason && (
-                          <p className="text-xs text-muted-foreground mt-2">ℹ️ {scheme.reason}</p>
-                        )}
-                      </div>
+      {/* ── Nearby Facilities Summary ── */}
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+        className="glass-card rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Hospital className="w-5 h-5 text-primary" />
+            <h2 className="font-bold text-lg">{t("facility.title")}</h2>
+            <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-xs font-bold border border-primary/25">
+              {facilities.length}
+            </span>
+          </div>
+          <Link to="/facilities" className="text-xs text-primary hover:underline flex items-center gap-1">
+            {t("facility.viewAll")} <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          {topFacilities.map((facility, i) => {
+            const occ = facility.totalBeds > 0 ? Math.round((facility.occupiedBeds / facility.totalBeds) * 100) : 0;
+            return (
+              <motion.div key={facility.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 + i * 0.04 }}
+                className="rounded-xl border border-border/50 p-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 cursor-pointer bg-background/50"
+                onClick={() => setSelectedFacility(facility)}>
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <Hospital className="w-4 h-4 text-primary shrink-0" />
+                      <h3 className="font-semibold text-sm truncate">{facility.name}</h3>
                     </div>
-                  </motion.div>
-                ))}
-                <div className="glass-card rounded-2xl p-4 text-center border border-primary/20 bg-primary/5">
-                  <p className="text-sm text-muted-foreground">
-                    📞 पात्र योजनांसाठी जवळच्या आशा कार्यकर्ती किंवा अंगणवाडी केंद्राशी संपर्क साधा / Contact your nearest ASHA worker or Anganwadi Center to enroll in eligible schemes.
-                  </p>
+                    <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
+                      <MapPin className="w-3 h-3" /> {facility.subDistrictName}
+                    </p>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium shrink-0">{facility.type}</span>
                 </div>
-              </div>
-            )}
-          </motion.div>
-        </TabsContent>
+                <div className="mt-2">
+                  <div className="flex items-center justify-between text-xs mb-1">
+                    <span className="text-muted-foreground">{t("facility.beds")}</span>
+                    <span className={`font-semibold ${occ > 80 ? 'text-destructive' : occ > 60 ? 'text-warning' : 'text-success'}`}>
+                      {facility.totalBeds - facility.occupiedBeds} / {facility.totalBeds}
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div className={`h-full rounded-full ${occ > 80 ? 'bg-destructive' : occ > 60 ? 'bg-warning' : 'bg-success'}`} style={{ width: `${occ}%` }} />
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
+                  <div className="flex items-center gap-1"><Phone className="w-3 h-3" />{facility.contact.phone}</div>
+                  <div className="flex items-center gap-1"><Clock className="w-3 h-3" />{facility.contact.timings}</div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </motion.div>
 
-        {/* ── Feedback Tab ── */}
-        <TabsContent value="feedback" className="mt-5">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="glass-card rounded-2xl p-6 max-w-2xl mx-auto border border-primary/20"
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center border border-primary/25">
-                <MessageSquare className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <h3 className="font-display font-semibold text-lg">तक्रार दाखल करा / Submit a Complaint</h3>
-                <p className="text-sm text-muted-foreground">आपला अभिप्राय सेवा सुधारण्यास मदत करतो / Your feedback helps us improve services</p>
-              </div>
+      {/* ── Important Health Reminders ── */}
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+        className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="rounded-2xl p-5 bg-emerald-50 dark:bg-emerald-500/5 border-2 border-emerald-200 dark:border-emerald-500/25">
+          <div className="flex items-center gap-2 mb-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+            <h3 className="font-bold text-sm text-emerald-700 dark:text-emerald-400">{t("vaccine.free")}</h3>
+          </div>
+          <ul className="space-y-1.5 text-xs text-emerald-700/80 dark:text-emerald-400/70">
+            <li className="flex items-start gap-1.5"><span>•</span> {t("vaccine.tip1")}</li>
+            <li className="flex items-start gap-1.5"><span>•</span> {t("vaccine.tip2")}</li>
+            <li className="flex items-start gap-1.5"><span>•</span> {t("vaccine.contactAsha")}</li>
+          </ul>
+        </div>
+        <div className="rounded-2xl p-5 bg-blue-50 dark:bg-blue-500/5 border-2 border-blue-200 dark:border-blue-500/25">
+          <div className="flex items-center gap-2 mb-3">
+            <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <h3 className="font-bold text-sm text-blue-700 dark:text-blue-400">{t("action.schemes")}</h3>
+          </div>
+          <p className="text-xs text-blue-700/80 dark:text-blue-400/70 mb-2">{t("scheme.subtitle")}</p>
+          <Link to="/citizen/schemes" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            {t("scheme.checkEligibility")} <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+        <div className="rounded-2xl p-5 bg-amber-50 dark:bg-amber-500/5 border-2 border-amber-200 dark:border-amber-500/25">
+          <div className="flex items-center gap-2 mb-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            <h3 className="font-bold text-sm text-amber-700 dark:text-amber-400">{t("disease.title")}</h3>
+          </div>
+          <p className="text-xs text-amber-700/80 dark:text-amber-400/70 mb-2">{t("disease.subtitle")}</p>
+          <Link to="/citizen/health-info" className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">
+            {t("common.viewDetails")} <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+      </motion.div>
+
+      {/* ── Complaint Dialog ── */}
+      <Dialog open={showComplaint} onOpenChange={setShowComplaint}>
+        <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><MessageSquare className="w-5 h-5" /> {t("complaint.title")}</DialogTitle>
+            <DialogDescription>{t("complaint.subtitle")}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div>
+              <label className="text-sm font-medium mb-2 block">{t("complaint.category")}</label>
+              <select value={complaintCategory} onChange={(e) => setComplaintCategory(e.target.value)}
+                className="w-full h-12 rounded-xl border border-border bg-background px-3 text-sm">
+                <option value="general">{t("complaint.general")}</option>
+                <option value="facility">{t("complaint.facility")}</option>
+                <option value="medicine">{t("complaint.medicine")}</option>
+                <option value="staff">{t("complaint.staff")}</option>
+                <option value="sanitation">{t("complaint.sanitation")}</option>
+                <option value="disease">{t("complaint.diseaseReport")}</option>
+              </select>
             </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium mb-2 block">प्रकार / Category</label>
-                <select
-                  value={complaintCategory}
-                  onChange={(e) => setComplaintCategory(e.target.value)}
-                  className="w-full h-12 rounded-xl border border-border bg-background px-3 text-sm"
-                >
-                  <option value="general">सामान्य / General</option>
-                  <option value="facility">सुविधा समस्या / Facility Issue</option>
-                  <option value="medicine">औषधी कमतरता / Medicine Shortage</option>
-                  <option value="staff">कर्मचारी वागणूक / Staff Behaviour</option>
-                  <option value="sanitation">स्वच्छता / Sanitation</option>
-                  <option value="disease">रोग अहवाल / Disease Report</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-sm font-medium mb-2 block">तपशील / Description</label>
-                <textarea
-                  value={complaintDesc}
-                  onChange={(e) => setComplaintDesc(e.target.value)}
-                  placeholder="तुमची समस्या तपशीलवार वर्णन करा... / Describe your concern in detail..."
-                  className="w-full min-h-[140px] rounded-xl border border-border bg-background px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/40"
-                />
-              </div>
-              <Button
-                onClick={handleComplaint}
-                disabled={submitting || !complaintDesc.trim()}
-                className="w-full h-12 rounded-xl gradient-primary text-white shadow-glow hover:shadow-glow-primary transition-shadow text-base font-semibold"
-              >
-                {submitting ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <>
-                    <Send className="h-5 w-5 mr-2" />
-                    📤 तक्रार पाठवा / Submit Complaint
-                  </>
-                )}
-              </Button>
+            <div>
+              <label className="text-sm font-medium mb-2 block">{t("complaint.description")}</label>
+              <textarea value={complaintDesc} onChange={(e) => setComplaintDesc(e.target.value)}
+                placeholder={t("complaint.placeholder")}
+                className="w-full min-h-[120px] rounded-xl border border-border bg-background px-4 py-3 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/40" />
             </div>
-          </motion.div>
-        </TabsContent>
-      </Tabs>
+            <Button onClick={handleComplaint} disabled={submitting || !complaintDesc.trim()}
+              className="w-full h-12 rounded-xl gradient-primary text-white text-base font-semibold">
+              {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Send className="h-5 w-5 mr-2" /> {t("complaint.submit")}</>}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
-      {/* Facility Detail Dialog */}
+      {/* ── Facility Detail Dialog ── */}
       <Dialog open={selectedFacility !== null} onOpenChange={() => setSelectedFacility(null)}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Hospital className="w-5 h-5" />
-              {selectedFacility?.name}
-            </DialogTitle>
-            <DialogDescription>Complete facility information and services</DialogDescription>
+            <DialogTitle className="flex items-center gap-2"><Hospital className="w-5 h-5" /> {selectedFacility?.name}</DialogTitle>
+            <DialogDescription>{t("facility.title")}</DialogDescription>
           </DialogHeader>
           {selectedFacility && (
             <div className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <p className="text-sm text-muted-foreground">Facility Type</p>
+                  <p className="text-sm text-muted-foreground">{t("facility.type")}</p>
                   <p className="text-2xl font-bold">{selectedFacility.type}</p>
                 </div>
                 <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <p className="text-sm text-muted-foreground">Location</p>
+                  <p className="text-sm text-muted-foreground">{t("facility.location")}</p>
                   <p className="text-lg font-semibold">{selectedFacility.subDistrictName}</p>
                 </div>
               </div>
-
               <div className="p-4 rounded-xl bg-muted/30">
-                <h4 className="font-semibold text-sm mb-2">Bed Availability</h4>
+                <h4 className="font-semibold text-sm mb-2">{t("facility.bedAvailability")}</h4>
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Total Beds:</span>
-                    <span className="font-semibold">{selectedFacility.totalBeds}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Occupied:</span>
-                    <span className="font-semibold text-warning">{selectedFacility.occupiedBeds}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Available:</span>
-                    <span className="font-semibold text-success">{selectedFacility.totalBeds - selectedFacility.occupiedBeds}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Occupancy:</span>
-                    <span className="font-semibold">{selectedFacility.totalBeds > 0 ? Math.round((selectedFacility.occupiedBeds / selectedFacility.totalBeds) * 100) : 0}%</span>
-                  </div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">{t("facility.total")}:</span><span className="font-semibold">{selectedFacility.totalBeds}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">{t("facility.occupied")}:</span><span className="font-semibold text-warning">{selectedFacility.occupiedBeds}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">{t("facility.available")}:</span><span className="font-semibold text-success">{selectedFacility.totalBeds - selectedFacility.occupiedBeds}</span></div>
+                  <div className="flex justify-between"><span className="text-muted-foreground">{t("facility.occupancy")}:</span><span className="font-semibold">{selectedFacility.totalBeds > 0 ? Math.round((selectedFacility.occupiedBeds / selectedFacility.totalBeds) * 100) : 0}%</span></div>
                 </div>
               </div>
-
               <div className="p-4 rounded-xl bg-muted/30">
-                <h4 className="font-semibold text-sm mb-2">Services Available</h4>
+                <h4 className="font-semibold text-sm mb-2">{t("facility.services")}</h4>
                 <div className="flex flex-wrap gap-2">
-                  {selectedFacility.services.map((service: string) => (
-                    <span key={service} className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
-                      {service}
-                    </span>
+                  {selectedFacility.services.map((s: string) => (
+                    <span key={s} className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">{s}</span>
                   ))}
                 </div>
               </div>
-
               <div className="p-4 rounded-xl bg-muted/30">
-                <h4 className="font-semibold text-sm mb-2">Medicine Stock Status</h4>
+                <h4 className="font-semibold text-sm mb-2">{t("facility.medicine")}</h4>
                 <div className="space-y-2">
                   {selectedFacility.medicineStock.map((med: any) => (
                     <div key={med.name} className="flex items-center justify-between">
                       <span className="text-sm">{med.name}</span>
-                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${
-                        med.status === 'OK' ? 'bg-success/15 text-success' :
-                        med.status === 'Low' ? 'bg-warning/15 text-warning' :
-                        'bg-destructive/15 text-destructive'
-                      }`}>
-                        {med.status === 'OK' ? 'Available' : med.status === 'Low' ? 'Low Stock' : 'Out of Stock'}
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${med.status === 'OK' ? 'bg-success/15 text-success' : med.status === 'Low' ? 'bg-warning/15 text-warning' : 'bg-destructive/15 text-destructive'}`}>
+                        {med.status === 'OK' ? t("facility.available") : med.status === 'Low' ? 'Low Stock' : 'Out of Stock'}
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
-
               <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
-                <h4 className="font-semibold text-sm mb-2">Contact Information</h4>
+                <h4 className="font-semibold text-sm mb-2">{t("facility.contact")}</h4>
                 <div className="space-y-2 text-sm">
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-primary" />
-                    <span>{selectedFacility.contact.phone}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-primary" />
-                    <span>{selectedFacility.contact.timings}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-primary" />
-                    <span>{selectedFacility.address}</span>
-                  </div>
+                  <div className="flex items-center gap-2"><Phone className="w-4 h-4 text-primary" /><span>{selectedFacility.contact.phone}</span></div>
+                  <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /><span>{selectedFacility.contact.timings}</span></div>
+                  <div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-primary" /><span>{selectedFacility.address}</span></div>
                 </div>
               </div>
             </div>
@@ -553,76 +377,53 @@ const CitizenPortal = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Alert Detail Dialog */}
+      {/* ── Alert Detail Dialog ── */}
       <Dialog open={selectedAlert !== null} onOpenChange={() => setSelectedAlert(null)}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <MessageSquare className="w-5 h-5" />
-              Alert Details
-            </DialogTitle>
-            <DialogDescription>Complete information about this health alert</DialogDescription>
+            <DialogTitle className="flex items-center gap-2"><Bell className="w-5 h-5" /> {t("alert.message")}</DialogTitle>
+            <DialogDescription>{t("alert.title")}</DialogDescription>
           </DialogHeader>
           {selectedAlert && (
             <div className="space-y-4 mt-4">
-              <div className={`p-4 rounded-xl border ${
-                selectedAlert.severity === 'critical' ? 'bg-destructive/5 border-destructive/20' :
-                selectedAlert.severity === 'high' ? 'bg-warning/5 border-warning/20' :
-                selectedAlert.severity === 'medium' ? 'bg-primary/5 border-primary/20' :
-                'bg-success/5 border-success/20'
-              }`}>
-                <p className="text-sm text-muted-foreground">Severity Level</p>
-                <p className={`text-2xl font-bold uppercase ${
-                  selectedAlert.severity === 'critical' ? 'text-destructive' :
-                  selectedAlert.severity === 'high' ? 'text-warning' :
-                  selectedAlert.severity === 'medium' ? 'text-primary' :
-                  'text-success'
-                }`}>{selectedAlert.severity}</p>
+              <div className={`p-4 rounded-xl border ${selectedAlert.severity === 'critical' ? 'bg-destructive/5 border-destructive/20' : selectedAlert.severity === 'high' ? 'bg-warning/5 border-warning/20' : 'bg-primary/5 border-primary/20'}`}>
+                <p className="text-sm text-muted-foreground">{t("alert.severity")}</p>
+                <p className={`text-2xl font-bold uppercase ${selectedAlert.severity === 'critical' ? 'text-destructive' : selectedAlert.severity === 'high' ? 'text-warning' : 'text-primary'}`}>{selectedAlert.severity}</p>
               </div>
-
               <div className="p-4 rounded-xl bg-muted/30">
-                <h4 className="font-semibold text-sm mb-2">Alert Message</h4>
+                <h4 className="font-semibold text-sm mb-2">{t("alert.message")}</h4>
                 <p className="text-sm">{selectedAlert.message}</p>
               </div>
-
               {selectedAlert.disease && (
                 <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
-                  <p className="text-sm text-muted-foreground">Disease/Condition</p>
+                  <p className="text-sm text-muted-foreground">{t("alert.disease")}</p>
                   <p className="text-xl font-bold text-warning">{selectedAlert.disease}</p>
                 </div>
               )}
-
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <p className="text-sm text-muted-foreground">Location</p>
+                  <p className="text-sm text-muted-foreground">{t("alert.location")}</p>
                   <p className="text-sm font-semibold">{selectedAlert.subDistrictName}</p>
-                  {selectedAlert.facilityName && <p className="text-xs text-muted-foreground mt-1">{selectedAlert.facilityName}</p>}
                 </div>
                 <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <p className="text-sm text-muted-foreground">Date</p>
+                  <p className="text-sm text-muted-foreground">{t("alert.date")}</p>
                   <p className="text-sm font-semibold">{new Date(selectedAlert.timestamp).toLocaleDateString()}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{new Date(selectedAlert.timestamp).toLocaleTimeString()}</p>
                 </div>
               </div>
-
               <div className="p-4 rounded-xl bg-muted/30">
-                <h4 className="font-semibold text-sm mb-2">Recommended Actions</h4>
+                <h4 className="font-semibold text-sm mb-2">{t("alert.actions")}</h4>
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   {selectedAlert.severity === 'critical' && (
-                    <>
-                      <li className="flex items-start gap-2"><span className="text-destructive">•</span> Seek immediate medical attention</li>
-                      <li className="flex items-start gap-2"><span className="text-destructive">•</span> Follow all safety protocols</li>
-                      <li className="flex items-start gap-2"><span className="text-destructive">•</span> Contact emergency services if needed</li>
-                    </>
+                    <><li className="flex items-start gap-2"><span className="text-destructive">•</span> {t("alert.critical.1")}</li>
+                    <li className="flex items-start gap-2"><span className="text-destructive">•</span> {t("alert.critical.2")}</li>
+                    <li className="flex items-start gap-2"><span className="text-destructive">•</span> {t("alert.critical.3")}</li></>
                   )}
                   {selectedAlert.severity === 'high' && (
-                    <>
-                      <li className="flex items-start gap-2"><span className="text-warning">•</span> Visit nearest health facility for checkup</li>
-                      <li className="flex items-start gap-2"><span className="text-warning">•</span> Take preventive measures</li>
-                    </>
+                    <><li className="flex items-start gap-2"><span className="text-warning">•</span> {t("alert.high.1")}</li>
+                    <li className="flex items-start gap-2"><span className="text-warning">•</span> {t("alert.high.2")}</li></>
                   )}
-                  <li className="flex items-start gap-2"><span className="text-primary">•</span> Stay informed about updates</li>
-                  <li className="flex items-start gap-2"><span className="text-primary">•</span> Contact ASHA worker for guidance</li>
+                  <li className="flex items-start gap-2"><span className="text-primary">•</span> {t("alert.general.1")}</li>
+                  <li className="flex items-start gap-2"><span className="text-primary">•</span> {t("alert.general.2")}</li>
                 </ul>
               </div>
             </div>

@@ -5,10 +5,13 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Activity, AlertTriangle, MapPin, Package, Stethoscope, Syringe, Users } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const COLORS = { allocated: "hsl(152, 60%, 36%)", required: "hsl(230, 70%, 52%)", deficit: "hsl(0, 84%, 60%)" };
 
 const ResourceAllocation = () => {
+  const [selectedResource, setSelectedResource] = useState<any | null>(null);
   const { data: resourceData, isLoading, isError, refetch } = useQuery({ queryKey: ["ml-resource-optimization"], queryFn: () => api.mlResourceOptimization() });
 
   const fallback = FALLBACK_RESOURCE_DATA;
@@ -145,7 +148,7 @@ const ResourceAllocation = () => {
                 const total = row.doctors + row.fieldWorkers;
                 const status = total > 15 ? "Well Staffed" : total > 8 ? "Adequate" : "Understaffed";
                 return (
-                  <tr key={i}>
+                  <tr key={i} className="cursor-pointer hover:bg-primary/5 transition-colors" onClick={() => setSelectedResource(row)}>
                     <td className="text-left font-medium text-foreground">{row.name}</td>
                     <td className="text-right tabular-nums text-muted-foreground">{row.doctors}</td>
                     <td className="text-right tabular-nums text-muted-foreground">{row.vaccines.toLocaleString()}</td>
@@ -161,6 +164,125 @@ const ResourceAllocation = () => {
           </table>
         </div>
       </motion.div>
+
+      {/* Resource Detail Dialog */}
+      <Dialog open={selectedResource !== null} onOpenChange={() => setSelectedResource(null)}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <MapPin className="w-5 h-5" />
+              {selectedResource?.name} - Resource Allocation Details
+            </DialogTitle>
+            <DialogDescription>Complete resource allocation and staffing information</DialogDescription>
+          </DialogHeader>
+          {selectedResource && (
+            <div className="space-y-4 mt-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Medical Staff</p>
+                  <p className="text-3xl font-bold">{selectedResource.doctors}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Doctors allocated</p>
+                </div>
+                <div className="p-4 rounded-xl bg-success/5 border border-success/20">
+                  <p className="text-sm text-muted-foreground">Field Workers</p>
+                  <p className="text-3xl font-bold text-success">{selectedResource.fieldWorkers}</p>
+                  <p className="text-xs text-muted-foreground mt-1">ASHA & ANM workers</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-info/5 border border-info/20">
+                  <p className="text-sm text-muted-foreground">Vaccine Doses</p>
+                  <p className="text-3xl font-bold text-info">{selectedResource.vaccines.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Available stock</p>
+                </div>
+                <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                  <p className="text-sm text-muted-foreground">Medicine Units</p>
+                  <p className="text-3xl font-bold text-warning">{selectedResource.medicines.toLocaleString()}</p>
+                  <p className="text-xs text-muted-foreground mt-1">Essential medicines</p>
+                </div>
+              </div>
+
+              <div className={`p-4 rounded-xl border ${
+                (selectedResource.doctors + selectedResource.fieldWorkers) > 15 
+                  ? 'bg-success/5 border-success/20' 
+                  : (selectedResource.doctors + selectedResource.fieldWorkers) > 8 
+                  ? 'bg-primary/5 border-primary/20' 
+                  : 'bg-destructive/5 border-destructive/20'
+              }`}>
+                <p className="text-sm text-muted-foreground">Staffing Status</p>
+                <p className={`text-4xl font-bold ${
+                  (selectedResource.doctors + selectedResource.fieldWorkers) > 15 
+                    ? 'text-success' 
+                    : (selectedResource.doctors + selectedResource.fieldWorkers) > 8 
+                    ? 'text-primary' 
+                    : 'text-destructive'
+                }`}>
+                  {(selectedResource.doctors + selectedResource.fieldWorkers) > 15 ? 'Well Staffed' : 
+                   (selectedResource.doctors + selectedResource.fieldWorkers) > 8 ? 'Adequate' : 'Understaffed'}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Total: {selectedResource.doctors + selectedResource.fieldWorkers} staff members
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-3">Resource Breakdown</h4>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Doctor-Population Ratio:</span>
+                    <span className="font-semibold">1:{Math.round(10000 / selectedResource.doctors)}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Worker-Population Ratio:</span>
+                    <span className="font-semibold">1:{Math.round(10000 / selectedResource.fieldWorkers)}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Vaccine Coverage:</span>
+                    <span className="font-semibold text-success">{selectedResource.vaccines > 5000 ? 'Adequate' : 'Low'}</span>
+                  </div>
+                  <div className="flex justify-between items-center p-2 rounded-lg bg-background/60">
+                    <span className="text-muted-foreground">Medicine Stock:</span>
+                    <span className="font-semibold text-warning">{selectedResource.medicines > 3000 ? 'Sufficient' : 'Needs Replenishment'}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Recommended Actions</h4>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  {(selectedResource.doctors + selectedResource.fieldWorkers) <= 8 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-destructive">•</span>
+                      Critical understaffing - deploy additional medical personnel immediately
+                    </li>
+                  )}
+                  {selectedResource.vaccines < 5000 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-warning">•</span>
+                      Low vaccine stock - arrange for immediate replenishment
+                    </li>
+                  )}
+                  {selectedResource.medicines < 3000 && (
+                    <li className="flex items-start gap-2">
+                      <span className="text-warning">•</span>
+                      Medicine stock running low - coordinate with supply chain
+                    </li>
+                  )}
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary">•</span>
+                    Regular monitoring of resource utilization and wastage
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary">•</span>
+                    Optimize distribution based on population density and health needs
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

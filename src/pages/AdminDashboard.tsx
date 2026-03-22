@@ -300,16 +300,17 @@ const AdminDashboard = () => {
           </div>
           <div className="space-y-2.5 max-h-[380px] overflow-y-auto scrollbar-thin pr-1">
             {activeAlerts.slice(0, 6).map((alert, i) => (
-              <VisualAlert
-                key={alert.id}
-                level={alert.severity as "critical" | "high" | "medium" | "low"}
-                messageMr={alert.message}
-                messageEn={alert.message}
-                location={alert.subDistrictName}
-                tag={alert.disease || undefined}
-                date={new Date(alert.timestamp).toLocaleDateString()}
-                delay={i * 0.04}
-              />
+              <div key={alert.id} onClick={() => setSelectedAlert(alert)} className="cursor-pointer">
+                <VisualAlert
+                  level={alert.severity as "critical" | "high" | "medium" | "low"}
+                  messageMr={alert.message}
+                  messageEn={alert.message}
+                  location={alert.subDistrictName + (alert.facilityName ? ` > ${alert.facilityName}` : "")}
+                  tag={alert.disease || undefined}
+                  date={new Date(alert.timestamp).toLocaleDateString()}
+                  delay={i * 0.04}
+                />
+              </div>
             ))}
           </div>
         </motion.div>
@@ -810,6 +811,103 @@ const AdminDashboard = () => {
               </div>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Alert Detail Dialog */}
+      <Dialog open={selectedAlert !== null} onOpenChange={() => setSelectedAlert(null)}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Bell className="w-5 h-5" />
+              Alert Details
+            </DialogTitle>
+            <DialogDescription>Complete information about this health alert</DialogDescription>
+          </DialogHeader>
+          {selectedAlert && (
+            <div className="space-y-4 mt-4">
+              <div className={`p-4 rounded-xl border ${
+                selectedAlert.severity === 'critical' ? 'bg-destructive/5 border-destructive/20' :
+                selectedAlert.severity === 'high' ? 'bg-warning/5 border-warning/20' :
+                selectedAlert.severity === 'medium' ? 'bg-primary/5 border-primary/20' :
+                'bg-success/5 border-success/20'
+              }`}>
+                <p className="text-sm text-muted-foreground">Severity Level</p>
+                <p className={`text-4xl font-bold uppercase ${
+                  selectedAlert.severity === 'critical' ? 'text-destructive' :
+                  selectedAlert.severity === 'high' ? 'text-warning' :
+                  selectedAlert.severity === 'medium' ? 'text-primary' :
+                  'text-success'
+                }`}>{selectedAlert.severity}</p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Alert Message</h4>
+                <p className="text-sm">{selectedAlert.message}</p>
+              </div>
+
+              {selectedAlert.disease && (
+                <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                  <p className="text-sm text-muted-foreground">Disease/Condition</p>
+                  <p className="text-2xl font-bold text-warning">{selectedAlert.disease}</p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Location</p>
+                  <p className="text-lg font-semibold">{selectedAlert.subDistrictName}</p>
+                  {selectedAlert.facilityName && <p className="text-sm text-muted-foreground mt-1">{selectedAlert.facilityName}</p>}
+                </div>
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-sm text-muted-foreground">Date & Time</p>
+                  <p className="text-lg font-semibold">{new Date(selectedAlert.timestamp).toLocaleDateString()}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{new Date(selectedAlert.timestamp).toLocaleTimeString()}</p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-muted/30">
+                <h4 className="font-semibold text-sm mb-2">Recommended Actions</h4>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  {selectedAlert.severity === 'critical' && (
+                    <>
+                      <li className="flex items-start gap-2"><span className="text-destructive">•</span> Immediate intervention required - deploy emergency response team</li>
+                      <li className="flex items-start gap-2"><span className="text-destructive">•</span> Notify all relevant health authorities and facilities</li>
+                      <li className="flex items-start gap-2"><span className="text-destructive">•</span> Activate outbreak containment protocols</li>
+                    </>
+                  )}
+                  {selectedAlert.severity === 'high' && (
+                    <>
+                      <li className="flex items-start gap-2"><span className="text-warning">•</span> Conduct immediate investigation and assessment</li>
+                      <li className="flex items-start gap-2"><span className="text-warning">•</span> Deploy additional medical resources to affected area</li>
+                      <li className="flex items-start gap-2"><span className="text-warning">•</span> Increase surveillance and monitoring</li>
+                    </>
+                  )}
+                  {selectedAlert.severity === 'medium' && (
+                    <>
+                      <li className="flex items-start gap-2"><span className="text-primary">•</span> Monitor situation closely for any escalation</li>
+                      <li className="flex items-start gap-2"><span className="text-primary">•</span> Coordinate with local health workers</li>
+                    </>
+                  )}
+                  <li className="flex items-start gap-2"><span className="text-primary">•</span> Update alert status and maintain communication</li>
+                  <li className="flex items-start gap-2"><span className="text-primary">•</span> Document all actions taken for future reference</li>
+                </ul>
+              </div>
+
+              {selectedAlert.disease && (
+                <div className="p-4 rounded-xl bg-info/5 border border-info/20">
+                  <h4 className="font-semibold text-sm mb-2">Disease Information</h4>
+                  <p className="text-sm text-muted-foreground">
+                    {selectedAlert.disease === 'Dengue' && 'Vector-borne disease - ensure mosquito control measures, eliminate breeding sites, and provide preventive education.'}
+                    {selectedAlert.disease === 'Malaria' && 'Parasitic infection - distribute mosquito nets, conduct indoor residual spraying, and ensure timely diagnosis and treatment.'}
+                    {selectedAlert.disease === 'Diarrhea' && 'Water-borne disease - ensure safe drinking water, promote hand hygiene, and provide ORS treatment.'}
+                    {selectedAlert.disease === 'Tuberculosis' && 'Airborne infection - ensure DOTS compliance, contact tracing, and infection control measures.'}
+                    {!['Dengue', 'Malaria', 'Diarrhea', 'Tuberculosis'].includes(selectedAlert.disease) && 'Follow standard disease control protocols and guidelines.'}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
