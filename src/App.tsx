@@ -28,6 +28,7 @@ import LoginPage from "./pages/LoginPage";
 import MaternalHealth from "./pages/MaternalHealth";
 import MLAnalytics from "./pages/MLAnalytics";
 import NotFound from "./pages/NotFound";
+import ProfilePage from "./pages/ProfilePage";
 import ResourceAllocation from "./pages/ResourceAllocation";
 import SchemeMonitoring from "./pages/SchemeMonitoring";
 import WardDetail from "./pages/WardDetail";
@@ -232,6 +233,14 @@ const App = () => (
                 element={
                   <RequireAuth allowRoles={["staff"]}>
                     <ASHADashboard />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <RequireAuth allowRoles={["citizen", "admin", "staff"]}>
+                    <ProfilePage />
                   </RequireAuth>
                 }
               />

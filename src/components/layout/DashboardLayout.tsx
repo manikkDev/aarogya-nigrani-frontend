@@ -27,6 +27,7 @@ import {
   Shield,
   Syringe,
   UserCheck,
+  UserCircle,
   Users,
   X,
 } from "lucide-react";
@@ -91,6 +92,12 @@ const NAV_SECTIONS: NavSection[] = [
       { path: "/ml-analytics", label: "ML Analytics", icon: Brain, roles: ["admin", "staff"] },
       { path: "/asha", label: "ASHA Dashboard", icon: Users, roles: ["staff"] },
       { path: "/complaints", label: "Complaints", icon: MessageSquare, roles: ["admin"] },
+    ],
+  },
+  {
+    title: "Account",
+    items: [
+      { path: "/profile", label: "My Profile", icon: UserCircle, roles: ["admin", "staff", "citizen"] },
     ],
   },
 ];
@@ -243,6 +250,12 @@ const DashboardLayout = ({ children }: { children: ReactNode }) => {
               </div>
             </div>
             <DropdownMenuSeparator />
+            <DropdownMenuItem asChild className="cursor-pointer">
+              <Link to="/profile">
+                <UserCircle className="mr-2 h-4 w-4" />
+                My Profile
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem
               className="cursor-pointer text-destructive focus:text-destructive"
               onClick={logout}
