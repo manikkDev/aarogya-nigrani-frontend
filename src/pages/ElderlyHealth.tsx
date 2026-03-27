@@ -86,38 +86,38 @@ const ElderlyHealth = () => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           {
-            label: "वयोवृद्ध (60+) / Elderly",
+            label: "Elderly (60+)",
             value: totalElderly.toLocaleString(),
             icon: Users,
             color: "text-primary",
-            trend: "+4% या वर्षी",
+            trend: "+4% this year",
             up: true,
             key: 'total'
           },
           {
-            label: "मधुमेह / Diabetes",
+            label: "Diabetes",
             value: `${(totalDiabetes / totalElderly * 100).toFixed(1)}%`,
             icon: Activity,
             color: "text-destructive",
-            trend: `${totalDiabetes.toLocaleString()} प्रकरणे`,
+            trend: `${totalDiabetes.toLocaleString()} cases`,
             up: false,
             key: 'diabetes'
           },
           {
-            label: "उच्च रक्तदाब / Hypertension",
+            label: "Hypertension",
             value: `${(totalHypertension / totalElderly * 100).toFixed(1)}%`,
             icon: Heart,
             color: "text-warning",
-            trend: `${totalHypertension.toLocaleString()} प्रकरणे`,
+            trend: `${totalHypertension.toLocaleString()} cases`,
             up: false,
             key: 'hypertension'
           },
           {
-            label: "सह-रुग्णता / Comorbidity",
+            label: "Comorbidity",
             value: `${(totalComorbid / totalElderly * 100).toFixed(1)}%`,
             icon: Pill,
             color: "text-success",
-            trend: "दोन्ही स्थिती / Both conditions",
+            trend: "Both conditions",
             up: false,
             key: 'comorbidity'
           },
@@ -401,7 +401,7 @@ const ElderlyHealth = () => {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Users className="w-5 h-5" />Elderly Population Details</DialogTitle>
-            <DialogDescription>वयोवृद्ध लोकसंख्या तपशील / Age 60+ population breakdown</DialogDescription>
+            <DialogDescription>Age 60+ population breakdown</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
@@ -427,7 +427,7 @@ const ElderlyHealth = () => {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Activity className="w-5 h-5" />Diabetes Cases Details</DialogTitle>
-            <DialogDescription>मधुमेह प्रकरणे / Diabetes prevalence and management</DialogDescription>
+            <DialogDescription>Diabetes prevalence and management</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="grid grid-cols-2 gap-4">
@@ -460,7 +460,7 @@ const ElderlyHealth = () => {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Heart className="w-5 h-5" />Hypertension Cases Details</DialogTitle>
-            <DialogDescription>उच्च रक्तदाब प्रकरणे / High blood pressure prevalence</DialogDescription>
+            <DialogDescription>High blood pressure prevalence</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="grid grid-cols-2 gap-4">
@@ -490,7 +490,7 @@ const ElderlyHealth = () => {
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2"><Pill className="w-5 h-5" />Comorbidity Details</DialogTitle>
-            <DialogDescription>सह-रुग्णता / Patients with both diabetes and hypertension</DialogDescription>
+            <DialogDescription>Patients with both diabetes and hypertension</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">

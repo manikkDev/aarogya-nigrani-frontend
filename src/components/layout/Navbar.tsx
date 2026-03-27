@@ -2,18 +2,38 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import {
   LogIn,
+  Menu,
   Shield,
+  X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+
+const NAV_LINKS = [
+  { label: "Services", href: "#services" },
+  { label: "How It Works", href: "#how-it-works" },
+  { label: "Help", href: "#help" },
+];
 
 /**
- * Simplified public navbar — used only on landing page and login page.
- * All dashboard navigation has moved to DashboardLayout sidebar.
+ * Public navbar — used on landing page and login page.
+ * Includes section navigation links and a mobile hamburger menu.
  */
 const Navbar = () => {
   const { user, profile, loading } = useAuth();
   const isSignedIn = !!user && !!profile;
   const defaultPath = profile?.role === "citizen" ? "/citizen" : "/dashboard";
+  const location = useLocation();
+  const isLanding = location.pathname === "/";
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleAnchorClick = (href: string) => {
+    setMobileOpen(false);
+    if (!isLanding) return;
+    const id = href.replace("#", "");
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <nav className="sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border">
@@ -32,8 +52,23 @@ const Navbar = () => {
             </div>
           </Link>
 
+          {/* Desktop nav links */}
+          {isLanding && (
+            <div className="hidden md:flex items-center gap-1">
+              {NAV_LINKS.map((link) => (
+                <button
+                  key={link.href}
+                  onClick={() => handleAnchorClick(link.href)}
+                  className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50"
+                >
+                  {link.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {/* Right side */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {loading ? (
               <div className="w-9 h-9 rounded-full bg-muted animate-pulse" />
             ) : isSignedIn ? (
@@ -50,8 +85,36 @@ const Navbar = () => {
                 </Button>
               </Link>
             )}
+
+            {/* Mobile menu button */}
+            {isLanding && (
+              <button
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="md:hidden p-2 rounded-lg text-muted-foreground hover:bg-muted/50 transition-colors"
+                aria-label="Toggle menu"
+              >
+                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            )}
           </div>
         </div>
+
+        {/* Mobile nav dropdown */}
+        {isLanding && mobileOpen && (
+          <div className="md:hidden pb-4 pt-1 border-t border-border/40">
+            <div className="flex flex-col gap-1">
+              {NAV_LINKS.map((link) => (
+                <button
+                  key={link.href}
+                  onClick={() => handleAnchorClick(link.href)}
+                  className="text-left px-3 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
+                >
+                  {link.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </nav>
   );

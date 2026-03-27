@@ -1,10 +1,10 @@
-import { Heart, Shield } from "lucide-react";
+import { Heart, Mail, MapPin, Phone, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Footer = () => (
   <footer className="border-t border-border bg-card mt-auto">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         {/* Brand */}
         <div>
           <div className="flex items-center gap-2 mb-3">
@@ -12,51 +12,66 @@ const Footer = () => (
               <Shield className="w-4 h-4 text-white" />
             </div>
             <div>
-              <span className="font-display font-bold text-sm text-foreground">SAMVED</span>
-              <span className="text-muted-foreground text-xs ml-1.5">Aarogya Nigrani</span>
+              <span className="font-display font-bold text-sm text-foreground">Aarogya Nigrani</span>
             </div>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed max-w-xs">
-            Smart public health management system for Solapur Municipal Corporation — disease surveillance,
-            facility tracking, and citizen engagement.
+            A public health management initiative by the Solapur Municipal Corporation
+            under the SAMVED program.
           </p>
         </div>
 
         {/* Quick Links */}
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">Quick Access</p>
-          <div className="grid grid-cols-2 gap-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">Quick Links</p>
+          <div className="flex flex-col gap-1.5">
             {[
-              { to: "/dashboard", label: "Dashboard" },
-              { to: "/citizen", label: "Citizen Portal" },
-              { to: "/alerts", label: "Health Alerts" },
-              { to: "/facilities", label: "Facilities" },
-              { to: "/schemes", label: "Gov. Schemes" },
-              { to: "/ml-analytics", label: "ML Analytics" },
+              { to: "/login", label: "Citizen Portal" },
+              { to: "/login", label: "Health Alerts" },
+              { to: "/login", label: "Find Facilities" },
+              { to: "/login", label: "Government Schemes" },
             ].map(link => (
-              <Link key={link.to} to={link.to} className="text-xs text-muted-foreground hover:text-primary transition-colors py-0.5">
+              <Link key={link.label} to={link.to} className="text-xs text-muted-foreground hover:text-primary transition-colors py-0.5">
                 {link.label}
               </Link>
             ))}
           </div>
         </div>
 
-        {/* Tech & Credits */}
+        {/* Contact */}
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">Built With</p>
-          <div className="flex flex-wrap gap-1.5">
-            {["React", "TypeScript", "Tailwind", "Recharts", "Google Maps", "Supabase", "Framer Motion"].map(tech => (
-              <span key={tech} className="text-[10px] px-2 py-1 rounded-full bg-muted text-muted-foreground border border-border/50">
-                {tech}
-              </span>
-            ))}
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">Contact Us</p>
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-start gap-2">
+              <Phone className="w-3.5 h-3.5 text-muted-foreground mt-0.5 shrink-0" />
+              <span className="text-xs text-muted-foreground">1800-XXX-XXXX (Toll-free)</span>
+            </div>
+            <div className="flex items-start gap-2">
+              <Mail className="w-3.5 h-3.5 text-muted-foreground mt-0.5 shrink-0" />
+              <span className="text-xs text-muted-foreground">health@solapur.gov.in</span>
+            </div>
+            <div className="flex items-start gap-2">
+              <MapPin className="w-3.5 h-3.5 text-muted-foreground mt-0.5 shrink-0" />
+              <span className="text-xs text-muted-foreground">Solapur Municipal Corporation, Maharashtra</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Policies */}
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-3">Legal</p>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-muted-foreground hover:text-primary transition-colors py-0.5 cursor-pointer">Privacy Policy</span>
+            <span className="text-xs text-muted-foreground hover:text-primary transition-colors py-0.5 cursor-pointer">Terms of Service</span>
+            <span className="text-xs text-muted-foreground hover:text-primary transition-colors py-0.5 cursor-pointer">Accessibility</span>
+            <span className="text-xs text-muted-foreground hover:text-primary transition-colors py-0.5 cursor-pointer">Data Protection</span>
           </div>
         </div>
       </div>
 
       <div className="mt-8 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
         <p className="text-[11px] text-muted-foreground">
-          © 2026 Solapur Municipal Corporation • SAMVED Hackathon
+          © 2026 Solapur Municipal Corporation. All rights reserved.
         </p>
         <p className="text-[11px] text-muted-foreground flex items-center gap-1">
           Made with <Heart className="w-3 h-3 text-destructive fill-destructive" /> for public health

@@ -91,18 +91,18 @@ const MaternalHealth = () => {
           <Heart className="w-6 h-6 text-white" />
         </div>
         <div>
-          <h1 className="text-3xl font-display font-bold tracking-tight">माता आरोग्य</h1>
-          <p className="text-lg text-muted-foreground font-medium">Maternal Health</p>
-          <p className="text-muted-foreground text-sm">गरोदरपण निरीक्षण • ANC ट्रॅकिंग • उच्च-धोका शोध / Pregnancy monitoring • ANC tracking • High-risk detection</p>
+          <h1 className="text-3xl font-display font-bold tracking-tight">Maternal Health</h1>
+          <p className="text-lg text-muted-foreground font-medium">Pregnancy Care & Monitoring</p>
+          <p className="text-muted-foreground text-sm">Pregnancy monitoring • ANC tracking • High-risk detection</p>
         </div>
       </motion.div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "ANC नोंदणी / Registrations", value: totalRegistrations.toLocaleString(), icon: Users, color: "text-primary", trend: "+12% या महिन्यात", up: true, key: 'anc' },
-          { label: "रुग्णालय प्रसूती / Inst. Deliveries", value: totalDeliveries.toLocaleString(), icon: Baby, color: "text-success", trend: `${institutionalRate}% दर`, up: true, key: 'deliveries' },
-          { label: "उच्च-धोका / High-Risk", value: highRiskPregnancies.toLocaleString(), icon: AlertTriangle, color: "text-destructive", trend: "−3% गेल्या महिन्यापेक्षा", up: false, key: 'highrisk' },
-          { label: "घरी प्रसूती / Home Deliveries", value: homeDeliveries.toLocaleString(), icon: Calendar, color: "text-warning", trend: "−8% सुधारणा", up: false, key: 'home' },
+          { label: "ANC Registrations", value: totalRegistrations.toLocaleString(), icon: Users, color: "text-primary", trend: "+12% this month", up: true, key: 'anc' },
+          { label: "Institutional Deliveries", value: totalDeliveries.toLocaleString(), icon: Baby, color: "text-success", trend: `${institutionalRate}% rate`, up: true, key: 'deliveries' },
+          { label: "High-Risk Cases", value: highRiskPregnancies.toLocaleString(), icon: AlertTriangle, color: "text-destructive", trend: "−3% vs last month", up: false, key: 'highrisk' },
+          { label: "Home Deliveries", value: homeDeliveries.toLocaleString(), icon: Calendar, color: "text-warning", trend: "−8% improvement", up: false, key: 'home' },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="stat-card cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-200" onClick={() => setSelectedCard(s.key)}>
             <div className="flex items-center justify-between">
@@ -121,7 +121,7 @@ const MaternalHealth = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="chart-card">
           <div className="chart-card-header">
-            <div className="chart-card-title"><TrendingUp className="icon" /><h3>मासिक ट्रेंड / Monthly Trends</h3></div>
+            <div className="chart-card-title"><TrendingUp className="icon" /><h3>Monthly Trends</h3></div>
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={trendData}>
@@ -135,12 +135,12 @@ const MaternalHealth = () => {
               <Line type="monotone" dataKey="highRisk" stroke={COLORS.high} strokeWidth={2} name="High Risk" dot={false} />
             </LineChart>
           </ResponsiveContainer>
-          <p className="text-xs text-muted-foreground mt-2 text-center">📈 रेषा वर = अधिक नोंदणी/प्रसूती | 🔴 लाल = उच्च-धोका प्रकरणे / Line up = more registrations | Red = high-risk cases</p>
+          <p className="text-xs text-muted-foreground mt-2 text-center">Line up = more registrations/deliveries | Red = high-risk cases</p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="chart-card">
           <div className="chart-card-header">
-            <div className="chart-card-title"><AlertTriangle className="icon text-destructive" /><h3>धोका वितरण / Risk Distribution</h3></div>
+            <div className="chart-card-title"><AlertTriangle className="icon text-destructive" /><h3>Risk Distribution</h3></div>
           </div>
           <ResponsiveContainer width="100%" height={260}>
             <PieChart>
@@ -162,16 +162,16 @@ const MaternalHealth = () => {
           </ResponsiveContainer>
           <div className="text-center mt-2">
             <p className="text-xs text-muted-foreground">
-              धोका दर / Risk rate: <span className="font-semibold text-foreground">{totalRegistrations > 0 ? ((highRiskPregnancies / totalRegistrations) * 100).toFixed(1) : 0}%</span>
+              Risk rate: <span className="font-semibold text-foreground">{totalRegistrations > 0 ? ((highRiskPregnancies / totalRegistrations) * 100).toFixed(1) : 0}%</span>
             </p>
-            <p className="text-xs text-muted-foreground mt-1">🔴 लाल = उच्च धोका गर्भवती | 🟢 हिरवा = सामान्य / Red = high risk pregnancy | Green = normal</p>
+            <p className="text-xs text-muted-foreground mt-1">Red = high risk pregnancy | Green = normal</p>
           </div>
         </motion.div>
       </div>
 
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="chart-card">
         <div className="chart-card-header">
-          <div className="chart-card-title"><Users className="icon" /><h3>उपजिल्हा कामगिरी / Sub-district Performance</h3></div>
+          <div className="chart-card-title"><Users className="icon" /><h3>Sub-district Performance</h3></div>
         </div>
         <ResponsiveContainer width="100%" height={380}>
           <BarChart data={performanceData}>
@@ -189,7 +189,7 @@ const MaternalHealth = () => {
 
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="chart-card">
         <div className="chart-card-header">
-          <div className="chart-card-title"><AlertTriangle className="icon text-destructive" /><h3>उच्च-धोका प्रकरणे / High-Risk Cases by Sub-district</h3></div>
+          <div className="chart-card-title"><AlertTriangle className="icon text-destructive" /><h3>High-Risk Cases by Sub-district</h3></div>
         </div>
         <div className="overflow-x-auto">
           <table className="premium-table w-full table-fixed">
@@ -239,7 +239,7 @@ const MaternalHealth = () => {
               <Users className="w-5 h-5" />
               ANC Registration Details
             </DialogTitle>
-            <DialogDescription>ANC नोंदणी तपशील / Antenatal care registration breakdown</DialogDescription>
+            <DialogDescription>Antenatal care registration breakdown</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="grid grid-cols-2 gap-4">
@@ -272,7 +272,7 @@ const MaternalHealth = () => {
               <Baby className="w-5 h-5" />
               Institutional Deliveries Details
             </DialogTitle>
-            <DialogDescription>रुग्णालय प्रसूती तपशील / Hospital delivery statistics</DialogDescription>
+            <DialogDescription>Hospital delivery statistics</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="grid grid-cols-3 gap-4">
@@ -316,7 +316,7 @@ const MaternalHealth = () => {
               <AlertTriangle className="w-5 h-5" />
               High-Risk Pregnancy Details
             </DialogTitle>
-            <DialogDescription>उच्च-धोका गर्भवती तपशील / High-risk pregnancy cases requiring special care</DialogDescription>
+            <DialogDescription>High-risk pregnancy cases requiring special care</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="grid grid-cols-2 gap-4">
@@ -369,7 +369,7 @@ const MaternalHealth = () => {
               <Calendar className="w-5 h-5" />
               Home Deliveries Details
             </DialogTitle>
-            <DialogDescription>घरी प्रसूती तपशील / Home delivery statistics and trends</DialogDescription>
+            <DialogDescription>Home delivery statistics and trends</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 mt-4">
             <div className="grid grid-cols-2 gap-4">
