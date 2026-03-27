@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
+  ArrowUp,
   Baby,
   Bell,
   Building2,
@@ -21,6 +22,7 @@ import {
   Shield,
   Stethoscope,
   Syringe,
+  TrendingUp,
   UserCheck,
   Users,
 } from "lucide-react";
@@ -227,6 +229,120 @@ const Index = () => {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* DATA & IMPACT STATISTICS */}
+      <section className="max-w-6xl mx-auto px-5 sm:px-8 py-16 lg:py-20">
+        <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-80px" }} transition={{ duration: 0.5 }} className="text-center mb-10">
+          <h2 className="text-3xl sm:text-4xl font-display font-bold text-foreground">Our Impact in Numbers</h2>
+          <p className="mt-3 text-muted-foreground text-lg max-w-xl mx-auto">
+            See how we're making a difference in public health across Solapur district.
+          </p>
+        </motion.div>
+
+        {/* Key Metrics Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+          {[
+            { icon: Users, value: "45,000+", label: "Citizens Registered", color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-500/10", trend: "+12% this month" },
+            { icon: Baby, value: "3,200+", label: "Children Vaccinated", color: "text-pink-600 dark:text-pink-400", bg: "bg-pink-50 dark:bg-pink-500/10", trend: "+8% this month" },
+            { icon: Heart, value: "1,800+", label: "Pregnancies Tracked", color: "text-rose-600 dark:text-rose-400", bg: "bg-rose-50 dark:bg-rose-500/10", trend: "+15% this month" },
+            { icon: Stethoscope, value: "850+", label: "Health Workers Active", color: "text-teal-600 dark:text-teal-400", bg: "bg-teal-50 dark:bg-teal-500/10", trend: "Across 12 sub-districts" },
+          ].map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ delay: i * 0.08, duration: 0.4 }}
+              className={`p-5 rounded-2xl border border-border/60 ${stat.bg} hover:shadow-md transition-shadow`}
+            >
+              <div className={`w-10 h-10 rounded-xl bg-white dark:bg-background flex items-center justify-center mb-3 border border-border/40 shadow-sm`}>
+                <stat.icon className={`w-5 h-5 ${stat.color}`} />
+              </div>
+              <p className="text-3xl font-display font-bold text-foreground mb-1">{stat.value}</p>
+              <p className="text-sm font-medium text-foreground/90 mb-1.5">{stat.label}</p>
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
+                <TrendingUp className="w-3 h-3" />
+                {stat.trend}
+              </p>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Simple Visual Stats */}
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Health Programs Coverage */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5 }}
+            className="p-6 rounded-2xl border border-border/60 bg-card shadow-sm"
+          >
+            <h3 className="font-display font-semibold text-lg text-foreground mb-4">Health Programs Coverage</h3>
+            <div className="space-y-4">
+              {[
+                { name: "Maternal Health", percentage: 85, count: "1,800 mothers", color: "bg-pink-500" },
+                { name: "Child Immunization", percentage: 92, count: "3,200 children", color: "bg-blue-500" },
+                { name: "Elderly Care (60+)", percentage: 78, count: "2,100 seniors", color: "bg-violet-500" },
+                { name: "Disease Surveillance", percentage: 95, count: "All 12 sub-districts", color: "bg-teal-500" },
+              ].map((program, i) => (
+                <div key={program.name}>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium text-foreground">{program.name}</span>
+                    <span className="text-sm font-bold text-foreground">{program.percentage}%</span>
+                  </div>
+                  <div className="h-3 bg-muted rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${program.percentage}%` }}
+                      viewport={{ once: true }}
+                      transition={{ delay: 0.2 + i * 0.1, duration: 0.8, ease: "easeOut" }}
+                      className={`h-full ${program.color}`}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{program.count}</p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Service Utilization */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5 }}
+            className="p-6 rounded-2xl border border-border/60 bg-card shadow-sm"
+          >
+            <h3 className="font-display font-semibold text-lg text-foreground mb-4">Most Used Services</h3>
+            <div className="space-y-3">
+              {[
+                { service: "Health Alerts & Updates", users: "12,500 users", icon: Bell, color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-500/10" },
+                { service: "Find Health Facilities", users: "8,200 users", icon: Building2, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-500/10" },
+                { service: "Vaccination Schedules", users: "6,700 users", icon: Syringe, color: "text-teal-600 dark:text-teal-400", bg: "bg-teal-50 dark:bg-teal-500/10" },
+                { service: "Government Schemes", users: "5,400 users", icon: FileText, color: "text-indigo-600 dark:text-indigo-400", bg: "bg-indigo-50 dark:bg-indigo-500/10" },
+                { service: "Report Health Issues", users: "3,900 users", icon: ClipboardList, color: "text-rose-600 dark:text-rose-400", bg: "bg-rose-50 dark:bg-rose-500/10" },
+              ].map((item, i) => (
+                <div key={item.service} className={`flex items-center gap-3 p-3 rounded-xl ${item.bg} border border-border/40`}>
+                  <div className={`w-10 h-10 rounded-lg bg-white dark:bg-background flex items-center justify-center border border-border/40 shrink-0`}>
+                    <item.icon className={`w-5 h-5 ${item.color}`} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">{item.service}</p>
+                    <p className="text-xs text-muted-foreground">{item.users}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="flex items-center gap-1 text-success">
+                      <ArrowUp className="w-3 h-3" />
+                      <span className="text-xs font-semibold">Active</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </section>
 

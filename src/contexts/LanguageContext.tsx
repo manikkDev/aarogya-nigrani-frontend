@@ -605,7 +605,7 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [lang, setLang] = useState<Language>(() => {
     const saved = localStorage.getItem("aarogya-lang");
-    return (saved as Language) || "mr";
+    return (saved as Language) || "en";
   });
 
   const handleSetLang = (newLang: Language) => {
